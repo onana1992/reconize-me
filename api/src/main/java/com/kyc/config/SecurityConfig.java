@@ -4,6 +4,7 @@ import com.kyc.security.ApiKeyAuthenticationFilter;
 import com.kyc.security.RestAccessDeniedHandler;
 import com.kyc.security.RestAuthenticationEntryPoint;
 import com.kyc.security.SessionAuthenticationFilter;
+import com.kyc.security.StaffAuthenticationFilter;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -49,6 +50,7 @@ public class SecurityConfig {
             HttpSecurity http,
             ApiKeyAuthenticationFilter apiKeyAuthenticationFilter,
             SessionAuthenticationFilter sessionAuthenticationFilter,
+            StaffAuthenticationFilter staffAuthenticationFilter,
             RestAuthenticationEntryPoint authenticationEntryPoint,
             RestAccessDeniedHandler accessDeniedHandler)
             throws Exception {
@@ -86,12 +88,21 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/v1/flow/**", "/v1/objects")
                         .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/v1/admin/login")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v1/admin/invites")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/v1/admin/invites/accept")
+                        .permitAll()
+                        .requestMatchers("/v1/admin/**")
+                        .authenticated()
                         .requestMatchers("/v1/account/**", "/v1/console/**")
                         .authenticated()
                         .anyRequest()
                         .permitAll())
                 .addFilterBefore(apiKeyAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(sessionAuthenticationFilter, ApiKeyAuthenticationFilter.class);
+                .addFilterAfter(sessionAuthenticationFilter, ApiKeyAuthenticationFilter.class)
+                .addFilterAfter(staffAuthenticationFilter, SessionAuthenticationFilter.class);
         return http.build();
     }
 }

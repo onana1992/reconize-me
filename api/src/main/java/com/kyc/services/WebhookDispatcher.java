@@ -33,6 +33,7 @@ public class WebhookDispatcher {
     private final IntegrationRepository integrations;
     private final AuditEventRepository auditEvents;
     private final WebhookService webhookService;
+    private final OrganizationAccess organizationAccess;
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
             .followRedirects(HttpClient.Redirect.NEVER)
@@ -43,12 +44,14 @@ public class WebhookDispatcher {
             WebhookEndpointRepository endpoints,
             IntegrationRepository integrations,
             AuditEventRepository auditEvents,
-            WebhookService webhookService) {
+            WebhookService webhookService,
+            OrganizationAccess organizationAccess) {
         this.deliveries = deliveries;
         this.endpoints = endpoints;
         this.integrations = integrations;
         this.auditEvents = auditEvents;
         this.webhookService = webhookService;
+        this.organizationAccess = organizationAccess;
     }
 
     @Scheduled(fixedDelayString = "${kyc.webhook.poll-ms:5000}")
@@ -65,7 +68,10 @@ public class WebhookDispatcher {
         }
     }
 
-    void deliverOne(WebhookDelivery delivery, Instant now) {
+    public void deliverOne(WebhookDelivery delivery, Instant now) {
+        if (organizationAccess.isSuspended(delivery.getOrganizationId())) {
+            return;
+        }
         WebhookEndpoint endpoint = endpoints.findById(delivery.getEndpointId()).orElse(null);
         if (endpoint == null || !endpoint.isActive()) {
             delivery.markAttempt(5, null, "endpoint_missing", now, now);

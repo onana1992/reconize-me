@@ -903,6 +903,8 @@
       "amount": "Montant",
       "entryTopup": "Recharge",
       "entryDebit": "Débit",
+      "entryAdjustment": "Ajustement",
+      "reason": "Motif",
       "ledgerEmpty": "Aucune recharge ni aucun débit pour l’instant.",
       "loadMore": "Charger plus de transactions",
       "loadError": "Impossible de charger les transactions.",

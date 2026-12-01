@@ -12,6 +12,7 @@ import com.kyc.repositories.AmlPolicyRepository;
 import com.kyc.repositories.AuditEventRepository;
 import com.kyc.repositories.IntegrationRepository;
 import com.kyc.repositories.UserRepository;
+import com.kyc.services.PlatformFloorService;
 import com.kyc.web.ApiException;
 import com.kyc.web.ErrorDetail;
 import java.math.BigDecimal;
@@ -31,16 +32,32 @@ public class AmlPolicyService {
     private final IntegrationRepository integrations;
     private final AuditEventRepository auditEvents;
     private final UserRepository users;
+    private final PlatformFloorService floors;
 
     public AmlPolicyService(
             AmlPolicyRepository policies,
             IntegrationRepository integrations,
             AuditEventRepository auditEvents,
-            UserRepository users) {
+            UserRepository users,
+            PlatformFloorService floors) {
         this.policies = policies;
         this.integrations = integrations;
         this.auditEvents = auditEvents;
         this.users = users;
+        this.floors = floors;
+    }
+
+    public AmlPolicy platformPolicy() {
+        PlatformFloorService.Aml aml = floors.current().aml();
+        return new AmlPolicy(
+                "aml-policy-0",
+                aml.review(),
+                aml.confirm(),
+                EnumSet.allOf(AmlCategory.class),
+                false,
+                AmlOnMatch.REVIEW,
+                null,
+                null);
     }
 
     @Transactional(readOnly = true)
@@ -61,11 +78,11 @@ public class AmlPolicyService {
     @Transactional(readOnly = true)
     public AmlPolicy effective(Integration integration) {
         if (integration == null || !integration.isLive() || integration.getProduct() != ProductCode.AML) {
-            return AmlPolicy.factory();
+            return platformPolicy();
         }
         return policies.findByIntegrationIdAndActiveTrue(integration.getId())
                 .map(AmlPolicyService::toPolicy)
-                .orElseGet(AmlPolicy::factory);
+                .orElseGet(this::platformPolicy);
     }
 
     public record Attachment(AmlPolicy policy, Integration integration) {}
@@ -73,7 +90,7 @@ public class AmlPolicyService {
     @Transactional(readOnly = true)
     public Attachment attachment(Integration identity) {
         if (identity == null) {
-            return new Attachment(AmlPolicy.factory(), null);
+            return new Attachment(platformPolicy(), null);
         }
         for (AmlPolicyEntity row : policies
                 .findByOrganizationIdAndActiveTrueAndAttachToIdentityTrueOrderByPublishedAtDesc(
@@ -89,7 +106,7 @@ public class AmlPolicyService {
             }
             return new Attachment(toPolicy(row), aml);
         }
-        return new Attachment(AmlPolicy.factory(), null);
+        return new Attachment(platformPolicy(), null);
     }
 
     @Transactional(readOnly = true)
@@ -105,14 +122,15 @@ public class AmlPolicyService {
         if (review.compareTo(new BigDecimal("0.500")) < 0 || review.compareTo(new BigDecimal("0.850")) > 0) {
             throw ApiException.validation("Invalid review threshold", List.of(new ErrorDetail("review_threshold", "invalid")));
         }
-        if (confirm.compareTo(new BigDecimal("0.900")) < 0
+        PlatformFloorService.Aml platform = floors.current().aml();
+        if (confirm.compareTo(platform.confirmFloor()) < 0
                 || confirm.compareTo(BigDecimal.ONE) > 0
                 || confirm.compareTo(review) <= 0) {
             throw ApiException.validation(
                     "Invalid confirm threshold", List.of(new ErrorDetail("confirm_threshold", "invalid")));
         }
         Set<AmlCategory> categories = parseCategories(command.categories());
-        if (!categories.contains(AmlCategory.SANCTION)) {
+        if (platform.sanctionRequired() && !categories.contains(AmlCategory.SANCTION)) {
             throw ApiException.validation("Sanction is required", List.of(new ErrorDetail("categories", "required")));
         }
         AmlOnMatch onMatch = command.onMatch() == null ? AmlOnMatch.REVIEW : command.onMatch();

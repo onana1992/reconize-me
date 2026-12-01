@@ -76,7 +76,8 @@ class ObjectStorageHmacTest {
                 new KycProperties.DocumentIa(false),
                 new KycProperties.Authenticity(false),
                 new KycProperties.OpenSanctions(false, ""),
-                new KycProperties.AuditRetention(12));
+                new KycProperties.AuditRetention(12),
+                new KycProperties.Admin("", "", "http://localhost:3003"));
     }
 
     private static String value(String query, String name) {

@@ -3,15 +3,8 @@ package com.kyc.services.documentia;
 import com.kyc.dto.documentia.DocumentIaCatalogResponse.FieldPrompt;
 import com.kyc.dto.documentia.DocumentIaCatalogResponse.Schema;
 import java.util.List;
-import java.util.Set;
 
 public final class VisionPrompt {
-
-    private static final String MRZ_READING =
-            "Copy mrz as exactly three lines of 30 characters, separated by newlines. Keep every <. On the name line a round letter is O, not 0. If the last line counts 29, add one final <.";
-
-    private static final Set<String> MRZ_COPIED =
-            Set.of("lastName", "firstName", "dateOfBirth", "expirationDate", "sex", "nationality", "mrz");
 
     private VisionPrompt() {}
 
@@ -64,32 +57,36 @@ public final class VisionPrompt {
 
     private static void appendFull(StringBuilder prompt, Schema schema) {
         prompt.append("code: ").append(schema.code()).append('\n');
-        prompt.append("country: ").append(schema.country()).append('\n');
-        prompt.append("documentType: ").append(schema.documentType()).append('\n');
         prompt.append("side: ").append(schema.side()).append('\n');
         prompt.append("version: ").append(schema.version()).append('\n');
-        if (schema.issuingJurisdiction() != null && !schema.issuingJurisdiction().isBlank()) {
-            prompt.append("issuingJurisdiction: ").append(schema.issuingJurisdiction()).append('\n');
-        }
-        boolean mrz = hasMrz(schema);
-        if (mrz) {
-            prompt.append("reading: ").append(MRZ_READING).append('\n');
-        } else if (schema.reading() != null && !schema.reading().isBlank()) {
-            prompt.append("reading: ").append(schema.reading()).append('\n');
-        }
-        if (schema.fields() != null) {
-            prompt.append("fields:\n");
-            for (FieldPrompt field : schema.fields()) {
-                prompt.append("  ")
-                        .append(field.name())
-                        .append(field.required() ? " required" : " optional");
-                if (!mrz || !MRZ_COPIED.contains(field.name())) {
-                    if (field.hint() != null && !field.hint().isBlank()) {
-                        prompt.append(". ").append(field.hint());
-                    }
+        if (schema.marks() != null) {
+            boolean any = false;
+            for (String mark : schema.marks()) {
+                if (mark == null || mark.isBlank()) {
+                    continue;
                 }
-                prompt.append('\n');
+                if (!any) {
+                    prompt.append("marks:\n");
+                    any = true;
+                }
+                prompt.append("  ").append(mark.trim()).append('\n');
             }
+        }
+        if (schema.fields() == null || schema.fields().isEmpty()) {
+            return;
+        }
+        StringBuilder names = new StringBuilder();
+        for (FieldPrompt field : schema.fields()) {
+            if (field.name() == null || field.name().isBlank()) {
+                continue;
+            }
+            if (!names.isEmpty()) {
+                names.append(", ");
+            }
+            names.append(field.name());
+        }
+        if (!names.isEmpty()) {
+            prompt.append("fields: ").append(names).append('\n');
         }
     }
 

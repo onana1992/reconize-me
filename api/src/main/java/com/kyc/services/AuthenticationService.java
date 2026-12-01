@@ -73,6 +73,7 @@ public class AuthenticationService {
     private final AuthPolicyService policies;
     private final VerificationMediaRepository verificationMedia;
     private final AuthenticationCaptureStore captures;
+    private final OrganizationAccess organizationAccess;
 
     public AuthenticationService(
             AuthenticationRepository authentications,
@@ -88,7 +89,8 @@ public class AuthenticationService {
             IntegrationRepository integrations,
             AuthPolicyService policies,
             VerificationMediaRepository verificationMedia,
-            AuthenticationCaptureStore captures) {
+            AuthenticationCaptureStore captures,
+            OrganizationAccess organizationAccess) {
         this.authentications = authentications;
         this.idempotency = idempotency;
         this.enrollments = enrollments;
@@ -103,11 +105,13 @@ public class AuthenticationService {
         this.policies = policies;
         this.verificationMedia = verificationMedia;
         this.captures = captures;
+        this.organizationAccess = organizationAccess;
     }
 
     @Transactional
     public ResponseEntity<AuthenticationResponse> create(
-            Integration integration, String actorType, UUID actorId, CreateAuthenticationRequest request, String idempotencyKey) {
+            Integration integration, String actorType, UUID actorId,             CreateAuthenticationRequest request, String idempotencyKey) {
+        organizationAccess.requireActive(integration.getOrganizationId());
         requireAuthentication(integration);
         rejectSandboxScenario(request);
         if (idempotencyKey == null || idempotencyKey.isBlank()) {

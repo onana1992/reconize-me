@@ -16,5 +16,6 @@ public record DocumentIaCatalogResponse(List<Schema> schemas) {
             String version,
             String issuingJurisdiction,
             String reading,
+            List<String> marks,
             List<FieldPrompt> fields) {}
 }

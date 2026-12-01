@@ -903,6 +903,8 @@
       "amount": "Amount",
       "entryTopup": "Top-up",
       "entryDebit": "Debit",
+      "entryAdjustment": "Adjustment",
+      "reason": "Reason",
       "ledgerEmpty": "No top-ups or debits yet.",
       "loadMore": "Load more transactions",
       "loadError": "Could not load transactions.",

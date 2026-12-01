@@ -10,6 +10,7 @@ import com.kyc.repositories.AuditEventRepository;
 import com.kyc.repositories.AuthenticationPolicyRepository;
 import com.kyc.repositories.IntegrationRepository;
 import com.kyc.repositories.UserRepository;
+import com.kyc.services.PlatformFloorService;
 import com.kyc.web.ApiException;
 import com.kyc.web.ErrorDetail;
 import java.math.BigDecimal;
@@ -27,16 +28,30 @@ public class AuthPolicyService {
     private final IntegrationRepository integrations;
     private final AuditEventRepository auditEvents;
     private final UserRepository users;
+    private final PlatformFloorService floors;
 
     public AuthPolicyService(
             AuthenticationPolicyRepository policies,
             IntegrationRepository integrations,
             AuditEventRepository auditEvents,
-            UserRepository users) {
+            UserRepository users,
+            PlatformFloorService floors) {
         this.policies = policies;
         this.integrations = integrations;
         this.auditEvents = auditEvents;
         this.users = users;
+        this.floors = floors;
+    }
+
+    public AuthPolicy platformPolicy() {
+        PlatformFloorService.Authentication authentication = floors.current().authentication();
+        return new AuthPolicy(
+                "auth-policy-0",
+                authentication.approval(),
+                authentication.review(),
+                AuthOnBorderline.DECLINE,
+                3,
+                !authentication.livenessDisableable());
     }
 
     @Transactional(readOnly = true)
@@ -44,12 +59,12 @@ public class AuthPolicyService {
         if (integration == null
                 || !integration.isLive()
                 || integration.getProduct() != ProductCode.AUTHENTICATION) {
-            return AuthPolicy.factory();
+            return platformPolicy();
         }
         return policies
                 .findByIntegrationIdAndActiveTrue(integration.getId())
                 .map(AuthPolicyService::toPolicy)
-                .orElseGet(AuthPolicy::factory);
+                .orElseGet(this::platformPolicy);
     }
 
     /** Policy copied onto the session at creation. Later publishes do not rewrite it. */
@@ -57,12 +72,12 @@ public class AuthPolicyService {
     public AuthPolicy frozen(UUID integrationId, String policyVersion) {
         int version = parseVersion(policyVersion);
         if (version <= 0 || integrationId == null) {
-            return AuthPolicy.factory();
+            return platformPolicy();
         }
         return policies
                 .findByIntegrationIdAndVersion(integrationId, version)
                 .map(AuthPolicyService::toPolicy)
-                .orElseGet(AuthPolicy::factory);
+                .orElseGet(this::platformPolicy);
     }
 
     @Transactional(readOnly = true)
@@ -82,13 +97,14 @@ public class AuthPolicyService {
             int maxCaptureAttempts) {
         Integration integration = requireLive(organizationId, integrationId);
         BigDecimal approval = scale(approvalThreshold, "approval_threshold");
-        if (approval.compareTo(AuthPolicy.FLOOR_APPROVAL) < 0
+        AuthPolicy platform = platformPolicy();
+        if (approval.compareTo(platform.approvalThreshold()) < 0
                 || approval.compareTo(AuthPolicy.CEILING_APPROVAL) > 0) {
             throw ApiException.validation(
                     "Approval threshold is outside the allowed range",
                     List.of(new ErrorDetail("approval_threshold", "invalid")));
         }
-        BigDecimal review = AuthPolicy.FLOOR_REVIEW;
+        BigDecimal review = platform.reviewThreshold();
         if (maxCaptureAttempts < 1 || maxCaptureAttempts > 3) {
             throw ApiException.validation(
                     "Capture attempts must be 1, 2 or 3",

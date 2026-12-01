@@ -55,6 +55,7 @@ public class AccountService {
     private final KycProperties properties;
     private final SessionService sessionService;
     private final CreditService creditService;
+    private final OrganizationAccess organizationAccess;
 
     public AccountService(
             UserRepository userRepository,
@@ -68,7 +69,8 @@ public class AccountService {
             MailPort mailPort,
             KycProperties properties,
             SessionService sessionService,
-            CreditService creditService) {
+            CreditService creditService,
+            OrganizationAccess organizationAccess) {
         this.userRepository = userRepository;
         this.organizationRepository = organizationRepository;
         this.membershipRepository = membershipRepository;
@@ -81,6 +83,7 @@ public class AccountService {
         this.properties = properties;
         this.sessionService = sessionService;
         this.creditService = creditService;
+        this.organizationAccess = organizationAccess;
     }
 
     @Transactional
@@ -215,6 +218,7 @@ public class AccountService {
         if (!membership.isActive()) {
             throw ApiException.forbidden("membership_disabled", "This membership is disabled");
         }
+        organizationAccess.requireActive(membership.getOrganizationId());
         return sessionService.create(new ConsolePrincipal(user.getId(), membership.getOrganizationId(), membership.getRole()));
     }
 

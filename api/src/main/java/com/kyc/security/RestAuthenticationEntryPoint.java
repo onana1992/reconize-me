@@ -34,6 +34,6 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private static boolean sessionPath(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return path.startsWith("/v1/console") || path.startsWith("/v1/account");
+        return path.startsWith("/v1/console") || path.startsWith("/v1/account") || path.startsWith("/v1/admin");
     }
 }

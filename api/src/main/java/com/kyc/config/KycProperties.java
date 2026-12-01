@@ -23,7 +23,8 @@ public record KycProperties(
         @DefaultValue DocumentIa documentIa,
         @DefaultValue Authenticity authenticity,
         @DefaultValue OpenSanctions opensanctions,
-        @DefaultValue AuditRetention audit) {
+        @DefaultValue AuditRetention audit,
+        @DefaultValue Admin admin) {
 
     public record Mail(
             @DefaultValue("log") String mode,
@@ -95,6 +96,11 @@ public record KycProperties(
 
     public record AuditRetention(@DefaultValue("12") int retentionMonths) {}
 
+    public record Admin(
+            @DefaultValue("") String bootstrapEmail,
+            @DefaultValue("") String bootstrapPasswordHash,
+            @DefaultValue("http://localhost:3003") String publicBaseUrl) {}
+
     public record OpenSanctions(@DefaultValue("false") boolean enabled, @DefaultValue("") String apiKey) {
 
         public boolean inService() {
@@ -104,6 +110,10 @@ public record KycProperties(
 
     public String consoleUrl(String path) {
         return join(publicConsoleBaseUrl, path);
+    }
+
+    public String adminUrl(String path) {
+        return join(admin.publicBaseUrl(), path);
     }
 
     public String hostedUrl(String token) {

@@ -70,6 +70,7 @@ public class IdvPolicyService {
     private final AuditEventRepository auditEvents;
     private final UserRepository users;
     private final KycProperties properties;
+    private final PlatformFloorService floors;
 
     public IdvPolicyService(
             IdvPolicyRepository policies,
@@ -78,7 +79,8 @@ public class IdvPolicyService {
             SchemaRegistry registry,
             AuditEventRepository auditEvents,
             UserRepository users,
-            KycProperties properties) {
+            KycProperties properties,
+            PlatformFloorService floors) {
         this.policies = policies;
         this.documents = documents;
         this.integrations = integrations;
@@ -86,6 +88,7 @@ public class IdvPolicyService {
         this.auditEvents = auditEvents;
         this.users = users;
         this.properties = properties;
+        this.floors = floors;
     }
 
     public record Creation(int linkTtlSeconds, UUID policyId, Integer policyVersion) {}
@@ -121,12 +124,12 @@ public class IdvPolicyService {
     @Transactional(readOnly = true)
     public Creation creation(Integration integration) {
         if (integration == null || !integration.isLive() || integration.getProduct() != ProductCode.IDENTITY) {
-            return new Creation(properties.hostedUrlTtlSeconds(), null, null);
+            return new Creation(floors.current().identity().ttl(), null, null);
         }
         return policies
                 .findByIntegrationIdAndActiveTrue(integration.getId())
                 .map(policy -> new Creation(policy.getLinkTtlSeconds(), policy.getId(), policy.getVersion()))
-                .orElseGet(() -> new Creation(properties.hostedUrlTtlSeconds(), null, null));
+                .orElseGet(() -> new Creation(floors.current().identity().ttl(), null, null));
     }
 
     @Transactional(readOnly = true)
@@ -204,11 +207,17 @@ public class IdvPolicyService {
     }
 
     private Applied platformApplied() {
+        PlatformFloorService.Identity identity = floors.current().identity();
         return new Applied(
-                DecisionProfile.platform(),
+                new DecisionProfile(
+                        VerificationDecision.DECLINED,
+                        identity.ocr(),
+                        identity.liveness(),
+                        identity.faceFail(),
+                        identity.facePass()),
                 null,
-                PLATFORM_ATTEMPTS,
-                PLATFORM_ATTEMPTS,
+                identity.captureAttempts(),
+                identity.livenessAttempts(),
                 false,
                 false,
                 IdentityScreeningEffect.REVIEW,
@@ -216,7 +225,13 @@ public class IdvPolicyService {
     }
 
     private IdvPolicyResponse platformResponse() {
-        DecisionProfile profile = DecisionProfile.platform();
+        PlatformFloorService.Identity identity = floors.current().identity();
+        DecisionProfile profile = new DecisionProfile(
+                VerificationDecision.DECLINED,
+                identity.ocr(),
+                identity.liveness(),
+                identity.faceFail(),
+                identity.facePass());
         return new IdvPolicyResponse(
                 "platform",
                 null,
@@ -231,9 +246,9 @@ public class IdvPolicyService {
                         profile.faceMatchPassAt()),
                 catalog(null),
                 new IdvPolicyResponse.Flow(
-                        properties.hostedUrlTtlSeconds(),
-                        PLATFORM_ATTEMPTS,
-                        PLATFORM_ATTEMPTS,
+                        identity.ttl(),
+                        identity.captureAttempts(),
+                        identity.livenessAttempts(),
                         properties.consentTextVersion()),
                 new IdvPolicyResponse.Screening(false, IdentityScreeningEffect.REVIEW.json()),
                 new IdvPolicyResponse.Enrollment(false),

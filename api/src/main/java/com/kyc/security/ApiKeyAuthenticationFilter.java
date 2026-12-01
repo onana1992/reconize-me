@@ -25,6 +25,7 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
             "/v1/health",
             "/v1/account/**",
             "/v1/console/**",
+            "/v1/admin/**",
             "/v1/flow/**",
             "/v1/objects",
             "/v1/plugin.js",

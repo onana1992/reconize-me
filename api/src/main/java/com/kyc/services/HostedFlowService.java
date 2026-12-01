@@ -104,6 +104,7 @@ public class HostedFlowService {
     private final CreditService credits;
     private final AuthenticitySession authenticity;
     private final EnrollmentService enrollments;
+    private final OrganizationAccess organizationAccess;
 
     public HostedFlowService(
             VerificationRepository verifications,
@@ -131,7 +132,8 @@ public class HostedFlowService {
             IdentityScreeningService identityScreening,
             CreditService credits,
             AuthenticitySession authenticity,
-            EnrollmentService enrollments) {
+            EnrollmentService enrollments,
+            OrganizationAccess organizationAccess) {
         this.verifications = verifications;
         this.consents = consents;
         this.media = media;
@@ -159,6 +161,7 @@ public class HostedFlowService {
         this.credits = credits;
         this.authenticity = authenticity;
         this.enrollments = enrollments;
+        this.organizationAccess = organizationAccess;
     }
 
     @Transactional
@@ -1006,6 +1009,7 @@ public class HostedFlowService {
             Verification verification = verifications
                     .findByIdAndOrganizationId(entry.get().verificationId(), entry.get().organizationId())
                     .orElseThrow(() -> ApiException.notFound("Verification not found"));
+            organizationAccess.requireActive(entry.get().organizationId());
             if (verification.expired(now) || verification.getStatus() == VerificationStatus.CANCELLED) {
                 expireIfNeeded(verification, now, entry.get().organizationId());
                 throw ApiException.gone("hosted_link_expired", "This link has expired");
@@ -1015,6 +1019,7 @@ public class HostedFlowService {
         Verification stale = verifications
                 .findByHostedTokenHash(CryptoTokens.sha256Hex(token))
                 .orElseThrow(() -> ApiException.notFound("Verification not found"));
+        organizationAccess.requireActive(stale.getOrganizationId());
         expireIfNeeded(stale, now, stale.getOrganizationId());
         throw ApiException.gone("hosted_link_expired", "This link has expired");
     }

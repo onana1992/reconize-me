@@ -33,7 +33,9 @@ public class OpenAiVisionDocument implements VisionDocumentPort {
             classification.side is required and is FRONT or BACK for a catalog document, or UNKNOWN when the code is UNKNOWN. \
             classification.confidence is required and is a number from 0 to 1. \
             fields is an array. Each item has field, value as a string, confidence as a number from 0 to 1, \
-            and source VISUAL_TEXT, MRZ, or VISUAL_AND_MRZ. The field name must be copied from the catalog line for the chosen code and side. Do not rename a printed label. Do not compute check digits. Follow the reading of the chosen entry for that side. \
+            and source VISUAL_TEXT, MRZ, or VISUAL_AND_MRZ. The field name must be copied from the fields list of the chosen code and side. Do not rename a printed label. Do not compute check digits. \
+            Write every date as yyyy-MM-dd. A two-digit year in the past is 19xx, and a year such as 30 is 20xx. \
+            When the chosen side lists a field named mrz, copy it as printed lines separated by newlines and keep every <. On a name line a round letter is O, not 0. If the last line is one character short, add one final <. \
             Example: {"detection":"DOCUMENT_PRESENT","classification":{"code":"QUEBEC_DRIVER_LICENSE","version":"2024","side":"FRONT","confidence":0.9},"fields":[{"field":"lastName","value":"TREMBLAY","confidence":0.9,"source":"VISUAL_TEXT"}]}""";
 
     private final RestClient client;

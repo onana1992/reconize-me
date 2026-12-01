@@ -34,5 +34,6 @@ public record BillingResponse(
             String product,
             @JsonProperty("resource_type") String resourceType,
             @JsonProperty("resource_id") UUID resourceId,
+            String reason,
             @JsonProperty("created_at") Instant createdAt) {}
 }
