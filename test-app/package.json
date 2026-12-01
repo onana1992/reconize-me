@@ -2,9 +2,9 @@
   "name": "test-app",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack --port 3003 --hostname 0.0.0.0",
+    "dev": "next dev --turbopack --port 3004 --hostname 0.0.0.0",
     "build": "next build",
-    "start": "next start --port 3003"
+    "start": "next start --port 3004"
   },
   "dependencies": {
     "next": "^15.3.2",

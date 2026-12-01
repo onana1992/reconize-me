@@ -75,6 +75,7 @@ public class AuthenticationHostedFlowService {
     private final AuthPolicyService policies;
     private final CreditService credits;
     private final AuthenticationCaptureStore captures;
+    private final OrganizationAccess organizationAccess;
     private final AuthDecisionEngine engine = new AuthDecisionEngine();
 
     public AuthenticationHostedFlowService(
@@ -92,7 +93,8 @@ public class AuthenticationHostedFlowService {
             ObjectMapper objectMapper,
             AuthPolicyService policies,
             CreditService credits,
-            AuthenticationCaptureStore captures) {
+            AuthenticationCaptureStore captures,
+            OrganizationAccess organizationAccess) {
         this.authentications = authentications;
         this.livenessChecks = livenessChecks;
         this.media = media;
@@ -108,6 +110,7 @@ public class AuthenticationHostedFlowService {
         this.policies = policies;
         this.credits = credits;
         this.captures = captures;
+        this.organizationAccess = organizationAccess;
     }
 
     public boolean owns(String token) {
@@ -462,6 +465,7 @@ public class AuthenticationHostedFlowService {
             AuthenticationSession session = authentications
                     .findByIdAndOrganizationId(entry.get().verificationId(), entry.get().organizationId())
                     .orElseThrow(() -> ApiException.notFound("Authentication not found"));
+            organizationAccess.requireActive(entry.get().organizationId());
             if (applicantClosed(session)) {
                 return new Loaded(entry.get().organizationId(), session);
             }
@@ -474,6 +478,7 @@ public class AuthenticationHostedFlowService {
         AuthenticationSession stale = authentications
                 .findByHostedTokenHash(CryptoTokens.sha256Hex(token))
                 .orElseThrow(() -> ApiException.notFound("Authentication not found"));
+        organizationAccess.requireActive(stale.getOrganizationId());
         if (applicantClosed(stale)) {
             return new Loaded(stale.getOrganizationId(), stale);
         }

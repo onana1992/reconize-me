@@ -16,10 +16,13 @@ public class ApiKeyAuthenticator {
 
     private final ApiKeyRepository apiKeyRepository;
     private final PasswordEncoder passwordEncoder;
+    private final OrganizationAccess organizationAccess;
 
-    public ApiKeyAuthenticator(ApiKeyRepository apiKeyRepository, PasswordEncoder passwordEncoder) {
+    public ApiKeyAuthenticator(
+            ApiKeyRepository apiKeyRepository, PasswordEncoder passwordEncoder, OrganizationAccess organizationAccess) {
         this.apiKeyRepository = apiKeyRepository;
         this.passwordEncoder = passwordEncoder;
+        this.organizationAccess = organizationAccess;
     }
 
     @Transactional(readOnly = true)
@@ -34,6 +37,9 @@ public class ApiKeyAuthenticator {
         List<ApiKey> candidates = apiKeyRepository.findByKeyPrefixAndRevokedFalse(prefix);
         for (ApiKey key : candidates) {
             if (passwordEncoder.matches(rawKey, key.getKeyHash())) {
+                if (organizationAccess.isSuspended(key.getOrganizationId())) {
+                    return Optional.empty();
+                }
                 return Optional.of(new ApiPrincipal(key.getOrganizationId(), key.getId(), key.getIntegrationId()));
             }
         }

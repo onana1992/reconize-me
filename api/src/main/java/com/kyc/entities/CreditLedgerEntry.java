@@ -57,6 +57,9 @@ public class CreditLedgerEntry {
     @Column(name = "created_by_user_id")
     private UUID createdByUserId;
 
+    @Column(length = 500)
+    private String reason;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -85,5 +88,9 @@ public class CreditLedgerEntry {
         this.stripeCheckoutSessionId = stripeCheckoutSessionId;
         this.createdByUserId = createdByUserId;
         this.createdAt = createdAt;
+    }
+
+    public void rememberReason(String reason) {
+        this.reason = reason;
     }
 }

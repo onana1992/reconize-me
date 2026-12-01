@@ -1,0 +1,27 @@
+/*
+ * Administration — styles propres à cette surface uniquement.
+ * Couleurs, typo, espacements : @/brand (tokens.css, base.css, console.css).
+ */
+
+.rm-auth {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.rm-auth-card {
+  min-width: 0;
+}
+
+.rm-admin-identity {
+  font-size: var(--rm-text-lg);
+  overflow-wrap: anywhere;
+}
+
+.rm-dialog .rm-account-name {
+  overflow-wrap: anywhere;
+}
+
+.rm-dialog .rm-account-hero-body .rm-account-name + .rm-account-hero-tags {
+  margin-top: var(--rm-space-3);
+}

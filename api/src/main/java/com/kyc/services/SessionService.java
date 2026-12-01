@@ -22,12 +22,17 @@ public class SessionService {
     private final ConsoleSessionStore store;
     private final MembershipRepository membershipRepository;
     private final KycProperties properties;
+    private final OrganizationAccess organizationAccess;
 
     public SessionService(
-            ConsoleSessionStore store, MembershipRepository membershipRepository, KycProperties properties) {
+            ConsoleSessionStore store,
+            MembershipRepository membershipRepository,
+            KycProperties properties,
+            OrganizationAccess organizationAccess) {
         this.store = store;
         this.membershipRepository = membershipRepository;
         this.properties = properties;
+        this.organizationAccess = organizationAccess;
     }
 
     public String create(ConsolePrincipal principal) {
@@ -83,6 +88,7 @@ public class SessionService {
                 .findByUserId(session.userId())
                 .filter(membership -> membership.getOrganizationId().equals(session.organizationId()))
                 .filter(Membership::isActive)
+                .filter(membership -> !organizationAccess.isSuspended(membership.getOrganizationId()))
                 .map(membership ->
                         new ConsolePrincipal(session.userId(), membership.getOrganizationId(), membership.getRole()));
     }

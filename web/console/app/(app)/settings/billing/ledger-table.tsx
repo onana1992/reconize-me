@@ -30,9 +30,15 @@ export function LedgerTable({
       entries.map((entry) => ({
         entry,
         whenLabel: formatUtc(entry.created_at, locale),
-        typeLabel: entry.entry_type === "topup" ? t("console.billing.entryTopup") : t("console.billing.entryDebit"),
+        typeLabel:
+          entry.entry_type === "topup"
+            ? t("console.billing.entryTopup")
+            : entry.entry_type === "adjustment"
+              ? t("console.billing.entryAdjustment")
+              : t("console.billing.entryDebit"),
         amountLabel: formatMinor(locale, entry.amount_minor),
         balanceLabel: formatMinor(locale, entry.balance_after_minor),
+        reasonLabel: entry.reason?.trim() ? entry.reason : "—",
       })),
     [entries, locale, t],
   );
@@ -74,6 +80,7 @@ export function LedgerTable({
               <th>{t("console.billing.type")}</th>
               <th>{t("console.billing.amount")}</th>
               <th>{t("console.billing.balance")}</th>
+              <th>{t("console.billing.reason")}</th>
             </tr>
           </thead>
           <tbody>
@@ -83,6 +90,7 @@ export function LedgerTable({
                 <td>{row.typeLabel}</td>
                 <td>{row.amountLabel}</td>
                 <td>{row.balanceLabel}</td>
+                <td>{row.reasonLabel}</td>
               </tr>
             ))}
           </tbody>

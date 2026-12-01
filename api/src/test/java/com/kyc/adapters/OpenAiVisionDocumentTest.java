@@ -66,6 +66,8 @@ class OpenAiVisionDocumentTest {
         assertTrue(system.contains("\"detection\":\"DOCUMENT_PRESENT\""));
         assertTrue(system.contains("or UNKNOWN"));
         assertTrue(system.contains("\"fields\":["));
+        assertTrue(system.contains("yyyy-MM-dd"));
+        assertTrue(system.contains("keep every <"));
         assertEquals("catalog prompt", body.get("messages").get(1).get("content").get(0).get("text").asText());
         JsonNode image = body.get("messages").get(1).get("content").get(1).get("image_url");
         assertTrue(image.get("url").asText().startsWith("data:image/png;base64,"));

@@ -96,6 +96,7 @@ export type LedgerEntry = {
   product?: string | null;
   resource_type?: string | null;
   resource_id?: string | null;
+  reason?: string | null;
   created_at: string;
 };
 

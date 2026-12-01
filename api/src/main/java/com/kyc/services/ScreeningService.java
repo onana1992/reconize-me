@@ -70,6 +70,7 @@ public class ScreeningService {
     private final CreditService credits;
     private final KycProperties properties;
     private final ObjectMapper objectMapper;
+    private final OrganizationAccess organizationAccess;
 
     public ScreeningService(
             ScreeningRepository screenings,
@@ -82,7 +83,8 @@ public class ScreeningService {
             AmlPolicyService policies,
             CreditService credits,
             KycProperties properties,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            OrganizationAccess organizationAccess) {
         this.screenings = screenings;
         this.hits = hits;
         this.idempotency = idempotency;
@@ -94,11 +96,13 @@ public class ScreeningService {
         this.credits = credits;
         this.properties = properties;
         this.objectMapper = objectMapper;
+        this.organizationAccess = organizationAccess;
     }
 
     @Transactional
     public ResponseEntity<ScreeningResponse> create(
             Integration integration, String actorType, UUID actorId, CreateScreeningRequest request, String idempotencyKey) {
+        organizationAccess.requireActive(integration.getOrganizationId());
         requireAml(integration);
         requireLiveReady(integration);
         long started = System.nanoTime();

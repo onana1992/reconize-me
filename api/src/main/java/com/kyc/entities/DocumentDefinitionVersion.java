@@ -71,4 +71,18 @@ public class DocumentDefinitionVersion {
         this.retiredAt = now;
         this.activeMarker = null;
     }
+
+    public void rename(String version) {
+        this.version = version;
+    }
+
+    public void replaceSchema(String schemaJson) {
+        this.schemaJson = schemaJson;
+    }
+
+    public void reopen() {
+        this.status = SchemaStatus.DRAFT;
+        this.activeMarker = null;
+        this.retiredAt = null;
+    }
 }

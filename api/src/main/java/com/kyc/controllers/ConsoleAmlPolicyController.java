@@ -36,7 +36,7 @@ public class ConsoleAmlPolicyController {
         var principal = CurrentConsole.require();
         var rows = policies.versions(principal.organizationId(), integrationId);
         if (rows.isEmpty()) {
-            return response(AmlPolicy.factory(), false, null);
+            return response(policies.platformPolicy(), false, null);
         }
         return response(AmlPolicyService.toPolicy(rows.get(0)), true, rows.get(0));
     }

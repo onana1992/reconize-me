@@ -37,7 +37,7 @@ public class ConsoleAuthPolicyController {
         var principal = CurrentConsole.require();
         var rows = policies.versions(principal.organizationId(), integrationId);
         if (rows.isEmpty()) {
-            return response(AuthPolicy.factory(), false, null);
+            return response(policies.platformPolicy(), false, null);
         }
         return response(AuthPolicyService.toPolicy(rows.get(0)), true, rows.get(0));
     }

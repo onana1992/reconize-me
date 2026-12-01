@@ -70,6 +70,7 @@ public class VerificationService {
     private final IdentityScreeningService identityScreening;
     private final DocumentAnalysisStore documentAnalyses;
     private final AuthenticitySession authenticity;
+    private final OrganizationAccess organizationAccess;
 
     public VerificationService(
             VerificationRepository verifications,
@@ -87,7 +88,8 @@ public class VerificationService {
             IdvPolicyService policies,
             IdentityScreeningService identityScreening,
             DocumentAnalysisStore documentAnalyses,
-            AuthenticitySession authenticity) {
+            AuthenticitySession authenticity,
+            OrganizationAccess organizationAccess) {
         this.verifications = verifications;
         this.idempotencyKeys = idempotencyKeys;
         this.media = media;
@@ -104,6 +106,7 @@ public class VerificationService {
         this.identityScreening = identityScreening;
         this.documentAnalyses = documentAnalyses;
         this.authenticity = authenticity;
+        this.organizationAccess = organizationAccess;
     }
 
     @Transactional
@@ -114,6 +117,7 @@ public class VerificationService {
             UUID actorId,
             CreateVerificationRequest request,
             String idempotencyKey) {
+        organizationAccess.requireActive(organizationId);
         Instant now = Instant.now();
         String bodyHash = CryptoTokens.sha256Hex(serialize(request));
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {

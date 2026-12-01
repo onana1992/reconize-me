@@ -12,6 +12,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -60,6 +61,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleMissing(NoResourceFoundException ex, HttpServletRequest request) {
         return ApiErrors.entity(HttpStatus.NOT_FOUND, "not_found", "Resource not found", request);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethod(
+            HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        return ApiErrors.entity(HttpStatus.METHOD_NOT_ALLOWED, "method_not_allowed", "Method not allowed", request);
     }
 
     @ExceptionHandler(Exception.class)

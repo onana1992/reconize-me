@@ -74,4 +74,12 @@ public class DocumentDefinition {
     public void touch(Instant now) {
         this.updatedAt = now;
     }
+
+    public void revise(String country, String documentType, MrzFormat mrzFormat, boolean enabled, Instant now) {
+        this.country = country;
+        this.documentType = documentType;
+        this.mrzFormat = mrzFormat;
+        this.enabled = enabled;
+        this.updatedAt = now;
+    }
 }

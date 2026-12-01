@@ -46,6 +46,7 @@ class VisionAttemptsTest {
                         "2024",
                         "QC",
                         "The left date after Valide le is dateOfIssue. The right date after Expire le is expirationDate.",
+                        List.of("title Permis de conduire", "fleur-de-lis on the right"),
                         List.of(new com.kyc.dto.documentia.DocumentIaCatalogResponse.FieldPrompt(
                                 "expirationDate", true, "Expire le"))),
                 new Schema(
@@ -57,15 +58,17 @@ class VisionAttemptsTest {
                         "2016",
                         null,
                         null,
+                        List.of(),
                         List.of())));
         assertTrue(prompt.contains("UNKNOWN"));
         assertTrue(prompt.contains("Do not choose the nearest entry."));
         assertTrue(prompt.contains("QUEBEC_DRIVER_LICENSE"));
         assertTrue(prompt.contains("CAMEROON_NATIONAL_ID"));
         assertTrue(prompt.contains("2016"));
-        assertTrue(prompt.contains("expirationDate"));
-        assertTrue(prompt.contains("Expire le"));
-        assertTrue(prompt.contains("reading: The left date after Valide le is dateOfIssue."));
+        assertTrue(prompt.contains("fields: expirationDate"));
+        assertTrue(prompt.contains("title Permis de conduire"));
+        assertFalse(prompt.contains("Expire le"));
+        assertFalse(prompt.contains("Valide le"));
         assertTrue(VisionPrompt.fromCatalog(List.of(), "BACK").contains("Capture side: BACK"));
     }
 
@@ -82,6 +85,7 @@ class VisionAttemptsTest {
                                 "2024",
                                 "QC",
                                 "Quebec license front.",
+                                List.of("title Permis de conduire"),
                                 List.of(new com.kyc.dto.documentia.DocumentIaCatalogResponse.FieldPrompt(
                                         "expirationDate", true, "Expire le"))),
                         new Schema(
@@ -93,11 +97,12 @@ class VisionAttemptsTest {
                                 "2024",
                                 "QC",
                                 "Quebec license back. The long barcode instructions are not needed to notice this side.",
+                                List.of("PDF417 barcode at the upper left"),
                                 List.of(new com.kyc.dto.documentia.DocumentIaCatalogResponse.FieldPrompt(
                                         "barcode", true, "PDF417 at the upper left")))),
                 "FRONT");
 
-        assertTrue(prompt.contains("expirationDate"));
+        assertTrue(prompt.contains("fields: expirationDate"));
         assertTrue(prompt.contains("Capture side: FRONT"));
         assertFalse(prompt.contains("side: BACK"));
         assertFalse(prompt.contains("PDF417"));
@@ -114,6 +119,7 @@ class VisionAttemptsTest {
                                 "2024",
                                 "QC",
                                 "Quebec license back.",
+                                List.of(),
                                 List.of(new com.kyc.dto.documentia.DocumentIaCatalogResponse.FieldPrompt(
                                         "barcode", true, "PDF417"))))));
         assertEquals(
@@ -129,6 +135,7 @@ class VisionAttemptsTest {
                                 "2015",
                                 null,
                                 "Canada permanent resident card back.",
+                                List.of(),
                                 List.of(new com.kyc.dto.documentia.DocumentIaCatalogResponse.FieldPrompt(
                                         "mrz", true, "three lines"))))));
     }
@@ -145,6 +152,7 @@ class VisionAttemptsTest {
                         "2015",
                         null,
                         "Canada permanent resident card back. Second line positions, counted from 1: 1-6 birth date. Do not take the day from the later optional date. The line ends with fillers.",
+                        List.of("three-line machine-readable zone", "PD number printed above that zone"),
                         List.of(
                                 new com.kyc.dto.documentia.DocumentIaCatalogResponse.FieldPrompt(
                                         "documentNumber", true, "the PD number printed above the machine-readable zone"),
@@ -154,8 +162,9 @@ class VisionAttemptsTest {
                                         "mrz", true, "three lines of 30 characters")))),
                 "BACK");
 
-        assertTrue(prompt.contains("three lines of 30 characters"));
-        assertTrue(prompt.contains("the PD number printed above the machine-readable zone"));
+        assertTrue(prompt.contains("three-line machine-readable zone"));
+        assertTrue(prompt.contains("fields: documentNumber, expirationDate, mrz"));
+        assertFalse(prompt.contains("the PD number printed above the machine-readable zone"));
         assertFalse(prompt.contains("positions 9-14"));
         assertFalse(prompt.contains("later optional date"));
     }

@@ -217,6 +217,32 @@ public class CreditService {
     }
 
     @Transactional
+    public long adjust(UUID organizationId, long signedAmount, String reason) {
+        CreditAccount account = lockOrCreate(organizationId);
+        if (account.getBalanceMinor() + signedAmount < 0) {
+            throw ApiException.conflict("insufficient_balance", "Balance would be negative");
+        }
+        Instant now = Instant.now();
+        account.apply(signedAmount, now);
+        CreditLedgerEntry entry = new CreditLedgerEntry(
+                UUID.randomUUID(),
+                organizationId,
+                LedgerEntryType.ADJUSTMENT,
+                signedAmount,
+                account.getBalanceMinor(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                now);
+        entry.rememberReason(reason);
+        ledger.save(entry);
+        return account.getBalanceMinor();
+    }
+
+    @Transactional
     public void debitForLiveVerification(
             UUID organizationId, UUID verificationId, boolean withScreening, UUID actorId, String actorType) {
         CreditAccount account = lockOrCreate(organizationId);
@@ -412,6 +438,7 @@ public class CreditService {
                         Enums.json(row.getProduct()),
                         Enums.json(row.getResourceType()),
                         row.getResourceId(),
+                        row.getReason(),
                         row.getCreatedAt()))
                 .toList();
         return new BillingResponse.LedgerPage(entries, next);

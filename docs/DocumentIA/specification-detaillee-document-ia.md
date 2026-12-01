@@ -4,7 +4,7 @@
 **Module :** Document IA (analyse vision d’une pièce d’identité)  
 **Version du document :** 1.0  
 **Date :** 9 octobre 2026  
-**Statut :** spécification **d’état livré** — décrit le comportement du code au 9 octobre 2026 (pipeline `vision-1`). Les écarts avec le cahier des charges sont listés au §12.  
+**Statut :** spécification **d’état livré** — décrit le comportement du code au 9 octobre 2026 (pipeline `vision-1`). Les écarts avec le cahier des charges sont listés au §12. L’ordre de `decideVision` livré au 29 novembre 2026 est dans [`specification-detaillee-vision-1.md`](./specification-detaillee-vision-1.md). Le schéma WF-5 ci-dessous ne décrit plus cet ordre.  
 **Périmètre code :** `api/` (Spring Boot 3.4 / Java 17), `web/flow` (capture applicant), `web/console` (lecture de la fiche).
 
 **Documents liés :**

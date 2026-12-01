@@ -60,6 +60,7 @@ public class SchemaRegistry implements SchemaCatalog {
               "version": "2024",
               "side": "FRONT",
               "mrzFormat": "TD3",
+              "marks": ["passport biodata page", "two-line machine-readable zone"],
               "fields": [
                 {"name": "lastName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME"},
                 {"name": "firstName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME"},
@@ -84,6 +85,7 @@ public class SchemaRegistry implements SchemaCatalog {
               "side": "FRONT",
               "mrzFormat": "NONE",
               "reading": "Canada permanent resident card front, issued by the Government of Canada. The printed title is Permanent Resident Card or Carte de résident permanent. Use CANADA_PERMANENT_RESIDENT only when that title is visible. A hospital card, a university card, a health card, or any other card is not this document.",
+              "marks": ["title Permanent Resident Card or Carte de résident permanent", "issued by the Government of Canada"],
               "fields": [
                 {"name": "lastName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "surname on the Name/Nom line; it may contain two words"},
                 {"name": "firstName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "given names on the line under the surname"},
@@ -107,6 +109,7 @@ public class SchemaRegistry implements SchemaCatalog {
               "side": "BACK",
               "mrzFormat": "TD1",
               "reading": "Canada permanent resident card back. The mrz value is three lines of exactly 30 characters, separated by newlines. Second line positions, counted from 1: 1-6 birth date, 7 its check digit, 8 the sex letter, 9-14 the expiry as YYMMDD, 15 its check digit, 16-18 nationality, then an optional date after a <. expirationDate uses only positions 9-14. Positions 9-10 are the year, 11-12 the month, 13-14 the day. A year 30 is 2030. The day is positions 13-14. Do not take the day from the later optional date. Third line: letters and < only, no digits. A round character is the letter O, never the digit 0, and it stays in the surname. Do not drop it when writing lastName. The line ends with < fillers. After writing it, count the characters. If the count is 29, add one final < so the count is 30. The < character belongs only in the mrz field. lastName and firstName use spaces: one < between surnames is a space, and << ends the surnames.",
+              "marks": ["three-line machine-readable zone", "PD number printed above that zone"],
               "fields": [
                 {"name": "documentNumber", "type": "DOCUMENT_NUMBER", "required": true, "hint": "the PD number printed above the machine-readable zone; do not use the front ID No"},
                 {"name": "lastName", "type": "NAME", "required": false, "normalizer": "ICAO_NAME", "hint": "every surname letter before <<, including a leading O. Write spaces, no <, and do not drop a letter that looked like 0"},
@@ -137,6 +140,7 @@ public class SchemaRegistry implements SchemaCatalog {
               "mrzFormat": "NONE",
               "issuingJurisdiction": "QC",
               "reading": "Quebec driver license front. The title is Permis de conduire, the Quebec wordmark is at the upper left, the photo is on the left, and a fleur-de-lis is on the right. The large number under the title is documentNumber. The surname is the line directly under that number. The given names are the next line. The date labeled Date de naissance (A-M-J) is dateOfBirth. On the bottom line, read left to right: the date after Valide le is dateOfIssue, the date after Expire le is expirationDate. These two dates are different. expirationDate is never the Valide le date. The footer about the yearly payment on the birthday is not a date field.",
+              "marks": ["title Permis de conduire", "Quebec wordmark at the upper left", "photo on the left, fleur-de-lis on the right"],
               "fields": [
                 {"name": "firstName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "given names on the line under the surname"},
                 {"name": "lastName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "surname on the line directly under the document number; it may contain two words"},
@@ -170,6 +174,7 @@ public class SchemaRegistry implements SchemaCatalog {
               "mrzFormat": "NONE",
               "issuingJurisdiction": "QC",
               "reading": "Quebec driver license back, issued by the SAAQ. No photo, no holder name, and no MRZ. A PDF417 barcode is at the upper left and a linear barcode is at the upper right. The sentence after CLASSE(S): is classDescription. The edition in parentheses at the lower right, such as (2024-01), is cardEdition. The card prints Quebec, saaq.gouv.qc.ca, and Renseignements 1 800 361-7620. Choose code QUEBEC_DRIVER_LICENSE and side BACK.",
+              "marks": ["no photo and no holder name", "PDF417 barcode at the upper left", "saaq.gouv.qc.ca"],
               "fields": [
                 {"name": "barcode", "type": "STRING", "required": true, "hint": "PDF417 barcode at the upper left; value PRESENT when that barcode is visible. The linear barcode at the upper right is not this field"},
                 {"name": "classDescription", "type": "STRING", "required": false, "hint": "sentence printed after CLASSE(S):"},
@@ -382,8 +387,9 @@ public class SchemaRegistry implements SchemaCatalog {
         List<RuleSpec> ruleSpecs = rules(schema, fieldSpecs);
 
         Instant now = Instant.now();
-        fields.deleteByVersionId(version.getId());
-        rules.deleteByVersionId(version.getId());
+        fields.deleteAll(fields.findByVersionIdOrderByFieldOrderAsc(version.getId()));
+        rules.deleteAll(rules.findByVersionId(version.getId()));
+        fields.flush();
         int order = 0;
         for (FieldSpec spec : fieldSpecs) {
             fields.save(new DocumentField(
@@ -469,7 +475,22 @@ public class SchemaRegistry implements SchemaCatalog {
                 version.getVersion(),
                 jurisdiction(version.getSchemaJson()),
                 reading(version.getSchemaJson()),
+                marks(version.getSchemaJson()),
                 fieldPrompts(version.getSchemaJson()));
+    }
+
+    private List<String> marks(String schemaJson) {
+        JsonNode nodes = readSchema(schemaJson).get("marks");
+        if (nodes == null || !nodes.isArray()) {
+            return List.of();
+        }
+        List<String> marks = new ArrayList<>();
+        for (JsonNode node : nodes) {
+            if (node.isTextual() && !node.asText().isBlank()) {
+                marks.add(node.asText().trim());
+            }
+        }
+        return List.copyOf(marks);
     }
 
     private String reading(String schemaJson) {
