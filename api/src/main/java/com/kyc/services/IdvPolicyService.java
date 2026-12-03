@@ -45,7 +45,7 @@ public class IdvPolicyService {
     public static final double LIVENESS_MIN = IdvDecisionEngine.LIVENESS_PASS;
     public static final double LIVENESS_MAX = 0.99;
     public static final double FACE_FAIL_MIN = IdvDecisionEngine.FACE_MATCH_FAIL;
-    public static final double FACE_FAIL_MAX = 0.98;
+    public static final double FACE_FAIL_MAX = 0.89;
     public static final double FACE_PASS_MIN = IdvDecisionEngine.FACE_MATCH_PASS;
     public static final double FACE_PASS_MAX = 0.99;
     public static final int TTL_MIN = 900;

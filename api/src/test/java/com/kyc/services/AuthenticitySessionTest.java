@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 
 class AuthenticitySessionTest {
 
-    private final AuthenticitySession session = new AuthenticitySession(true, new TemplateRegistry(), lab());
+    private final AuthenticitySession session = new AuthenticitySession(true, TemplateRegistry.fixtures(), lab());
 
     @Test
     void theReferenceMatchesTheBench() throws Exception {
@@ -88,7 +88,7 @@ class AuthenticitySessionTest {
 
     @Test
     void theFlagOffLeavesTheDocumentAlone() {
-        AuthenticitySession quiet = new AuthenticitySession(false, new TemplateRegistry(), lab());
+        AuthenticitySession quiet = new AuthenticitySession(false, TemplateRegistry.fixtures(), lab());
 
         assertEquals(Kind.SKIPPED, quiet.assess(quebec(), "FRONT", jpeg()).kind());
         assertEquals(VerificationDecision.APPROVED, quiet.apply(approved(), null).decision());
@@ -97,7 +97,7 @@ class AuthenticitySessionTest {
     private static AuthenticityLabService lab() {
         return new AuthenticityLabService(
                 null,
-                new TemplateRegistry(),
+                TemplateRegistry.fixtures(),
                 new com.kyc.authenticity.CardRectifier(),
                 new com.kyc.authenticity.BoxProjector(),
                 new com.kyc.authenticity.FixedMatcher(new com.kyc.authenticity.BoxProjector()),

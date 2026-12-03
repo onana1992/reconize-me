@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { openExtract } from "./actions";
 
 const FIELDS: Record<string, string> = {
@@ -21,6 +22,12 @@ const FIELDS: Record<string, string> = {
   id_type: "Type de pièce",
 };
 
+const DISPOSITION: Record<string, string> = {
+  unreviewed: "Non revue",
+  false_positive: "Faux positif",
+  true_positive: "Vrai positif",
+};
+
 const MEDIA: Record<string, string> = {
   document: "Pièce",
   document_back: "Verso",
@@ -29,44 +36,108 @@ const MEDIA: Record<string, string> = {
   reference: "Référence",
 };
 
-export function ExtractPanel({ kind, id }: { kind: string; id: string }) {
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const [data, setData] = useState<Record<string, unknown> | null>(null);
+const ExtractState = createContext<{
+  data: Record<string, unknown> | null;
+  setData: (data: Record<string, unknown> | null) => void;
+} | null>(null);
 
-  function submit(formData: FormData) {
-    const reason = String(formData.get("reason") ?? "");
-    start(async () => {
-      const opened = await openExtract(kind, id, reason);
-      if (!opened.ok) {
-        setError(opened.message);
-        setData(null);
-        return;
-      }
-      setError(null);
-      setData(opened.data);
-    });
+export function ExtractProvider({ children }: { children: ReactNode }) {
+  const [data, setData] = useState<Record<string, unknown> | null>(null);
+  return <ExtractState.Provider value={{ data, setData }}>{children}</ExtractState.Provider>;
+}
+
+export function ExtractButton({ kind, id }: { kind: string; id: string }) {
+  const state = useContext(ExtractState);
+  const drawer = useDrawer();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const reason = String(new FormData(event.currentTarget).get("reason") ?? "");
+    setPending(true);
+    setError(null);
+    const opened = await openExtract(kind, id, reason);
+    setPending(false);
+    if (!opened.ok) {
+      setError(opened.message);
+      return;
+    }
+    state?.setData(opened.data);
+    drawer.close();
   }
 
   return (
-    <section>
-      <h2>Extraits</h2>
-      <form action={submit} className="rm-form">
-        <label>
-          <span>Motif</span>
-          <textarea name="reason" required maxLength={500} rows={3} />
-        </label>
-        <button type="submit" disabled={pending}>
-          {pending ? "Ouverture…" : "Ouvrir les extraits"}
-        </button>
-      </form>
-      {error ? (
-        <p role="alert" className="rm-alert">
-          {error}
-        </p>
+    <>
+      <button type="button" onClick={drawer.open}>
+        Ouvrir les extraits
+      </button>
+      {drawer.mounted ? (
+        <ActionDrawer dialogRef={drawer.dialogRef} titleId="extract-title" title="Ouvrir les extraits" onClose={drawer.close}>
+          <form onSubmit={submit} className="rm-form rm-schema-form" key={drawer.generation}>
+            {error ? (
+              <p role="alert" className="rm-alert">
+                {error}
+              </p>
+            ) : null}
+            <label>
+              Motif
+              <textarea name="reason" required maxLength={500} rows={3} />
+            </label>
+            <div className="rm-set-actions">
+              <button type="submit" disabled={pending}>
+                {pending ? "Ouverture…" : "Ouvrir"}
+              </button>
+            </div>
+          </form>
+        </ActionDrawer>
       ) : null}
-      {data ? <ExtractView data={data} /> : null}
+    </>
+  );
+}
+
+export function ExtractResults() {
+  const state = useContext(ExtractState);
+  if (!state?.data) {
+    return null;
+  }
+  return (
+    <section className="rm-int-panel rm-set-card">
+      <header className="rm-set-head">
+        <div>
+          <h2>Extraits</h2>
+          <p className="rm-lead">Ouverture enregistrée.</p>
+        </div>
+      </header>
+      <ExtractView data={state.data} />
     </section>
+  );
+}
+
+export function ExtractPanel({ kind, id }: { kind: string; id: string }) {
+  return (
+    <ExtractProvider>
+      <section className="rm-int-panel rm-set-card">
+        <header className="rm-set-head">
+          <h2>Extraits</h2>
+          <ExtractButton kind={kind} id={id} />
+        </header>
+        <OpenedExtract />
+      </section>
+    </ExtractProvider>
+  );
+}
+
+function OpenedExtract() {
+  const state = useContext(ExtractState);
+  if (!state?.data) {
+    return null;
+  }
+  return (
+    <>
+      <p className="rm-lead">Ouverture enregistrée.</p>
+      <ExtractView data={state.data} />
+    </>
   );
 }
 
@@ -80,19 +151,16 @@ function ExtractView({ data }: { data: Record<string, unknown> }) {
 
   return (
     <div>
-      <p>Ouverture enregistrée.</p>
-      {empty ? <p>Aucun extrait stocké sur ce dossier.</p> : null}
+      {empty ? <p className="rm-set-empty">Aucun extrait stocké sur ce dossier.</p> : null}
       {people.map((person, index) => (
-        <table className="rm-table" key={index}>
-          <tbody>
-            {Object.entries(person).map(([key, value]) => (
-              <tr key={key}>
-                <th>{FIELDS[key] ?? key}</th>
-                <td>{value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <dl className="rm-id-grid" key={index}>
+          {Object.entries(person).map(([key, value]) => (
+            <div key={key}>
+              <dt>{FIELDS[key] ?? key}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
       ))}
       {hits.length > 0 ? (
         <div className="rm-table-wrap">
@@ -117,7 +185,7 @@ function ExtractView({ data }: { data: Record<string, unknown> }) {
                   <td>{text(hit.category)}</td>
                   <td>{text(hit.score)}</td>
                   <td>{list(hit.birth_dates)}</td>
-                  <td>{text(hit.disposition)}</td>
+                  <td>{DISPOSITION[text(hit.disposition)] ?? text(hit.disposition)}</td>
                 </tr>
               ))}
             </tbody>
@@ -195,4 +263,71 @@ function list(value: unknown): string {
     return "—";
   }
   return value.map((item) => String(item)).join(", ");
+}
+
+function useDrawer() {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [generation, setGeneration] = useState(0);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  function open() {
+    setGeneration((value) => value + 1);
+    window.requestAnimationFrame(() => {
+      const dialog = dialogRef.current;
+      if (dialog && !dialog.open) {
+        dialog.showModal();
+      }
+    });
+  }
+
+  function close() {
+    dialogRef.current?.close();
+  }
+
+  return { dialogRef, mounted, generation, open, close };
+}
+
+function ActionDrawer({
+  dialogRef,
+  titleId,
+  title,
+  onClose,
+  children,
+}: {
+  dialogRef: RefObject<HTMLDialogElement | null>;
+  titleId: string;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return createPortal(
+    <dialog
+      ref={dialogRef}
+      className="rm-drawer"
+      aria-labelledby={titleId}
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div className="rm-drawer-head">
+        <div>
+          <p className="rm-drawer-kicker">Dossier</p>
+          <h2 id={titleId}>{title}</h2>
+        </div>
+        <button type="button" className="rm-dialog-close" aria-label="Fermer" onClick={onClose}>
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M3 3l8 8M11 3l-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div className="rm-drawer-body">{children}</div>
+    </dialog>,
+    document.body,
+  );
 }

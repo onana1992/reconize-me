@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { DataTable, LoadError } from "../../../components/data-table";
+import { PagedTable } from "../../../components/paged-table";
+import { LoadError } from "../../../components/data-table";
 import { money, staffGet, text, when } from "../../../lib/staff";
 
 export const dynamic = "force-dynamic";
@@ -14,32 +15,48 @@ type Organization = {
   integration_count: number;
 };
 
+function statusLabel(status: string): string {
+  if (status === "active") {
+    return "Actif";
+  }
+  if (status === "suspended") {
+    return "Suspendu";
+  }
+  return status;
+}
+
 export default async function OrganizationsPage() {
-  const result = await staffGet<{ organizations: Organization[] }>("/v1/admin/organizations?limit=50");
+  const result = await staffGet<{ organizations: Organization[] }>("/v1/admin/organizations?limit=100");
   return (
     <div className="rm-page">
-      <main className="rm-dash">
+      <main className="rm-idv">
         <header className="rm-page-head">
           <div>
             <h1>Organisations</h1>
-            <p className="rm-lead">Nom, statut et solde. La suspension se fait sur la fiche, avec un motif.</p>
+            <p className="rm-lead">Liste des organisations clientes.</p>
           </div>
         </header>
         {!result.ok ? (
           <LoadError message={result.message} />
         ) : (
-          <DataTable
+          <PagedTable
             columns={["Nom", "Slug", "Statut", "Solde", "Intégrations", "Créée le"]}
-            rows={result.data.organizations.map((org) => [
-              <Link key={org.id} href={`/organisations/${org.id}`}>
-                {org.name}
-              </Link>,
-              text(org.slug),
-              text(org.status),
-              money(org.balance_minor),
-              text(org.integration_count),
-              when(org.created_at),
-            ])}
+            rows={result.data.organizations.map((org) => {
+              const status = statusLabel(org.status);
+              const balance = money(org.balance_minor);
+              const integrations = text(org.integration_count);
+              const created = when(org.created_at);
+              return {
+                key: org.id,
+                text: [org.name, org.slug, status, balance, integrations, created],
+                cells: [text(org.name), text(org.slug), status, balance, integrations, created],
+                action: (
+                  <Link href={`/organisations/${org.id}`} className="rm-button" data-variant="secondary">
+                    Ouvrir
+                  </Link>
+                ),
+              };
+            })}
           />
         )}
       </main>

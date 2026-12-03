@@ -13,8 +13,11 @@ import com.kyc.services.PlatformFloorService.Snapshot;
 import com.kyc.services.StaffReadService;
 import com.kyc.services.StaffReferenceService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import com.kyc.web.ApiException;
+import java.io.IOException;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,7 +25,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/v1/admin/references")
@@ -66,6 +71,17 @@ public class AdminReferenceController {
         return ResponseEntity.status(HttpStatus.CREATED).body(references.createTemplate(CurrentStaff.require(), body));
     }
 
+    @PostMapping(value = "/templates/specimen", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<TemplateItem> publishSpecimen(
+            @RequestParam("definition_id") UUID definitionId,
+            @RequestParam("photo") MultipartFile photo,
+            @RequestParam("coco") MultipartFile coco,
+            @RequestParam("reason") String reason) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(references.publishSpecimen(
+                        CurrentStaff.require(), definitionId, bytes(photo), bytes(coco), reason));
+    }
+
     @PutMapping("/templates/{id}")
     public TemplateItem updateTemplate(@PathVariable UUID id, @RequestBody(required = false) TemplateWrite body) {
         return references.updateTemplate(CurrentStaff.require(), id, body);
@@ -81,5 +97,16 @@ public class AdminReferenceController {
     @PutMapping("/floors")
     public Snapshot updateFloors(@RequestBody(required = false) FloorWrite body) {
         return references.updateFloors(CurrentStaff.require(), body);
+    }
+
+    private static byte[] bytes(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            return new byte[0];
+        }
+        try {
+            return file.getBytes();
+        } catch (IOException e) {
+            throw ApiException.unprocessable("gabarit_invalid", "Fichier illisible.");
+        }
     }
 }

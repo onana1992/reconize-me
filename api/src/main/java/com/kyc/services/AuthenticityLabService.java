@@ -93,11 +93,20 @@ public class AuthenticityLabService {
         return decideImage(documentId, "decide", image);
     }
 
+    /** Comparaison d'une photo à un gabarit déjà construit, avant qu'il soit publié. */
+    public AuthenticityCheckResponse score(AuthenticityTemplate template, BufferedImage image) {
+        return decideKnown(template, "decide", image);
+    }
+
     private AuthenticityCheckResponse decideImage(String documentId, String stoppedAt, BufferedImage image) {
-        String id = documentId.trim();
         AuthenticityTemplate template = registry
-                .find(id)
+                .find(documentId.trim())
                 .orElseThrow(() -> ApiException.unprocessable("template_not_found", "Template not found"));
+        return decideKnown(template, stoppedAt, image);
+    }
+
+    private AuthenticityCheckResponse decideKnown(AuthenticityTemplate template, String stoppedAt, BufferedImage image) {
+        String id = template.documentId();
         long started = System.nanoTime();
         Optional<Rectified> aligned = rectifier.rectify(template, image);
         if (aligned.isEmpty()) {

@@ -122,7 +122,7 @@ export async function staffApi<T>(path: string, init?: RequestInit): Promise<Wit
       ...init,
       cache: "no-store",
       headers: {
-        "Content-Type": "application/json",
+        ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
         ...(init?.headers ?? {}),
       },
     });

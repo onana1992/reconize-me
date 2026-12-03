@@ -2,21 +2,9 @@
 
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  createDocument,
-  createTemplate,
-  deleteDocument,
-  deleteTemplate,
-  updateDocument,
-  updateFloors,
-  updateTemplate,
-} from "./actions";
-import { FloorCards, type FloorProduct, type Floors } from "./floor-cards";
+import { deleteTemplate, publishTemplate } from "./actions";
 import { PagedTable } from "../../../components/paged-table";
-
-type Result = { ok: true } | { ok: false; message: string };
 
 export type DocumentRow = {
   id: string;
@@ -35,58 +23,46 @@ export type TemplateRow = {
   version: string;
   checksum_present: boolean;
   shipped: boolean;
+  status: string;
+  verdict: string | null;
 };
 
-export function CataloguePanel({ rows, canWrite }: { rows: DocumentRow[]; canWrite: boolean }) {
-  const drawer = useDrawer();
-  const [current, setCurrent] = useState<DocumentRow | null>(null);
-
-  function open(row: DocumentRow | null) {
-    setCurrent(row);
-    drawer.open();
-  }
-
+export function CataloguePanel({ rows }: { rows: DocumentRow[] }) {
+  const router = useRouter();
   return (
-    <>
-      {canWrite ? (
-        <div className="rm-ref-toolbar">
-          <button type="button" onClick={() => open(null)}>
-            Nouvelle définition
+    <PagedTable
+      columns={["Code", "Pays", "Type", "Côté", "MRZ", "Version", "Actif"]}
+      rows={rows.map((row) => ({
+        key: row.id,
+        cells: [
+          row.code,
+          row.country,
+          row.document_type,
+          row.side,
+          row.mrz_format,
+          row.version ?? "—",
+          row.enabled ? "oui" : "non",
+        ],
+        action: (
+          <button type="button" data-variant="secondary" onClick={() => router.push(`/referentiels/documents/${row.id}`)}>
+            Ouvrir
           </button>
-        </div>
-      ) : null}
-      <PagedTable
-        columns={["Code", "Pays", "Type", "Côté", "MRZ", "Version", "Actif"]}
-        rows={rows.map((row) => ({
-          key: row.id,
-          cells: [
-            row.code,
-            row.country,
-            row.document_type,
-            row.side,
-            row.mrz_format,
-            row.version ?? "—",
-            row.enabled ? "oui" : "non",
-          ],
-          action: <Link href={`/referentiels/documents/${row.id}`}>Ouvrir</Link>,
-        }))}
-      />
-      {drawer.mounted ? (
-        <SideDrawer
-          dialogRef={drawer.dialogRef}
-          titleId="document-drawer-title"
-          kicker="Catalogue"
-          title={current ? current.code : "Nouvelle définition"}
-          onClose={drawer.close}
-        >
-          <DocumentFields key={drawer.generation} current={current} onDone={drawer.close} />
-        </SideDrawer>
-      ) : null}
-    </>
+        ),
+      }))}
+    />
   );
 }
 
-export function TemplatePanel({ rows, canWrite }: { rows: TemplateRow[]; canWrite: boolean }) {
+export function TemplatePanel({
+  rows,
+  documents,
+  canWrite,
+}: {
+  rows: TemplateRow[];
+  documents: DocumentRow[];
+  canWrite: boolean;
+}) {
+  const router = useRouter();
   const drawer = useDrawer();
   const [current, setCurrent] = useState<TemplateRow | null>(null);
 
@@ -105,18 +81,19 @@ export function TemplatePanel({ rows, canWrite }: { rows: TemplateRow[]; canWrit
         </div>
       ) : null}
       <PagedTable
-        columns={["Identifiant", "Version", "Somme"]}
+        columns={["Identifiant", "Version", "État", "Somme"]}
         rows={rows.map((row) => ({
           key: row.id ?? row.document_id,
-          cells: [row.document_id, row.version, row.checksum_present ? "présente" : "absente"],
-          action: canWrite ? (
-            row.shipped || !row.id ? (
-              <span>Livré</span>
-            ) : (
-              <button type="button" data-variant="secondary" onClick={() => open(row)}>
-                Modifier
-              </button>
-            )
+          cells: [
+            row.document_id,
+            row.version,
+            row.status === "active" ? "actif" : "brouillon",
+            row.checksum_present ? "présente" : "absente",
+          ],
+          action: row.id ? (
+            <button type="button" data-variant="secondary" onClick={() => router.push(`/referentiels/gabarits/${row.id}`)}>
+              Ouvrir
+            </button>
           ) : undefined,
         }))}
       />
@@ -125,45 +102,16 @@ export function TemplatePanel({ rows, canWrite }: { rows: TemplateRow[]; canWrit
           dialogRef={drawer.dialogRef}
           titleId="template-drawer-title"
           kicker="Gabarits"
-          title={current ? "Fiche" : "Nouveau gabarit"}
-          lead="CODE:VERSION:FACE. Le spécimen reste hors de cet écran."
+          title={current ? "Remplacer le gabarit" : "Nouveau gabarit"}
+          lead="Une définition du catalogue, sa photo et son COCO. Le gabarit devient actif seulement s'il se compare à lui-même."
           onClose={drawer.close}
         >
-          <TemplateFields key={drawer.generation} current={current} onDone={drawer.close} />
-        </SideDrawer>
-      ) : null}
-    </>
-  );
-}
-
-const FLOOR_TITLES: Record<FloorProduct, string> = {
-  identity: "Identité",
-  authentication: "Authentification",
-  aml: "AML",
-};
-
-export function FloorEditor({ floors }: { floors: Floors }) {
-  const drawer = useDrawer();
-  const [product, setProduct] = useState<FloorProduct>("identity");
-
-  function open(next: FloorProduct) {
-    setProduct(next);
-    drawer.open();
-  }
-
-  return (
-    <>
-      <FloorCards floors={floors} onEdit={open} />
-      {drawer.mounted ? (
-        <SideDrawer
-          dialogRef={drawer.dialogRef}
-          titleId="floor-drawer-title"
-          kicker="Plancher"
-          title={FLOOR_TITLES[product]}
-          lead="Les valeurs restent dans les bornes du contrat."
-          onClose={drawer.close}
-        >
-          <FloorFields key={drawer.generation} floors={floors} product={product} onDone={drawer.close} />
+          <TemplateFields
+            key={drawer.generation}
+            current={current}
+            documents={documents}
+            onDone={drawer.close}
+          />
         </SideDrawer>
       ) : null}
     </>
@@ -238,132 +186,46 @@ function SideDrawer({
   );
 }
 
-function DocumentFields({ current, onDone }: { current: DocumentRow | null; onDone: () => void }) {
+function TemplateFields({
+  current,
+  documents,
+  onDone,
+}: {
+  current: TemplateRow | null;
+  documents: DocumentRow[];
+  onDone: () => void;
+}) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const editing = current != null;
+  const choices = documents.filter((row) => row.version);
+  const selected = choices.find(
+    (row) => `${row.code}:${row.version}:${row.side}` === current?.document_id,
+  )?.id;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const payload = {
-      code: String(form.get("code") ?? current?.code ?? ""),
-      country: String(form.get("country") ?? ""),
-      document_type: String(form.get("document_type") ?? ""),
-      side: String(form.get("side") ?? current?.side ?? ""),
-      version: String(form.get("version") ?? ""),
-      mrz_format: String(form.get("mrz_format") ?? "NONE"),
-      enabled: form.get("enabled") === "on",
-      reason: String(form.get("reason") ?? ""),
-    };
+    const photo = form.get("photo");
+    const coco = form.get("coco");
+    if (!(photo instanceof File) || photo.size === 0 || !(coco instanceof File) || coco.size === 0) {
+      setError("La photo et le fichier COCO sont requis.");
+      return;
+    }
     setPending(true);
     setError(null);
-    const result: Result = editing
-      ? await updateDocument(current.id, payload)
-      : await createDocument({ ...payload, enabled: true });
+    const result = await publishTemplate(form);
     setPending(false);
     if (!result.ok) {
       setError(result.message);
       return;
     }
-    onDone();
-    router.refresh();
-  }
-
-  async function remove(event: FormEvent<HTMLFormElement>) {
-    if (!current) return;
-    const reason = String(new FormData(event.currentTarget).get("reason") ?? "");
-    setPending(true);
-    setError(null);
-    const result = await deleteDocument(current.id, reason);
-    setPending(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-    onDone();
-    router.refresh();
-  }
-
-  return (
-    <DrawerForm
-      pending={pending}
-      error={error}
-      submitLabel={editing ? "Enregistrer" : "Ajouter"}
-      onSubmit={submit}
-      onDelete={editing ? remove : undefined}
-    >
-      {editing ? null : (
-        <label>
-          Code
-          <input name="code" required pattern="[A-Za-z][A-Za-z0-9_]{1,63}" />
-        </label>
-      )}
-      <label>
-        Pays
-        <input name="country" required defaultValue={current?.country} maxLength={2} />
-      </label>
-      <label>
-        Type
-        <input name="document_type" required defaultValue={current?.document_type} />
-      </label>
-      {editing ? null : (
-        <label>
-          Côté
-          <select name="side" defaultValue="FRONT">
-            <option value="FRONT">FRONT</option>
-            <option value="BACK">BACK</option>
-          </select>
-        </label>
-      )}
-      <label>
-        Version
-        <input name="version" required defaultValue={current?.version ?? ""} />
-      </label>
-      <label>
-        MRZ
-        <select name="mrz_format" defaultValue={current?.mrz_format ?? "NONE"}>
-          <option>NONE</option>
-          <option>TD1</option>
-          <option>TD2</option>
-          <option>TD3</option>
-        </select>
-      </label>
-      {editing ? (
-        <label className="rm-check">
-          <input name="enabled" type="checkbox" defaultChecked={current.enabled} />
-          <span>Active</span>
-        </label>
-      ) : null}
-      <label>
-        Motif
-        <textarea name="reason" required maxLength={500} rows={3} />
-      </label>
-    </DrawerForm>
-  );
-}
-
-function TemplateFields({ current, onDone }: { current: TemplateRow | null; onDone: () => void }) {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-  const editing = current != null;
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const payload = {
-      document_id: String(form.get("document_id") ?? ""),
-      version: String(form.get("version") ?? ""),
-      reason: String(form.get("reason") ?? ""),
-    };
-    setPending(true);
-    setError(null);
-    const result: Result = editing && current?.id ? await updateTemplate(current.id, payload) : await createTemplate(payload);
-    setPending(false);
-    if (!result.ok) {
-      setError(result.message);
+    if (result.status !== "active") {
+      setError(
+        `Brouillon conservé. La comparaison à lui-même donne « ${result.verdict ?? "a_verifier"} ».`,
+      );
+      router.refresh();
       return;
     }
     onDone();
@@ -389,140 +251,31 @@ function TemplateFields({ current, onDone }: { current: TemplateRow | null; onDo
     <DrawerForm
       pending={pending}
       error={error}
-      submitLabel={editing ? "Enregistrer" : "Ajouter"}
+      submitLabel="Publier"
       onSubmit={submit}
       onDelete={editing ? remove : undefined}
     >
       <label>
-        Identifiant
-        <input name="document_id" required defaultValue={current?.document_id} placeholder="CODE:VERSION:FACE" />
+        Définition
+        <select name="definition_id" required defaultValue={selected ?? ""}>
+          <option value="" disabled>
+            Choisir dans le catalogue
+          </option>
+          {choices.map((row) => (
+            <option key={row.id} value={row.id}>
+              {row.code} · {row.version} · {row.side}
+            </option>
+          ))}
+        </select>
       </label>
       <label>
-        Version
-        <input name="version" required defaultValue={current?.version} />
+        Photo du spécimen
+        <input name="photo" type="file" accept="image/jpeg,image/png" />
       </label>
       <label>
-        Motif
-        <textarea name="reason" required maxLength={500} rows={3} />
+        Annotations COCO
+        <input name="coco" type="file" accept="application/json,.json" />
       </label>
-    </DrawerForm>
-  );
-}
-
-function FloorFields({
-  floors,
-  product,
-  onDone,
-}: {
-  floors: Floors;
-  product: FloorProduct;
-  onDone: () => void;
-}) {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const number = (name: string) => Number(form.get(name));
-    setPending(true);
-    setError(null);
-    const result = await updateFloors({
-      reason: String(form.get("reason") ?? ""),
-      identity:
-        product === "identity"
-          ? {
-              ocr_review_at: number("ocr_review_at"),
-              liveness_pass_at: number("liveness_pass_at"),
-              face_match_fail_at: number("face_match_fail_at"),
-              face_match_pass_at: number("face_match_pass_at"),
-              link_ttl_seconds: number("link_ttl_seconds"),
-              max_capture_attempts: number("max_capture_attempts"),
-              max_liveness_attempts: number("max_liveness_attempts"),
-            }
-          : {
-              ocr_review_at: floors.identity.ocr_review_at.default,
-              liveness_pass_at: floors.identity.liveness_pass_at.default,
-              face_match_fail_at: floors.identity.face_match_fail_at.default,
-              face_match_pass_at: floors.identity.face_match_pass_at.default,
-              link_ttl_seconds: floors.identity.link_ttl_seconds.default,
-              max_capture_attempts: floors.identity.max_capture_attempts.default,
-              max_liveness_attempts: floors.identity.max_liveness_attempts.default,
-            },
-      authentication:
-        product === "authentication"
-          ? {
-              approval_floor: number("approval_floor"),
-              review_floor: number("review_floor"),
-              liveness_pass: number("liveness_pass"),
-              liveness_disableable: form.get("liveness_disableable") === "on",
-            }
-          : {
-              approval_floor: floors.authentication.approval_floor,
-              review_floor: floors.authentication.review_floor,
-              liveness_pass: floors.authentication.liveness_pass,
-              liveness_disableable: floors.authentication.liveness_disableable,
-            },
-      aml:
-        product === "aml"
-          ? {
-              review_default: number("review_default"),
-              confirm_default: number("confirm_default"),
-              confirm_floor: number("confirm_floor"),
-              sanction_required: form.get("sanction_required") === "on",
-            }
-          : {
-              review_default: floors.aml.review_default,
-              confirm_default: floors.aml.confirm_default,
-              confirm_floor: floors.aml.confirm_floor,
-              sanction_required: floors.aml.sanction_required,
-            },
-    });
-    setPending(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-    onDone();
-    router.refresh();
-  }
-
-  return (
-    <DrawerForm pending={pending} error={error} submitLabel="Enregistrer" onSubmit={submit}>
-      {product === "identity" ? (
-        <>
-          <NumberField name="ocr_review_at" label="OCR — revue" defaultValue={floors.identity.ocr_review_at.default} step="0.01" />
-          <NumberField name="liveness_pass_at" label="Présence" defaultValue={floors.identity.liveness_pass_at.default} step="0.01" />
-          <NumberField name="face_match_fail_at" label="Visage — refus" defaultValue={floors.identity.face_match_fail_at.default} step="0.01" />
-          <NumberField name="face_match_pass_at" label="Visage — approbation" defaultValue={floors.identity.face_match_pass_at.default} step="0.01" />
-          <NumberField name="link_ttl_seconds" label="Durée du lien (s)" defaultValue={floors.identity.link_ttl_seconds.default} step="1" />
-          <NumberField name="max_capture_attempts" label="Tentatives de capture" defaultValue={floors.identity.max_capture_attempts.default} step="1" />
-          <NumberField name="max_liveness_attempts" label="Tentatives de présence" defaultValue={floors.identity.max_liveness_attempts.default} step="1" />
-        </>
-      ) : null}
-      {product === "authentication" ? (
-        <>
-          <NumberField name="approval_floor" label="Approbation" defaultValue={floors.authentication.approval_floor} step="0.01" />
-          <NumberField name="review_floor" label="Revue" defaultValue={floors.authentication.review_floor} step="0.01" />
-          <NumberField name="liveness_pass" label="Présence" defaultValue={floors.authentication.liveness_pass} step="0.01" />
-          <label className="rm-check">
-            <input name="liveness_disableable" type="checkbox" defaultChecked={floors.authentication.liveness_disableable} />
-            <span>Présence désactivable</span>
-          </label>
-        </>
-      ) : null}
-      {product === "aml" ? (
-        <>
-          <NumberField name="review_default" label="Revue" defaultValue={floors.aml.review_default} step="0.01" />
-          <NumberField name="confirm_default" label="Confirmation" defaultValue={floors.aml.confirm_default} step="0.01" />
-          <NumberField name="confirm_floor" label="Plancher de confirmation" defaultValue={floors.aml.confirm_floor} step="0.01" />
-          <label className="rm-check">
-            <input name="sanction_required" type="checkbox" defaultChecked={floors.aml.sanction_required} />
-            <span>Sanction obligatoire</span>
-          </label>
-        </>
-      ) : null}
       <label>
         Motif
         <textarea name="reason" required maxLength={500} rows={3} />
@@ -576,25 +329,6 @@ function DrawerForm({
         </button>
       </div>
     </form>
-  );
-}
-
-function NumberField({
-  name,
-  label,
-  defaultValue,
-  step,
-}: {
-  name: string;
-  label: string;
-  defaultValue: number;
-  step: string;
-}) {
-  return (
-    <label>
-      {label}
-      <input name={name} type="number" required step={step} defaultValue={defaultValue} />
-    </label>
   );
 }
 

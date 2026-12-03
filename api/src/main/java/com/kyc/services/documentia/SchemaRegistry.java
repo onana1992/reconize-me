@@ -41,7 +41,6 @@ public class SchemaRegistry implements SchemaCatalog {
     public static final UUID QUEBEC_BACK_VERSION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000c2");
     public static final String QUEBEC_CODE = "QUEBEC_DRIVER_LICENSE";
     public static final String QUEBEC_VERSION = "2024";
-    public static final UUID PASSPORT_DEFINITION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000b1");
     public static final UUID PASSPORT_VERSION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000b2");
     public static final String CANADA_PR_CODE = "CANADA_PERMANENT_RESIDENT";
     public static final String CANADA_PR_VERSION = "2015";
@@ -50,30 +49,6 @@ public class SchemaRegistry implements SchemaCatalog {
     public static final UUID CANADA_PR_BACK_DEFINITION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000e3");
     public static final UUID CANADA_PR_BACK_VERSION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000e4");
     public static final String PASSPORT_CODE = "PASSPORT_TD3";
-
-    static final String PASSPORT_SCHEMA_JSON =
-            """
-            {
-              "code": "PASSPORT_TD3",
-              "country": "UT",
-              "documentType": "PASSPORT",
-              "version": "2024",
-              "side": "FRONT",
-              "mrzFormat": "TD3",
-              "marks": ["passport biodata page", "two-line machine-readable zone"],
-              "fields": [
-                {"name": "lastName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME"},
-                {"name": "firstName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME"},
-                {"name": "documentNumber", "type": "DOCUMENT_NUMBER", "required": true},
-                {"name": "dateOfBirth", "type": "DATE", "required": true, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd"]},
-                {"name": "expirationDate", "type": "DATE", "required": true, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd"]},
-                {"name": "sex", "type": "SEX", "required": true},
-                {"name": "nationality", "type": "NATIONALITY", "required": false},
-                {"name": "mrz", "type": "MRZ", "required": true}
-              ],
-              "rules": []
-            }
-            """;
 
     static final String CANADA_PR_SCHEMA_JSON =
             """
@@ -248,26 +223,6 @@ public class SchemaRegistry implements SchemaCatalog {
                 SchemaStatus.DRAFT,
                 QUEBEC_BACK_SCHEMA_JSON));
         activate(QUEBEC_BACK_VERSION_ID);
-    }
-
-    @Transactional
-    public void ensurePassportTd3() {
-        if (definitions.findByCodeAndSide(PASSPORT_CODE, "FRONT").isPresent()) {
-            return;
-        }
-        Instant now = Instant.parse("2026-10-07T16:00:00Z");
-        definitions.save(new DocumentDefinition(
-                PASSPORT_DEFINITION_ID,
-                PASSPORT_CODE,
-                "UT",
-                "PASSPORT",
-                "FRONT",
-                MrzFormat.TD3,
-                true,
-                now));
-        versions.save(new DocumentDefinitionVersion(
-                PASSPORT_VERSION_ID, PASSPORT_DEFINITION_ID, "2024", SchemaStatus.DRAFT, PASSPORT_SCHEMA_JSON));
-        activate(PASSPORT_VERSION_ID);
     }
 
     @Transactional

@@ -87,7 +87,7 @@ export default async function JournalPage() {
 
   return (
     <div className="rm-page">
-      <main className="rm-dash">
+      <main className="rm-idv">
         <header className="rm-page-head">
           <div>
             <h1>Journal</h1>
