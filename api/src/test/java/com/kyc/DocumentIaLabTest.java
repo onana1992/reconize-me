@@ -214,7 +214,11 @@ class DocumentIaLabTest {
     void catalogIsEmptyAndListedInOpenApi() throws Exception {
         mockMvc.perform(get("/v1/document-ia/catalog").header("Authorization", "Bearer " + LIVE))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.schemas", hasSize(4)))
+                .andExpect(jsonPath("$.schemas", hasSize(5)))
+                .andExpect(jsonPath("$.schemas[?(@.code == 'CAMEROON_PASSPORT')].country").value(hasItem("CM")))
+                .andExpect(jsonPath("$.schemas[?(@.code == 'CAMEROON_PASSPORT')].documentType").value(hasItem("PASSPORT")))
+                .andExpect(jsonPath("$.schemas[?(@.code == 'CAMEROON_PASSPORT')].side").value(hasItem("FRONT")))
+                .andExpect(jsonPath("$.schemas[?(@.code == 'CAMEROON_PASSPORT')].version").value(hasItem("2021")))
                 .andExpect(jsonPath("$.schemas[?(@.code == 'CANADA_PERMANENT_RESIDENT')].side").value(hasItem("FRONT")))
                 .andExpect(jsonPath("$.schemas[?(@.code == 'CANADA_PERMANENT_RESIDENT')].side").value(hasItem("BACK")))
                 .andExpect(jsonPath("$.schemas[?(@.code == 'CANADA_PERMANENT_RESIDENT')].documentType").value(hasItem("RESIDENCE_PERMIT")))

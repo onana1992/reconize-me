@@ -19,5 +19,6 @@ public class QuebecSchemaSeed implements ApplicationRunner {
         registry.ensureQuebecLicenseBack();
         registry.ensureCanadaPermanentResident();
         registry.ensureCanadaPermanentResidentBack();
+        registry.ensureCameroonPassport();
     }
 }
