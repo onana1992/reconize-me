@@ -53,6 +53,7 @@ public class V74__CameroonPassportGabarit extends BaseJavaMigration {
                 return rows.next();
             }
         }
+        
     }
 
     private static String resource(String path) throws Exception {

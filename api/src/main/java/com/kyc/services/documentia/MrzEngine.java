@@ -70,9 +70,14 @@ public final class MrzEngine {
         if (reading.valid()) {
             for (NormalizedField field : normalization.fields()) {
                 String mrzKey = mrzKey(field.field(), reading, today);
-                String visual = "VALID".equals(field.validationStatus()) ? field.comparisonKey() : null;
-                if (mrzKey == null || visual == null) {
+                if (mrzKey == null) {
                     fields.add(field);
+                    continue;
+                }
+                String visual = "VALID".equals(field.validationStatus()) ? field.comparisonKey() : null;
+                if (visual == null) {
+                    fields.add(fromMrz(field, mrzKey));
+                    validation.removeIf(issue -> field.field().equals(issue.field()));
                     continue;
                 }
                 if ("MRZ".equals(field.source()) && nameOrDate(field.field())) {
@@ -305,6 +310,12 @@ public final class MrzEngine {
                 return lines;
             }
         }
+        for (String source : sources) {
+            List<String> lines = oneExtra(source, width, count);
+            if (lines != null && parse(edition.mrzFormat(), lines).valid()) {
+                return lines;
+            }
+        }
         return null;
     }
 
@@ -401,6 +412,31 @@ public final class MrzEngine {
         }
         List<String> lines = new ArrayList<>(kept);
         lines.set(shortLine, kept.get(shortLine) + "<");
+        return lines;
+    }
+
+    /** Une seule ligne longue d'un caractère, et ce caractère est un < final. Les chiffres de contrôle décident ensuite. */
+    private static List<String> oneExtra(String text, int width, int count) {
+        List<String> kept = new ArrayList<>();
+        int longLine = -1;
+        for (String line : foldedLines(text)) {
+            if (!alphabet(line) || (line.length() != width && line.length() != width + 1)) {
+                continue;
+            }
+            if (line.length() == width + 1) {
+                if (longLine >= 0 || line.charAt(line.length() - 1) != '<') {
+                    return null;
+                }
+                longLine = kept.size();
+            }
+            kept.add(line);
+        }
+        if (longLine < 0 || kept.size() != count) {
+            return null;
+        }
+        List<String> lines = new ArrayList<>(kept);
+        String value = kept.get(longLine);
+        lines.set(longLine, value.substring(0, value.length() - 1));
         return lines;
     }
 
