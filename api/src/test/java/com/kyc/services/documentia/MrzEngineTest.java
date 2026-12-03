@@ -179,6 +179,46 @@ class MrzEngineTest {
     }
 
     @Test
+    void oneExtraTrailingFillerRestoresARealPassport() {
+        String line1 = "PPCMRONANA<ONANA<<JOSEPH<JUNIOR<<<<<<<<<<<<<<";
+        String line2 = "AB632826<6CMR9204096M3111035<<<<<<<<<<<<<<08";
+        assertEquals(45, line1.length());
+        assertEquals(44, line2.length());
+        String mrz = line1 + "\n" + line2;
+        SchemaEdition cameroon = cameroonPassport();
+        ParsedDocument document = text(mrz, List.of(
+                new ExtractedField("lastName", "ONANA ONANA", null, "VISUAL_TEXT"),
+                new ExtractedField("firstName", "JOSEPH JUNIOR", null, "VISUAL_TEXT"),
+                new ExtractedField("documentNumber", "AB632826", null, "VISUAL_TEXT"),
+                new ExtractedField("dateOfBirth", "1992-04-09", null, "VISUAL_TEXT"),
+                new ExtractedField("expirationDate", "2031-11-03", null, "VISUAL_TEXT"),
+                new ExtractedField("nationality", "CAMEROONAISE/ CAMEROONIAN", null, "VISUAL_TEXT"),
+                new ExtractedField("mrz", mrz, null, "MRZ")));
+        MrzEngine.Outcome outcome = MrzEngine.read(
+                cameroon, document, FieldNormalizer.normalize(cameroon, document, TODAY), TODAY);
+
+        assertEquals("VALID", outcome.report().status());
+        assertEquals("ONANA ONANA", field(outcome, "lastName").normalizedValue());
+        assertEquals("JOSEPH JUNIOR", field(outcome, "firstName").normalizedValue());
+        assertEquals("CMR", field(outcome, "nationality").normalizedValue());
+        assertEquals("MRZ", field(outcome, "nationality").source());
+        assertFalse(outcome.validation().stream().anyMatch(issue -> "mrz_unavailable".equals(issue.code())));
+        assertFalse(outcome.validation().stream().anyMatch(issue -> "invalid_nationality".equals(issue.code())));
+    }
+
+    @Test
+    void twoExtraFillersStayUnavailable() {
+        String line1 = "PPCMRONANA<ONANA<<JOSEPH<JUNIOR<<<<<<<<<<<<<<<";
+        String line2 = "AB632826<6CMR9204096M3111035<<<<<<<<<<<<<<08";
+        String mrz = line1 + "\n" + line2;
+        ParsedDocument document = text(mrz, List.of(new ExtractedField("mrz", mrz, null, "MRZ")));
+        MrzEngine.Outcome outcome = MrzEngine.read(
+                cameroonPassport(), document, FieldNormalizer.normalize(cameroonPassport(), document, TODAY), TODAY);
+
+        assertEquals("UNAVAILABLE", outcome.report().status());
+    }
+
+    @Test
     void aFillerThatBreaksTheCheckDigitsStaysUnavailable() {
         String mrz = """
                 CACANPD40779087<1113098892<<<5
@@ -277,6 +317,27 @@ class MrzEngineTest {
                         new FieldDef("mrz", FieldValueType.MRZ, true, null, null)),
                 List.of(),
                 MrzFormat.TD1);
+    }
+
+    private static SchemaEdition cameroonPassport() {
+        return new SchemaEdition(
+                SchemaRegistry.CAMEROON_PASSPORT_VERSION_ID,
+                SchemaRegistry.CAMEROON_PASSPORT_CODE,
+                "CM",
+                "PASSPORT",
+                "2021",
+                "FRONT",
+                "CMR",
+                List.of(
+                        new FieldDef("lastName", FieldValueType.NAME, true, "ICAO_NAME", null),
+                        new FieldDef("firstName", FieldValueType.NAME, true, "ICAO_NAME", null),
+                        new FieldDef("documentNumber", FieldValueType.DOCUMENT_NUMBER, true, null, null),
+                        new FieldDef("nationality", FieldValueType.NATIONALITY, true, null, null),
+                        new FieldDef("dateOfBirth", FieldValueType.DATE, true, "ISO_DATE", "yyyy-MM-dd"),
+                        new FieldDef("expirationDate", FieldValueType.DATE, true, "ISO_DATE", "yyyy-MM-dd"),
+                        new FieldDef("mrz", FieldValueType.MRZ, true, null, null)),
+                List.of(),
+                MrzFormat.TD3);
     }
 
     private static SchemaEdition passport() {

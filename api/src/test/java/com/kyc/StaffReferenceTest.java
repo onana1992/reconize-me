@@ -244,7 +244,12 @@ class StaffReferenceTest {
                 .andExpect(jsonPath("$.document_id").value(shippedId))
                 .andExpect(jsonPath("$.status").value("active"))
                 .andExpect(jsonPath("$.zones").isNotEmpty());
+        mockMvc.perform(get("/v1/admin/references/templates/" + templateId + "/photo").cookie(admin))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_JPEG));
         mockMvc.perform(get("/v1/admin/references/templates/" + UUID.randomUUID()).cookie(admin))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/v1/admin/references/templates/" + UUID.randomUUID() + "/photo").cookie(admin))
                 .andExpect(status().isNotFound());
 
         mockMvc.perform(post("/v1/admin/references/templates")

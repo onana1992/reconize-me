@@ -168,6 +168,12 @@ public class AdminReadController {
         return reads.template(id);
     }
 
+    @GetMapping("/references/templates/{id}/photo")
+    public ResponseEntity<byte[]> templatePhoto(@PathVariable UUID id) {
+        CurrentStaff.require();
+        return reads.templatePhoto(id);
+    }
+
     @GetMapping("/references/floors")
     public Floors floors() {
         CurrentStaff.require();
