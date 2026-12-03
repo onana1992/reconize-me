@@ -9,6 +9,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -16,14 +17,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import com.kyc.config.KycProperties;
+import com.kyc.entities.AuthenticityEntry;
+import com.kyc.repositories.AuthenticityEntryRepository;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Component;
 
-/** Charge classpath:authenticity/DOSSIER/ au démarrage. Un dossier invalide empêche le démarrage. */
+/**
+ * Source unique : les lignes actives de {@code authenticity_entries}.
+ * Une photo active absente ou une somme fausse empêche le démarrage. Un brouillon non.
+ * {@link #install} rend une publication visible sans redémarrage.
+ */
 @Component
 public class TemplateRegistry {
 
@@ -32,32 +42,47 @@ public class TemplateRegistry {
 
     private final Map<String, AuthenticityTemplate> byId;
     private final DecodedSpecimens decoded = new DecodedSpecimens();
-
-    public TemplateRegistry() {
-        this(SpecimenCache.open(null, ""));
-    }
+    private final SpecimenCache cache;
+    private AuthenticityEntryRepository entries;
+    private boolean seedClasspath;
 
     @Autowired
     public TemplateRegistry(
-            KycProperties properties, @Value("${kyc.authenticity.specimen-cache:}") String cacheDir) {
+            AuthenticityEntryRepository entries,
+            KycProperties properties,
+            @Value("${kyc.authenticity.specimen-cache:}") String cacheDir,
+            @Value("${kyc.authenticity.seed-classpath:false}") boolean seedClasspath) {
         this(SpecimenCache.open(properties, cacheDir));
+        this.entries = entries;
+        this.seedClasspath = seedClasspath;
     }
 
     private TemplateRegistry(SpecimenCache cache) {
         OpenCvNatives.load();
-        List<AuthenticityTemplate> loaded = new ArrayList<>();
-        try {
-            Resource[] files = new PathMatchingResourcePatternResolver()
-                    .getResources("classpath*:authenticity/*/annotations.coco.json");
-            for (Resource coco : files) {
-                loaded.add(readResource(coco, cache));
-            }
-        } catch (IOException e) {
-            throw new IllegalStateException("Lecture des gabarits impossible", e);
-        } finally {
-            cache.close();
+        this.cache = cache;
+        this.byId = new ConcurrentHashMap<>();
+    }
+
+    /** Gabarits du classpath de test. Le processus réel ne passe pas par ici. */
+    public static TemplateRegistry fixtures() {
+        TemplateRegistry registry = new TemplateRegistry(SpecimenCache.open(null, ""));
+        for (Held held : registry.readClasspath(true)) {
+            registry.install(held.template());
         }
-        this.byId = index(loaded);
+        return registry;
+    }
+
+    @PostConstruct
+    void loadActive() {
+        if (entries == null) {
+            return;
+        }
+        if (seedClasspath) {
+            importClasspath();
+        }
+        for (AuthenticityEntry entry : entries.findByStatus(AuthenticityEntry.ACTIVE)) {
+            admit(entry);
+        }
     }
 
     public List<AuthenticityTemplate> templates() {
@@ -69,6 +94,38 @@ public class TemplateRegistry {
     public Optional<AuthenticityTemplate> find(String documentId) {
         return Optional.ofNullable(byId.get(documentId));
     }
+
+    public void install(AuthenticityTemplate template) {
+        byId.put(template.documentId(), template);
+    }
+
+    public void withdraw(String documentId) {
+        if (documentId != null) {
+            byId.remove(documentId);
+        }
+    }
+
+    public String storeSpecimen(String folder, byte[] image) {
+        return cache.keep(folder, image);
+    }
+
+    /** Photo déjà publiée, lue depuis le cache, le poste ou le stockage. */
+    public Optional<SpecimenFile> specimen(String documentId, String sha256) {
+        if (documentId == null || documentId.isBlank() || sha256 == null || sha256.isBlank()) {
+            return Optional.empty();
+        }
+        String folder = documentId.replace(':', '_');
+        try {
+            Path file = cache.ensure(folder, sha256);
+            String name = file.getFileName().toString();
+            String type = name.endsWith(".png") ? "image/png" : "image/jpeg";
+            return Optional.of(new SpecimenFile(Files.readAllBytes(file), type));
+        } catch (IllegalStateException | IOException ex) {
+            return Optional.empty();
+        }
+    }
+
+    public record SpecimenFile(byte[] body, String contentType) {}
 
     /** Lecture d'un dossier déjà sur disque. Utilisée par les tests du registre. */
     public static AuthenticityTemplate readDirectory(Path directory) {
@@ -280,7 +337,64 @@ public class TemplateRegistry {
                 .build();
     }
 
-    private AuthenticityTemplate readResource(Resource coco, SpecimenCache cache) throws IOException {
+    private void importClasspath() {
+        for (Held held : readClasspath(false)) {
+            if (entries.findByDocumentId(held.template().documentId()).isPresent()) {
+                continue;
+            }
+            Instant now = Instant.now();
+            AuthenticityEntry entry = new AuthenticityEntry(
+                    UUID.randomUUID(), held.template().documentId(), held.template().version(), now);
+            entry.publish(held.template().version(), held.coco(), held.sha(), AuthenticityEntry.ACTIVE, now);
+            entries.save(entry);
+        }
+    }
+
+    private void admit(AuthenticityEntry entry) {
+        if (entry.getCocoJson() == null || entry.getSha256() == null || entry.getSha256().isBlank()) {
+            throw new IllegalStateException("Gabarit " + entry.getDocumentId() + " : actif sans contenu");
+        }
+        String folder = entry.getDocumentId().replace(':', '_');
+        Path image = cache.ensure(folder, entry.getSha256());
+        AuthenticityTemplate template = loadCached(folder, entry.getCocoJson().getBytes(StandardCharsets.UTF_8), image);
+        if (!template.documentId().equals(entry.getDocumentId())) {
+            throw new IllegalStateException("Gabarit " + entry.getDocumentId() + " : identifiant incohérent");
+        }
+        install(template);
+    }
+
+    private List<Held> readClasspath(boolean required) {
+        List<Held> held = new ArrayList<>();
+        try {
+            Resource[] files = new PathMatchingResourcePatternResolver()
+                    .getResources("classpath*:authenticity/*/annotations.coco.json");
+            for (Resource coco : files) {
+                try {
+                    Held read = readHeld(coco);
+                    Held previous = held.stream()
+                            .filter(item -> item.template().documentId().equals(read.template().documentId()))
+                            .findFirst()
+                            .orElse(null);
+                    if (previous != null) {
+                        if (!previous.sha().equals(read.sha())) {
+                            throw invalid(read.template().documentId(), "identifiant en double");
+                        }
+                        continue;
+                    }
+                    held.add(read);
+                } catch (IllegalStateException ex) {
+                    if (required || ex.getMessage() == null || !ex.getMessage().contains("spécimen absent")) {
+                        throw ex;
+                    }
+                }
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Lecture des gabarits impossible", e);
+        }
+        return held;
+    }
+
+    private Held readHeld(Resource coco) throws IOException {
         String folder = folderName(coco);
         ClassLoader loader = TemplateRegistry.class.getClassLoader();
         if (loader == null) {
@@ -295,10 +409,14 @@ public class TemplateRegistry {
             if (cocoStream == null) {
                 throw invalid(folder, "lecture impossible");
             }
-            Path image = cache.ensure(folder, SpecimenCache.readSum(sum, folder));
-            return loadCached(folder, cocoStream.readAllBytes(), image);
+            String sha = SpecimenCache.readSum(sum, folder);
+            byte[] cocoBytes = cocoStream.readAllBytes();
+            Path image = cache.ensure(folder, sha);
+            return new Held(sha, new String(cocoBytes, StandardCharsets.UTF_8), loadCached(folder, cocoBytes, image));
         }
     }
+
+    private record Held(String sha, String coco, AuthenticityTemplate template) {}
 
     private static String folderName(Resource coco) throws IOException {
         String uri = URLDecoder.decode(coco.getURI().toString(), StandardCharsets.UTF_8);

@@ -1,8 +1,8 @@
 import { LoadError } from "../../../components/data-table";
 import { getMe } from "../../../lib/session";
 import { staffGet } from "../../../lib/staff";
-import { FloorCards, type Floors } from "./floor-cards";
-import { CataloguePanel, FloorEditor, TemplatePanel, type DocumentRow, type TemplateRow } from "./reference-forms";
+import { FloorForm, type Floors } from "./floor-cards";
+import { CataloguePanel, TemplatePanel, type DocumentRow, type TemplateRow } from "./reference-forms";
 
 export const dynamic = "force-dynamic";
 
@@ -33,9 +33,7 @@ export default async function ReferencesPage({
         <header className="rm-page-head">
           <div>
             <h1>Référentiels</h1>
-            <p className="rm-lead">
-              Catalogue, gabarits et planchers. Ouvrir une définition montre ses versions, ses champs et ses règles. L’écriture est réservée à l’administrateur, avec un motif.
-            </p>
+            <p className="rm-lead">Catalogue, gabarits et planchers.</p>
           </div>
         </header>
         <div className="rm-ref-tabs" role="tablist" aria-label="Référentiels">
@@ -52,7 +50,7 @@ export default async function ReferencesPage({
           ))}
         </div>
         <div role="tabpanel" id={`ref-${tab}`}>
-          {tab === "catalogues" ? <Catalogue canWrite={canWrite} /> : null}
+          {tab === "catalogues" ? <Catalogue /> : null}
           {tab === "gabarits" ? <Gabarits canWrite={canWrite} /> : null}
           {tab === "plancher" ? <Plancher canWrite={canWrite} /> : null}
         </div>
@@ -61,20 +59,28 @@ export default async function ReferencesPage({
   );
 }
 
-async function Catalogue({ canWrite }: { canWrite: boolean }) {
+async function Catalogue() {
   const documents = await staffGet<Documents>("/v1/admin/references/documents");
   if (!documents.ok) {
     return <LoadError message={documents.message} />;
   }
-  return <CataloguePanel rows={documents.data.documents} canWrite={canWrite} />;
+  return <CataloguePanel rows={documents.data.documents} />;
 }
 
 async function Gabarits({ canWrite }: { canWrite: boolean }) {
-  const templates = await staffGet<Templates>("/v1/admin/references/templates");
+  const [templates, documents] = await Promise.all([
+    staffGet<Templates>("/v1/admin/references/templates"),
+    staffGet<Documents>("/v1/admin/references/documents"),
+  ]);
   if (!templates.ok) {
     return <LoadError message={templates.message} />;
   }
-  return <TemplatePanel rows={templates.data.templates} canWrite={canWrite} />;
+  if (!documents.ok) {
+    return <LoadError message={documents.message} />;
+  }
+  return (
+    <TemplatePanel rows={templates.data.templates} documents={documents.data.documents} canWrite={canWrite} />
+  );
 }
 
 async function Plancher({ canWrite }: { canWrite: boolean }) {
@@ -82,5 +88,5 @@ async function Plancher({ canWrite }: { canWrite: boolean }) {
   if (!floors.ok) {
     return <LoadError message={floors.message} />;
   }
-  return canWrite ? <FloorEditor floors={floors.data} /> : <FloorCards floors={floors.data} />;
+  return <FloorForm floors={floors.data} canWrite={canWrite} />;
 }

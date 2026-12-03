@@ -12,9 +12,12 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Locale;
 import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.core.exception.SdkException;
+import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 
 /**
@@ -102,6 +105,34 @@ public final class SpecimenCache implements AutoCloseable {
             throw new IllegalStateException("Gabarit " + folder + " : la somme du spécimen ne correspond pas");
         }
         return store(folder, sum, downloaded);
+    }
+
+    /**
+     * Écrit un nouveau spécimen. L'ancienne clé, si la somme change, reste en place :
+     * les sessions déjà mesurées gardent le fichier qu'elles ont utilisé.
+     */
+    public String keep(String folder, byte[] bytes) {
+        if (bytes == null || bytes.length == 0) {
+            throw new IllegalStateException("Gabarit " + folder + " : spécimen vide");
+        }
+        String sum = sha256(bytes);
+        store(folder, sum, bytes);
+        if (s3 != null) {
+            String ext = png(bytes) ? ".png" : ".jpg";
+            String type = png(bytes) ? "image/png" : "image/jpeg";
+            try {
+                s3.putObject(
+                        PutObjectRequest.builder()
+                                .bucket(bucket)
+                                .key(OBJECT_PREFIX + folder + "/" + sum + ext)
+                                .contentType(type)
+                                .build(),
+                        RequestBody.fromBytes(bytes));
+            } catch (SdkException e) {
+                throw new IllegalStateException("Gabarit " + folder + " : écriture du stockage impossible", e);
+            }
+        }
+        return sum;
     }
 
     /** Octets du spécimen livré, depuis le cache, le poste, ou le stockage si les clés sont là. */

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { DataTable, LoadError } from "../../../components/data-table";
+import { PagedTable } from "../../../components/paged-table";
+import { LoadError } from "../../../components/data-table";
 import { staffGet, text, when } from "../../../lib/staff";
 
 export const dynamic = "force-dynamic";
@@ -14,24 +15,69 @@ type Row = {
   outcome?: string | null;
 };
 
+const TABS = [
+  { id: "identite", label: "Identité" },
+  { id: "authentification", label: "Authentification" },
+  { id: "aml", label: "AML" },
+  { id: "enrolements", label: "Enrôlements" },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
+
+const STATUS: Record<string, string> = {
+  created: "Créé",
+  pending_consent: "Consentement",
+  pending_applicant: "Demandeur",
+  document: "Document",
+  recapture_requested: "Reprise",
+  selfie: "Selfie",
+  processing: "Traitement",
+  review: "Revue",
+  approved: "Approuvé",
+  declined: "Refusé",
+  expired: "Expiré",
+  cancelled: "Annulé",
+  failed: "Échec",
+  completed: "Terminé",
+  active: "Actif",
+  retired: "Retiré",
+  revoked: "Révoqué",
+};
+
+const DECISION: Record<string, string> = {
+  approved: "Approuvée",
+  declined: "Refusée",
+  review: "Revue",
+};
+
+const OUTCOME: Record<string, string> = {
+  clear: "Sans correspondance",
+  potential_match: "Correspondance possible",
+  confirmed_match: "Correspondance confirmée",
+};
+
+function named(map: Record<string, string>, value: string | null | undefined): string {
+  if (!value) {
+    return "—";
+  }
+  return map[value] ?? value;
+}
+
+function open(href: string) {
+  return (
+    <Link href={href} className="rm-button" data-variant="secondary">
+      Ouvrir
+    </Link>
+  );
+}
+
 export default async function DossiersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ organization_id?: string; status?: string }>;
+  searchParams: Promise<{ onglet?: string }>;
 }) {
-  const filters = await searchParams;
-  const query = new URLSearchParams({ limit: "30" });
-  if (filters.organization_id) query.set("organization_id", filters.organization_id);
-  if (filters.status) query.set("status", filters.status);
-  const suffix = `?${query}`;
-  const enrollmentQuery = new URLSearchParams({ limit: "30" });
-  if (filters.organization_id) enrollmentQuery.set("organization_id", filters.organization_id);
-  const [identity, auth, aml, enrollment] = await Promise.all([
-    staffGet<{ verifications: Row[] }>(`/v1/admin/verifications${suffix}`),
-    staffGet<{ authentications: Row[] }>(`/v1/admin/authentications${suffix}`),
-    staffGet<{ screenings: Row[] }>(`/v1/admin/screenings${suffix}`),
-    staffGet<{ enrollments: Row[] }>(`/v1/admin/enrollments?${enrollmentQuery}`),
-  ]);
+  const requested = (await searchParams).onglet;
+  const tab: TabId = TABS.some((item) => item.id === requested) ? (requested as TabId) : "identite";
 
   return (
     <div className="rm-page">
@@ -39,86 +85,126 @@ export default async function DossiersPage({
         <header className="rm-page-head">
           <div>
             <h1>Dossiers</h1>
-            <p className="rm-lead">Statut seulement. Les extraits s’ouvrent sur la fiche, avec un motif.</p>
+            <p className="rm-lead">Liste des dossiers.</p>
           </div>
         </header>
-        <form className="rm-form" action="/dossiers" method="get">
-          <label>
-            <span>Organisation</span>
-            <input name="organization_id" defaultValue={filters.organization_id ?? ""} />
-          </label>
-          <label>
-            <span>Statut</span>
-            <input name="status" defaultValue={filters.status ?? ""} />
-          </label>
-          <button type="submit">Filtrer</button>
-        </form>
-        <h2>Identité</h2>
-        {identity.ok ? (
-          <DataTable
-            columns={["Organisation", "Statut", "Décision", "Référence", "Date"]}
-            rows={identity.data.verifications.map((row) => [
-              <Link key={row.id} href={`/dossiers/identite/${row.id}`}>
-                {text(row.organization_name)}
-              </Link>,
-              text(row.status),
-              text(row.decision),
-              text(row.external_id),
-              when(row.created_at),
-            ])}
-          />
-        ) : (
-          <LoadError message={identity.message} />
-        )}
-        <h2>Authentification</h2>
-        {auth.ok ? (
-          <DataTable
-            columns={["Organisation", "Statut", "Référence", "Date"]}
-            rows={auth.data.authentications.map((row) => [
-              <Link key={row.id} href={`/dossiers/authentification/${row.id}`}>
-                {text(row.organization_name)}
-              </Link>,
-              text(row.status),
-              text(row.external_id),
-              when(row.created_at),
-            ])}
-          />
-        ) : (
-          <LoadError message={auth.message} />
-        )}
-        <h2>AML</h2>
-        {aml.ok ? (
-          <DataTable
-            columns={["Organisation", "Statut", "Issue", "Date"]}
-            rows={aml.data.screenings.map((row) => [
-              <Link key={row.id} href={`/dossiers/aml/${row.id}`}>
-                {text(row.organization_name)}
-              </Link>,
-              text(row.status),
-              text(row.outcome),
-              when(row.created_at),
-            ])}
-          />
-        ) : (
-          <LoadError message={aml.message} />
-        )}
-        <h2>Enrôlements</h2>
-        {enrollment.ok ? (
-          <DataTable
-            columns={["Organisation", "Statut", "Référence", "Date"]}
-            rows={enrollment.data.enrollments.map((row) => [
-              <Link key={row.id} href={`/dossiers/enrolement/${row.id}`}>
-                {text(row.organization_name)}
-              </Link>,
-              text(row.status),
-              text(row.external_id),
-              when(row.created_at),
-            ])}
-          />
-        ) : (
-          <LoadError message={enrollment.message} />
-        )}
+        <div className="rm-ref-tabs" role="tablist" aria-label="Dossiers">
+          {TABS.map((item) => (
+            <a
+              key={item.id}
+              href={item.id === "identite" ? "/dossiers" : `/dossiers?onglet=${item.id}`}
+              role="tab"
+              aria-selected={tab === item.id}
+              aria-controls={`dossiers-${item.id}`}
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+        <div role="tabpanel" id={`dossiers-${tab}`}>
+          {tab === "identite" ? <Identity /> : null}
+          {tab === "authentification" ? <Authentications /> : null}
+          {tab === "aml" ? <Screenings /> : null}
+          {tab === "enrolements" ? <Enrollments /> : null}
+        </div>
       </main>
     </div>
+  );
+}
+
+async function Identity() {
+  const result = await staffGet<{ verifications: Row[] }>("/v1/admin/verifications?limit=100");
+  if (!result.ok) {
+    return <LoadError message={result.message} />;
+  }
+  return (
+    <PagedTable
+      columns={["Organisation", "Statut", "Décision", "Référence", "Date"]}
+      rows={result.data.verifications.map((row) => {
+        const organization = text(row.organization_name);
+        const status = named(STATUS, row.status);
+        const decision = named(DECISION, row.decision);
+        const reference = text(row.external_id);
+        const created = when(row.created_at);
+        return {
+          key: row.id,
+          text: [organization, status, decision, reference, created],
+          cells: [organization, status, decision, reference, created],
+          action: open(`/dossiers/identite/${row.id}`),
+        };
+      })}
+    />
+  );
+}
+
+async function Authentications() {
+  const result = await staffGet<{ authentications: Row[] }>("/v1/admin/authentications?limit=100");
+  if (!result.ok) {
+    return <LoadError message={result.message} />;
+  }
+  return (
+    <PagedTable
+      columns={["Organisation", "Statut", "Référence", "Date"]}
+      rows={result.data.authentications.map((row) => {
+        const organization = text(row.organization_name);
+        const status = named(STATUS, row.status);
+        const reference = text(row.external_id);
+        const created = when(row.created_at);
+        return {
+          key: row.id,
+          text: [organization, status, reference, created],
+          cells: [organization, status, reference, created],
+          action: open(`/dossiers/authentification/${row.id}`),
+        };
+      })}
+    />
+  );
+}
+
+async function Screenings() {
+  const result = await staffGet<{ screenings: Row[] }>("/v1/admin/screenings?limit=100");
+  if (!result.ok) {
+    return <LoadError message={result.message} />;
+  }
+  return (
+    <PagedTable
+      columns={["Organisation", "Statut", "Issue", "Date"]}
+      rows={result.data.screenings.map((row) => {
+        const organization = text(row.organization_name);
+        const status = named(STATUS, row.status);
+        const outcome = named(OUTCOME, row.outcome);
+        const created = when(row.created_at);
+        return {
+          key: row.id,
+          text: [organization, status, outcome, created],
+          cells: [organization, status, outcome, created],
+          action: open(`/dossiers/aml/${row.id}`),
+        };
+      })}
+    />
+  );
+}
+
+async function Enrollments() {
+  const result = await staffGet<{ enrollments: Row[] }>("/v1/admin/enrollments?limit=100");
+  if (!result.ok) {
+    return <LoadError message={result.message} />;
+  }
+  return (
+    <PagedTable
+      columns={["Organisation", "Statut", "Référence", "Date"]}
+      rows={result.data.enrollments.map((row) => {
+        const organization = text(row.organization_name);
+        const status = named(STATUS, row.status);
+        const reference = text(row.external_id);
+        const created = when(row.created_at);
+        return {
+          key: row.id,
+          text: [organization, status, reference, created],
+          cells: [organization, status, reference, created],
+          action: open(`/dossiers/enrolement/${row.id}`),
+        };
+      })}
+    />
   );
 }

@@ -1,0 +1,937 @@
+{
+ "info": {
+  "description": "Passeport de la République du Cameroun, série 2021 (page de données). Gabarit de vérification. Sans transcription.",
+  "version": "2.0",
+  "bbox_format": "[x, y, largeur, hauteur] en pixels, origine en haut à gauche, pour bbox, attributes.bbox_value et attributes.bbox_label",
+  "roles": {
+   "document": "Rectangle de la carte sur la référence. Origine de la projection.",
+   "fixed": "Ressemblance du crop (bbox) avec la référence.",
+   "value": "Position de attributes.bbox_value, puis OCR et règles de contenu. attributes.bbox_label (si présent) est traité comme fixed.",
+   "region": "Position et présence. Pas d'OCR d'identité."
+  }
+ },
+ "licenses": [],
+ "images": [
+  {
+   "id": 1,
+   "file_name": "reference.jpg",
+   "width": 1024,
+   "height": 650
+  }
+ ],
+ "categories": [
+  {
+   "id": 1,
+   "name": "document",
+   "role": "document"
+  },
+  {
+   "id": 2,
+   "name": "flag",
+   "role": "fixed"
+  },
+  {
+   "id": 3,
+   "name": "passport_label",
+   "role": "fixed"
+  },
+  {
+   "id": 4,
+   "name": "country_title",
+   "role": "fixed"
+  },
+  {
+   "id": 5,
+   "name": "biometric_logo",
+   "role": "fixed"
+  },
+  {
+   "id": 6,
+   "name": "type_country_code",
+   "role": "fixed"
+  },
+  {
+   "id": 7,
+   "name": "passport_number",
+   "role": "value"
+  },
+  {
+   "id": 8,
+   "name": "surname",
+   "role": "value"
+  },
+  {
+   "id": 9,
+   "name": "given_names",
+   "role": "value"
+  },
+  {
+   "id": 10,
+   "name": "nationality",
+   "role": "value"
+  },
+  {
+   "id": 11,
+   "name": "occupation",
+   "role": "value"
+  },
+  {
+   "id": 12,
+   "name": "birth_date",
+   "role": "value"
+  },
+  {
+   "id": 13,
+   "name": "height",
+   "role": "value"
+  },
+  {
+   "id": 14,
+   "name": "can",
+   "role": "value"
+  },
+  {
+   "id": 15,
+   "name": "sex",
+   "role": "value"
+  },
+  {
+   "id": 16,
+   "name": "birth_place",
+   "role": "value"
+  },
+  {
+   "id": 17,
+   "name": "issue_date",
+   "role": "value"
+  },
+  {
+   "id": 18,
+   "name": "issue_place",
+   "role": "value"
+  },
+  {
+   "id": 19,
+   "name": "expiry_date",
+   "role": "value"
+  },
+  {
+   "id": 20,
+   "name": "mrz",
+   "role": "value"
+  },
+  {
+   "id": 21,
+   "name": "signature_label",
+   "role": "fixed"
+  },
+  {
+   "id": 22,
+   "name": "signature",
+   "role": "region"
+  },
+  {
+   "id": 23,
+   "name": "portrait",
+   "role": "region"
+  },
+  {
+   "id": 24,
+   "name": "ghost_portrait",
+   "role": "region"
+  }
+ ],
+ "annotations": [
+  {
+   "id": 1,
+   "image_id": 1,
+   "category_id": 1,
+   "bbox": [
+    242,
+    157,
+    515,
+    367
+   ],
+   "area": 189005,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     242,
+     157,
+     757,
+     157,
+     757,
+     524,
+     242,
+     524
+    ]
+   ]
+  },
+  {
+   "id": 2,
+   "image_id": 1,
+   "category_id": 2,
+   "bbox": [
+    255,
+    187,
+    64,
+    44
+   ],
+   "area": 2816,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     255,
+     187,
+     319,
+     187,
+     319,
+     231,
+     255,
+     231
+    ]
+   ]
+  },
+  {
+   "id": 3,
+   "image_id": 1,
+   "category_id": 3,
+   "bbox": [
+    328,
+    192,
+    45,
+    24
+   ],
+   "area": 1080,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     328,
+     192,
+     373,
+     192,
+     373,
+     216,
+     328,
+     216
+    ]
+   ]
+  },
+  {
+   "id": 4,
+   "image_id": 1,
+   "category_id": 4,
+   "bbox": [
+    384,
+    192,
+    293,
+    18
+   ],
+   "area": 5274,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     384,
+     192,
+     677,
+     192,
+     677,
+     210,
+     384,
+     210
+    ]
+   ]
+  },
+  {
+   "id": 5,
+   "image_id": 1,
+   "category_id": 5,
+   "bbox": [
+    693,
+    195,
+    38,
+    24
+   ],
+   "area": 912,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     693,
+     195,
+     731,
+     195,
+     731,
+     219,
+     693,
+     219
+    ]
+   ]
+  },
+  {
+   "id": 6,
+   "image_id": 1,
+   "category_id": 6,
+   "bbox": [
+    386,
+    212,
+    160,
+    24
+   ],
+   "area": 3840,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     386,
+     212,
+     546,
+     212,
+     546,
+     236,
+     386,
+     236
+    ]
+   ]
+  },
+  {
+   "id": 7,
+   "image_id": 1,
+   "category_id": 7,
+   "bbox": [
+    579,
+    212,
+    101,
+    22
+   ],
+   "area": 2222,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     579,
+     212,
+     680,
+     212,
+     680,
+     234,
+     579,
+     234
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     579,
+     221,
+     82,
+     13
+    ],
+    "bbox_label": [
+     579,
+     212,
+     101,
+     8
+    ]
+   }
+  },
+  {
+   "id": 8,
+   "image_id": 1,
+   "category_id": 8,
+   "bbox": [
+    387,
+    239,
+    78,
+    26
+   ],
+   "area": 2028,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     387,
+     239,
+     465,
+     239,
+     465,
+     265,
+     387,
+     265
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     387,
+     252,
+     78,
+     13
+    ],
+    "bbox_label": [
+     387,
+     239,
+     45,
+     7
+    ]
+   }
+  },
+  {
+   "id": 9,
+   "image_id": 1,
+   "category_id": 9,
+   "bbox": [
+    387,
+    265,
+    80,
+    25
+   ],
+   "area": 2000,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     387,
+     265,
+     467,
+     265,
+     467,
+     290,
+     387,
+     290
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     387,
+     277,
+     80,
+     13
+    ],
+    "bbox_label": [
+     387,
+     265,
+     69,
+     7
+    ]
+   }
+  },
+  {
+   "id": 10,
+   "image_id": 1,
+   "category_id": 10,
+   "bbox": [
+    387,
+    293,
+    178,
+    23
+   ],
+   "area": 4094,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     387,
+     293,
+     565,
+     293,
+     565,
+     316,
+     387,
+     316
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     387,
+     304,
+     178,
+     12
+    ],
+    "bbox_label": [
+     387,
+     293,
+     80,
+     7
+    ]
+   }
+  },
+  {
+   "id": 11,
+   "image_id": 1,
+   "category_id": 11,
+   "bbox": [
+    579,
+    293,
+    136,
+    22
+   ],
+   "area": 2992,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     579,
+     293,
+     715,
+     293,
+     715,
+     315,
+     579,
+     315
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     579,
+     303,
+     136,
+     12
+    ],
+    "bbox_label": [
+     579,
+     293,
+     88,
+     7
+    ]
+   }
+  },
+  {
+   "id": 12,
+   "image_id": 1,
+   "category_id": 12,
+   "bbox": [
+    387,
+    318,
+    104,
+    23
+   ],
+   "area": 2392,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     387,
+     318,
+     491,
+     318,
+     491,
+     341,
+     387,
+     341
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     387,
+     329,
+     56,
+     12
+    ],
+    "bbox_label": [
+     387,
+     318,
+     104,
+     7
+    ]
+   }
+  },
+  {
+   "id": 13,
+   "image_id": 1,
+   "category_id": 13,
+   "bbox": [
+    579,
+    318,
+    66,
+    22
+   ],
+   "area": 1452,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     579,
+     318,
+     645,
+     318,
+     645,
+     340,
+     579,
+     340
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     579,
+     328,
+     34,
+     12
+    ],
+    "bbox_label": [
+     579,
+     318,
+     66,
+     7
+    ]
+   }
+  },
+  {
+   "id": 14,
+   "image_id": 1,
+   "category_id": 14,
+   "bbox": [
+    663,
+    318,
+    56,
+    22
+   ],
+   "area": 1232,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     663,
+     318,
+     719,
+     318,
+     719,
+     340,
+     663,
+     340
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     663,
+     328,
+     56,
+     12
+    ],
+    "bbox_label": [
+     663,
+     318,
+     24,
+     7
+    ]
+   }
+  },
+  {
+   "id": 15,
+   "image_id": 1,
+   "category_id": 15,
+   "bbox": [
+    387,
+    345,
+    45,
+    23
+   ],
+   "area": 1035,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     387,
+     345,
+     432,
+     345,
+     432,
+     368,
+     387,
+     368
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     388,
+     355,
+     11,
+     13
+    ],
+    "bbox_label": [
+     387,
+     345,
+     45,
+     7
+    ]
+   }
+  },
+  {
+   "id": 16,
+   "image_id": 1,
+   "category_id": 16,
+   "bbox": [
+    456,
+    345,
+    115,
+    23
+   ],
+   "area": 2645,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     456,
+     345,
+     571,
+     345,
+     571,
+     368,
+     456,
+     368
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     456,
+     355,
+     58,
+     13
+    ],
+    "bbox_label": [
+     456,
+     345,
+     115,
+     7
+    ]
+   }
+  },
+  {
+   "id": 17,
+   "image_id": 1,
+   "category_id": 17,
+   "bbox": [
+    387,
+    371,
+    120,
+    23
+   ],
+   "area": 2760,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     387,
+     371,
+     507,
+     371,
+     507,
+     394,
+     387,
+     394
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     387,
+     381,
+     58,
+     13
+    ],
+    "bbox_label": [
+     387,
+     371,
+     120,
+     7
+    ]
+   }
+  },
+  {
+   "id": 18,
+   "image_id": 1,
+   "category_id": 18,
+   "bbox": [
+    579,
+    369,
+    124,
+    23
+   ],
+   "area": 2852,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     579,
+     369,
+     703,
+     369,
+     703,
+     392,
+     579,
+     392
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     579,
+     380,
+     66,
+     12
+    ],
+    "bbox_label": [
+     579,
+     369,
+     124,
+     7
+    ]
+   }
+  },
+  {
+   "id": 19,
+   "image_id": 1,
+   "category_id": 19,
+   "bbox": [
+    387,
+    397,
+    104,
+    25
+   ],
+   "area": 2600,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     387,
+     397,
+     491,
+     397,
+     491,
+     422,
+     387,
+     422
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     387,
+     409,
+     58,
+     13
+    ],
+    "bbox_label": [
+     387,
+     397,
+     104,
+     7
+    ]
+   }
+  },
+  {
+   "id": 20,
+   "image_id": 1,
+   "category_id": 20,
+   "bbox": [
+    269,
+    443,
+    467,
+    51
+   ],
+   "area": 23817,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     269,
+     443,
+     736,
+     443,
+     736,
+     494,
+     269,
+     494
+    ]
+   ],
+   "attributes": {
+    "bbox_value": [
+     269,
+     443,
+     467,
+     51
+    ],
+    "bbox_label": null
+   }
+  },
+  {
+   "id": 21,
+   "image_id": 1,
+   "category_id": 21,
+   "bbox": [
+    579,
+    396,
+    152,
+    8
+   ],
+   "area": 1216,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     579,
+     396,
+     731,
+     396,
+     731,
+     404,
+     579,
+     404
+    ]
+   ]
+  },
+  {
+   "id": 22,
+   "image_id": 1,
+   "category_id": 22,
+   "bbox": [
+    645,
+    406,
+    29,
+    26
+   ],
+   "area": 754,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     645,
+     406,
+     674,
+     406,
+     674,
+     432,
+     645,
+     432
+    ]
+   ]
+  },
+  {
+   "id": 23,
+   "image_id": 1,
+   "category_id": 23,
+   "bbox": [
+    259,
+    273,
+    124,
+    142
+   ],
+   "area": 17608,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     259,
+     273,
+     383,
+     273,
+     383,
+     415,
+     259,
+     415
+    ]
+   ]
+  },
+  {
+   "id": 24,
+   "image_id": 1,
+   "category_id": 24,
+   "bbox": [
+    682,
+    242,
+    32,
+    37
+   ],
+   "area": 1184,
+   "iscrowd": 0,
+   "segmentation": [
+    [
+     682,
+     242,
+     714,
+     242,
+     714,
+     279,
+     682,
+     279
+    ]
+   ]
+  }
+ ]
+}

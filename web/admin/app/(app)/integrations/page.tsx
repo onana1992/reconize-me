@@ -19,28 +19,32 @@ export default async function IntegrationsPage() {
 
   return (
     <div className="rm-page">
-      <main className="rm-dash">
+      <main className="rm-idv">
         <header className="rm-page-head">
           <div>
             <h1>Intégrations</h1>
-            <p className="rm-lead">Chaque entreprise et le nombre d’intégrations.</p>
+            <p className="rm-lead">Liste des intégrations.</p>
           </div>
         </header>
         {!result.ok ? (
           <LoadError message={result.message} />
         ) : (
           <PagedTable
-            columns={["Entreprise", "Intégrations"]}
-            rows={organizations.map((org) => ({
-              key: org.id,
-              text: [org.name, String(org.integration_count)],
-              cells: [
-                text(org.name),
-                <Link key={org.id} href={`/integrations/${org.id}`}>
-                  {text(org.integration_count)}
-                </Link>,
-              ],
-            }))}
+            columns={["Organisation", "Intégrations"]}
+            unfiltered={[1]}
+            rows={organizations.map((org) => {
+              const count = text(org.integration_count);
+              return {
+                key: org.id,
+                text: [org.name, count],
+                cells: [text(org.name), count],
+                action: (
+                  <Link href={`/integrations/${org.id}`} className="rm-button" data-variant="secondary">
+                    Ouvrir
+                  </Link>
+                ),
+              };
+            })}
           />
         )}
       </main>

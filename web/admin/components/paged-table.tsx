@@ -15,7 +15,15 @@ function searchable(row: PagedRow, index: number): string {
   return typeof cell === "string" || typeof cell === "number" ? String(cell) : "";
 }
 
-export function PagedTable({ columns, rows }: { columns: string[]; rows: PagedRow[] }) {
+export function PagedTable({
+  columns,
+  rows,
+  unfiltered = [],
+}: {
+  columns: string[];
+  rows: PagedRow[];
+  unfiltered?: number[];
+}) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<(typeof PAGE_SIZES)[number]>(10);
   const [filters, setFilters] = useState<string[]>(() => columns.map(() => ""));
@@ -55,13 +63,15 @@ export function PagedTable({ columns, rows }: { columns: string[]; rows: PagedRo
             <tr className="rm-rich-table-filters">
               {columns.map((column, index) => (
                 <th key={column}>
-                  <input
-                    type="search"
-                    value={filters[index] ?? ""}
-                    onChange={(event) => setFilter(index, event.target.value)}
-                    aria-label={`Filtrer ${column}`}
-                    placeholder={`Filtrer ${column}`}
-                  />
+                  {unfiltered.includes(index) ? null : (
+                    <input
+                      type="search"
+                      value={filters[index] ?? ""}
+                      onChange={(event) => setFilter(index, event.target.value)}
+                      aria-label={`Filtrer ${column}`}
+                      placeholder={`Filtrer ${column}`}
+                    />
+                  )}
                 </th>
               ))}
               {rows.some((row) => row.action) ? <th /> : null}

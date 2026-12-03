@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -235,7 +236,16 @@ class StaffReferenceTest {
                 .getResponse()
                 .getContentAsString();
         String shippedId = IdvSupport.JSON.readTree(shipped).get("templates").get(0).get("document_id").asText();
+        String templateId = IdvSupport.JSON.readTree(shipped).get("templates").get(0).get("id").asText();
         String shippedVersion = shippedId.split(":")[1];
+
+        mockMvc.perform(get("/v1/admin/references/templates/" + templateId).cookie(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.document_id").value(shippedId))
+                .andExpect(jsonPath("$.status").value("active"))
+                .andExpect(jsonPath("$.zones").isNotEmpty());
+        mockMvc.perform(get("/v1/admin/references/templates/" + UUID.randomUUID()).cookie(admin))
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(post("/v1/admin/references/templates")
                         .cookie(admin)

@@ -213,7 +213,27 @@ public final class StaffReadResponses {
             String version,
             @JsonProperty("checksum_present") boolean checksumPresent,
             UUID id,
-            boolean shipped) {}
+            boolean shipped,
+            String status,
+            String verdict) {}
+
+    public record TemplateZone(String name, String role) {}
+
+    public record TemplateDetail(
+            UUID id,
+            @JsonProperty("document_id") String documentId,
+            String code,
+            String side,
+            String version,
+            String status,
+            @JsonProperty("checksum_present") boolean checksumPresent,
+            String sha256,
+            @JsonProperty("image_width") Integer imageWidth,
+            @JsonProperty("image_height") Integer imageHeight,
+            @JsonProperty("definition_id") UUID definitionId,
+            @JsonProperty("created_at") Instant createdAt,
+            @JsonProperty("updated_at") Instant updatedAt,
+            List<TemplateZone> zones) {}
 
     public record Floors(IdentityFloor identity, AuthenticationFloor authentication, AmlFloor aml) {}
 

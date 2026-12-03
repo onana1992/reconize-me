@@ -3,7 +3,9 @@ package com.kyc.services;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.kyc.authenticity.AuthenticityTemplate;
 import com.kyc.authenticity.TemplateRegistry;
+import com.kyc.dto.authenticity.AuthenticityCheckResponse;
 import com.kyc.dto.admin.StaffReadResponses.DocumentItem;
 import com.kyc.dto.admin.StaffReadResponses.TemplateItem;
 import com.kyc.dto.admin.StaffReferenceRequests.DocumentVersionWrite;
@@ -33,12 +35,14 @@ import com.kyc.services.PlatformFloorService.Snapshot;
 import com.kyc.services.documentia.SchemaRegistry;
 import com.kyc.web.ApiException;
 import com.kyc.web.ErrorDetail;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -58,6 +62,7 @@ public class StaffReferenceService {
     private final DocumentValidationRuleRepository rules;
     private final SchemaRegistry registry;
     private final TemplateRegistry templates;
+    private final AuthenticityLabService lab;
     private final AuthenticityEntryRepository entries;
     private final PlatformFloorService floors;
     private final StaffAuditService audit;
@@ -70,6 +75,7 @@ public class StaffReferenceService {
             DocumentValidationRuleRepository rules,
             SchemaRegistry registry,
             TemplateRegistry templates,
+            AuthenticityLabService lab,
             AuthenticityEntryRepository entries,
             PlatformFloorService floors,
             StaffAuditService audit,
@@ -80,6 +86,7 @@ public class StaffReferenceService {
         this.rules = rules;
         this.registry = registry;
         this.templates = templates;
+        this.lab = lab;
         this.entries = entries;
         this.floors = floors;
         this.audit = audit;
@@ -248,7 +255,7 @@ public class StaffReferenceService {
                 null,
                 reason,
                 Map.of("document_id", documentId, "version", version));
-        return new TemplateItem(documentId, version, false, entry.getId(), false);
+        return item(entry, null);
     }
 
     @Transactional
@@ -256,12 +263,12 @@ public class StaffReferenceService {
         requireAdministrator(staff);
         String reason = reason(body == null ? null : body.reason());
         AuthenticityEntry entry = entries.findById(id).orElseThrow(() -> ApiException.notFound("Template not found"));
+        if (AuthenticityEntry.ACTIVE.equals(entry.getStatus())) {
+            throw ApiException.conflict("active", "An active template is replaced by publishing a specimen");
+        }
         String version = documentId(body == null ? null : body.documentId(), token(body == null ? null : body.version(), "version", VERSION))
                 .split(":")[1];
         String documentId = documentId(body == null ? null : body.documentId(), version);
-        if (templates.find(documentId).isPresent()) {
-            throw ApiException.conflict("duplicate", "This template is shipped with the engine");
-        }
         entries.findByDocumentId(documentId)
                 .filter(other -> !other.getId().equals(id))
                 .ifPresent(other -> {
@@ -276,7 +283,71 @@ public class StaffReferenceService {
                 null,
                 reason,
                 Map.of("document_id", documentId, "version", version));
-        return new TemplateItem(documentId, version, false, id, false);
+        return item(entry, null);
+    }
+
+    @Transactional
+    public TemplateItem publishSpecimen(
+            StaffPrincipal staff, UUID definitionId, byte[] photo, byte[] coco, String rawReason) {
+        requireAdministrator(staff);
+        String reason = reason(rawReason);
+        if (photo == null || photo.length == 0 || coco == null || coco.length == 0) {
+            throw ApiException.unprocessable("gabarit_invalid", "La photo et le fichier COCO sont requis.");
+        }
+        if (coco.length > 60_000) {
+            throw ApiException.unprocessable("gabarit_invalid", "Le COCO dépasse 60 Ko.");
+        }
+        DocumentDefinition definition = definitions
+                .findById(definitionId)
+                .orElseThrow(() -> ApiException.unprocessable("gabarit_invalid", "Cette définition n'est pas dans le catalogue."));
+        List<DocumentDefinitionVersion> active =
+                versions.findByDefinitionIdAndStatus(definitionId, SchemaStatus.ACTIVE);
+        if (active.isEmpty()) {
+            throw ApiException.unprocessable("gabarit_invalid", "Cette définition n'a pas de version active.");
+        }
+        String version = active.get(0).getVersion();
+        String folder = definition.getCode() + "_" + version + "_" + definition.getSide();
+        AuthenticityTemplate parsed;
+        try {
+            parsed = TemplateRegistry.load(folder, photo, coco);
+        } catch (IllegalStateException ex) {
+            throw ApiException.unprocessable("gabarit_invalid", ex.getMessage());
+        }
+        String expected = definition.getCode() + ":" + version + ":" + definition.getSide();
+        if (!expected.equals(parsed.documentId())) {
+            throw ApiException.unprocessable("gabarit_invalid", "Le gabarit ne correspond pas à la définition choisie.");
+        }
+        AuthenticityCheckResponse scored = lab.score(parsed, parsed.reference());
+        boolean conforme = "conforme".equals(scored.verdict());
+        Optional<AuthenticityEntry> existing = entries.findByDocumentId(parsed.documentId());
+        if (!conforme && existing.isPresent() && AuthenticityEntry.ACTIVE.equals(existing.get().getStatus())) {
+            throw ApiException.unprocessable(
+                    "self_compare",
+                    "Le spécimen comparé à lui-même donne " + scored.verdict() + ". Le gabarit actif est inchangé.");
+        }
+        String sha = templates.storeSpecimen(folder, photo);
+        Instant now = Instant.now();
+        AuthenticityEntry entry = existing.orElseGet(
+                () -> new AuthenticityEntry(UUID.randomUUID(), parsed.documentId(), parsed.version(), now));
+        entry.publish(
+                parsed.version(),
+                new String(coco, StandardCharsets.UTF_8),
+                sha,
+                conforme ? AuthenticityEntry.ACTIVE : AuthenticityEntry.DRAFT,
+                now);
+        entries.save(entry);
+        if (conforme) {
+            templates.install(parsed);
+        }
+        audit.record(
+                staff.id(),
+                "staff.template_published",
+                "authenticity_entry",
+                entry.getId().toString(),
+                null,
+                reason,
+                Map.of("document_id", parsed.documentId(), "status", entry.getStatus(), "verdict", scored.verdict()));
+        return item(entry, scored.verdict());
     }
 
     @Transactional
@@ -285,6 +356,7 @@ public class StaffReferenceService {
         String reason = reason(rawReason);
         AuthenticityEntry entry = entries.findById(id).orElseThrow(() -> ApiException.notFound("Template not found"));
         entries.delete(entry);
+        templates.withdraw(entry.getDocumentId());
         audit.record(
                 staff.id(),
                 "staff.template_deleted",
@@ -330,6 +402,17 @@ public class StaffReferenceService {
                 reason,
                 Map.of());
         return saved;
+    }
+
+    private static TemplateItem item(AuthenticityEntry entry, String verdict) {
+        return new TemplateItem(
+                entry.getDocumentId(),
+                entry.getVersion(),
+                entry.isChecksumPresent(),
+                entry.getId(),
+                false,
+                AuthenticityEntry.ACTIVE.equals(entry.getStatus()) ? "active" : "draft",
+                verdict);
     }
 
     private static DocumentItem item(DocumentDefinition definition, String version) {

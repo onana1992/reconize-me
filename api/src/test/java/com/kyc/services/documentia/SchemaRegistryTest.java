@@ -1,7 +1,9 @@
 package com.kyc.services.documentia;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.kyc.entities.DocumentDefinition;
 import com.kyc.entities.DocumentDefinitionVersion;
@@ -37,6 +39,28 @@ class SchemaRegistryTest {
 
     @Autowired
     private DocumentValidationRuleRepository rules;
+
+    @Test
+    void cameroonPassportIsSeeded() {
+        var edition = registry.edition(SchemaRegistry.CAMEROON_PASSPORT_VERSION_ID).orElseThrow();
+        assertEquals(SchemaRegistry.CAMEROON_PASSPORT_CODE, edition.code());
+        assertEquals("CM", edition.country());
+        assertEquals("PASSPORT", edition.documentType());
+        assertEquals("FRONT", edition.side());
+        assertEquals(SchemaRegistry.CAMEROON_PASSPORT_VERSION, edition.version());
+        assertEquals("CMR", edition.issuingJurisdiction());
+        assertEquals(MrzFormat.TD3, edition.mrzFormat());
+        assertEquals(14, edition.fields().size());
+        assertTrue(edition.fields().stream().anyMatch(field -> "mrz".equals(field.name()) && field.required()));
+        assertEquals(3, edition.rules().size());
+        assertTrue(edition.rules().stream().anyMatch(rule -> "ISSUE_AFTER_EXPIRY".equals(rule.code())));
+        var schema = registry.catalog().schemas().stream()
+                .filter(item -> SchemaRegistry.CAMEROON_PASSPORT_CODE.equals(item.code()))
+                .findFirst()
+                .orElseThrow();
+        assertFalse(schema.marks().isEmpty());
+        assertTrue(schema.reading().contains("REPUBLIQUE DU CAMEROUN"));
+    }
 
     @Test
     void dateWithoutFormatStaysDraft() {

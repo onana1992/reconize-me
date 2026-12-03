@@ -23,7 +23,7 @@ class SyntheticSpecimenTest {
 
     private static final Path ROOT = Path.of("target/authenticity-synthetic");
 
-    private final TemplateRegistry registry = new TemplateRegistry();
+    private final TemplateRegistry registry = TemplateRegistry.fixtures();
     private final CardRectifier rectifier = new CardRectifier();
     private final BoxProjector projector = new BoxProjector();
     private final FixedMatcher fixedMatcher = new FixedMatcher(projector);

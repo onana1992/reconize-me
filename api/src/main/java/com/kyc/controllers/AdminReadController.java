@@ -14,6 +14,7 @@ import com.kyc.dto.admin.StaffReadResponses.OrganizationDetail;
 import com.kyc.dto.admin.StaffReadResponses.OrganizationList;
 import com.kyc.dto.admin.StaffReadResponses.ScreeningItem;
 import com.kyc.dto.admin.StaffReadResponses.ScreeningList;
+import com.kyc.dto.admin.StaffReadResponses.TemplateDetail;
 import com.kyc.dto.admin.StaffReadResponses.TemplateList;
 import com.kyc.dto.admin.StaffReadResponses.VerificationItem;
 import com.kyc.dto.admin.StaffReadResponses.VerificationList;
@@ -23,6 +24,7 @@ import com.kyc.services.StaffReadService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -158,6 +160,12 @@ public class AdminReadController {
     public TemplateList templates() {
         CurrentStaff.require();
         return reads.templateList();
+    }
+
+    @GetMapping("/references/templates/{id}")
+    public TemplateDetail template(@PathVariable UUID id) {
+        CurrentStaff.require();
+        return reads.template(id);
     }
 
     @GetMapping("/references/floors")

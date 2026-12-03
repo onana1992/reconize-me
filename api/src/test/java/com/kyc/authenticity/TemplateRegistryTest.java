@@ -16,7 +16,7 @@ class TemplateRegistryTest {
 
     @Test
     void loadsTheShippedGabarits() {
-        List<String> ids = new TemplateRegistry().templates().stream()
+        List<String> ids = TemplateRegistry.fixtures().templates().stream()
                 .map(AuthenticityTemplate::documentId)
                 .toList();
 

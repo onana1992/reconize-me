@@ -41,7 +41,6 @@ public class SchemaRegistry implements SchemaCatalog {
     public static final UUID QUEBEC_BACK_VERSION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000c2");
     public static final String QUEBEC_CODE = "QUEBEC_DRIVER_LICENSE";
     public static final String QUEBEC_VERSION = "2024";
-    public static final UUID PASSPORT_DEFINITION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000b1");
     public static final UUID PASSPORT_VERSION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000b2");
     public static final String CANADA_PR_CODE = "CANADA_PERMANENT_RESIDENT";
     public static final String CANADA_PR_VERSION = "2015";
@@ -50,30 +49,10 @@ public class SchemaRegistry implements SchemaCatalog {
     public static final UUID CANADA_PR_BACK_DEFINITION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000e3");
     public static final UUID CANADA_PR_BACK_VERSION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000e4");
     public static final String PASSPORT_CODE = "PASSPORT_TD3";
-
-    static final String PASSPORT_SCHEMA_JSON =
-            """
-            {
-              "code": "PASSPORT_TD3",
-              "country": "UT",
-              "documentType": "PASSPORT",
-              "version": "2024",
-              "side": "FRONT",
-              "mrzFormat": "TD3",
-              "marks": ["passport biodata page", "two-line machine-readable zone"],
-              "fields": [
-                {"name": "lastName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME"},
-                {"name": "firstName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME"},
-                {"name": "documentNumber", "type": "DOCUMENT_NUMBER", "required": true},
-                {"name": "dateOfBirth", "type": "DATE", "required": true, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd"]},
-                {"name": "expirationDate", "type": "DATE", "required": true, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd"]},
-                {"name": "sex", "type": "SEX", "required": true},
-                {"name": "nationality", "type": "NATIONALITY", "required": false},
-                {"name": "mrz", "type": "MRZ", "required": true}
-              ],
-              "rules": []
-            }
-            """;
+    public static final String CAMEROON_PASSPORT_CODE = "CAMEROON_PASSPORT";
+    public static final String CAMEROON_PASSPORT_VERSION = "2021";
+    public static final UUID CAMEROON_PASSPORT_DEFINITION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000f1");
+    public static final UUID CAMEROON_PASSPORT_VERSION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000f2");
 
     static final String CANADA_PR_SCHEMA_JSON =
             """
@@ -126,6 +105,42 @@ public class SchemaRegistry implements SchemaCatalog {
                 {"name": "countryOfBirth", "type": "NATIONALITY", "required": false, "hint": "labeled COB, alpha-3 such as CMR"}
               ],
               "rules": []
+            }
+            """;
+
+    static final String CAMEROON_PASSPORT_SCHEMA_JSON =
+            """
+            {
+              "code": "CAMEROON_PASSPORT",
+              "country": "CM",
+              "documentType": "PASSPORT",
+              "version": "2021",
+              "side": "FRONT",
+              "mrzFormat": "TD3",
+              "issuingJurisdiction": "CMR",
+              "reading": "Cameroon passport data page, 2021 series. The title is REPUBLIQUE DU CAMEROUN / REPUBLIC OF CAMEROON. Type is PP and the country code box is CMR. The passport number is at the upper right. A chip symbol is at the upper right. The photo is on the left. Fields are numbered in French and English: 1 surname, 2 given names, 3 nationality, 4 date of birth, 5 sex, 6 place of birth, 7 date of issue, 8 date of expiry, 9 occupation, 10 height, 11 CAN, 12 place of issue. Printed dates use dots, such as 15.08.1990; write yyyy-MM-dd. The machine-readable zone is two lines of exactly 44 characters. The first line starts with P<CMR. Use CAMEROON_PASSPORT only when that title and the PP/CMR boxes are visible. Another country's passport is not this document.",
+              "marks": ["title REPUBLIQUE DU CAMEROUN / REPUBLIC OF CAMEROON", "type PP and country code CMR", "chip symbol at the upper right", "photo on the left", "two-line machine-readable zone"],
+              "fields": [
+                {"name": "documentNumber", "type": "DOCUMENT_NUMBER", "required": true, "hint": "labeled No de passeport / Passport no. at the upper right; this is not the CAN"},
+                {"name": "lastName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "field 1, Nom / Surname; it may contain two words"},
+                {"name": "firstName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "field 2, Prénoms / Given names"},
+                {"name": "nationality", "type": "NATIONALITY", "required": true, "hint": "field 3, Nationalité / Nationality; write the alpha-3 CMR, not the adjective Camerounaise"},
+                {"name": "dateOfBirth", "type": "DATE", "required": true, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd", "dd.MM.yyyy"], "hint": "field 4, Date de naissance / Date of birth; the page prints dd.MM.yyyy; write yyyy-MM-dd"},
+                {"name": "sex", "type": "SEX", "required": true, "formats": ["M", "F"], "hint": "field 5, Sexe / Sex, the letter M or F"},
+                {"name": "placeOfBirth", "type": "STRING", "required": false, "hint": "field 6, Lieu de naissance / Place of birth"},
+                {"name": "dateOfIssue", "type": "DATE", "required": true, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd", "dd.MM.yyyy"], "hint": "field 7, Date de délivrance / Date of issue; write yyyy-MM-dd"},
+                {"name": "expirationDate", "type": "DATE", "required": true, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd", "dd.MM.yyyy"], "hint": "field 8, Date d'expiration / Date of expiry; write yyyy-MM-dd"},
+                {"name": "occupation", "type": "STRING", "required": false, "hint": "field 9, Profession / Occupation"},
+                {"name": "height", "type": "STRING", "required": false, "hint": "field 10, Taille / Height, as printed, such as 1.80 m"},
+                {"name": "can", "type": "STRING", "required": false, "hint": "field 11, CAN, digits only; this is not the passport number"},
+                {"name": "placeOfIssue", "type": "STRING", "required": false, "hint": "field 12, Lieu de délivrance / Place of issue"},
+                {"name": "mrz", "type": "MRZ", "required": true, "hint": "two lines of exactly 44 characters, separated by a newline. The first line starts with P<CMR. Keep every < filler."}
+              ],
+              "rules": [
+                {"level": "L3", "code": "DOB_AFTER_ISSUE", "expression": "dateOfBirth > dateOfIssue", "severity": "ERROR"},
+                {"level": "L3", "code": "DOB_AFTER_EXPIRY", "expression": "dateOfBirth > expirationDate", "severity": "ERROR"},
+                {"level": "L3", "code": "ISSUE_AFTER_EXPIRY", "expression": "dateOfIssue > expirationDate", "severity": "ERROR"}
+              ]
             }
             """;
 
@@ -251,26 +266,6 @@ public class SchemaRegistry implements SchemaCatalog {
     }
 
     @Transactional
-    public void ensurePassportTd3() {
-        if (definitions.findByCodeAndSide(PASSPORT_CODE, "FRONT").isPresent()) {
-            return;
-        }
-        Instant now = Instant.parse("2026-10-07T16:00:00Z");
-        definitions.save(new DocumentDefinition(
-                PASSPORT_DEFINITION_ID,
-                PASSPORT_CODE,
-                "UT",
-                "PASSPORT",
-                "FRONT",
-                MrzFormat.TD3,
-                true,
-                now));
-        versions.save(new DocumentDefinitionVersion(
-                PASSPORT_VERSION_ID, PASSPORT_DEFINITION_ID, "2024", SchemaStatus.DRAFT, PASSPORT_SCHEMA_JSON));
-        activate(PASSPORT_VERSION_ID);
-    }
-
-    @Transactional
     public void ensureCanadaPermanentResident() {
         if (definitions.findByCodeAndSide(CANADA_PR_CODE, "FRONT").isPresent()) {
             return;
@@ -316,6 +311,30 @@ public class SchemaRegistry implements SchemaCatalog {
                 SchemaStatus.DRAFT,
                 CANADA_PR_BACK_SCHEMA_JSON));
         activate(CANADA_PR_BACK_VERSION_ID);
+    }
+
+    @Transactional
+    public void ensureCameroonPassport() {
+        if (definitions.findByCodeAndSide(CAMEROON_PASSPORT_CODE, "FRONT").isPresent()) {
+            return;
+        }
+        Instant now = Instant.parse("2026-12-02T00:00:00Z");
+        definitions.save(new DocumentDefinition(
+                CAMEROON_PASSPORT_DEFINITION_ID,
+                CAMEROON_PASSPORT_CODE,
+                "CM",
+                "PASSPORT",
+                "FRONT",
+                MrzFormat.TD3,
+                true,
+                now));
+        versions.save(new DocumentDefinitionVersion(
+                CAMEROON_PASSPORT_VERSION_ID,
+                CAMEROON_PASSPORT_DEFINITION_ID,
+                CAMEROON_PASSPORT_VERSION,
+                SchemaStatus.DRAFT,
+                CAMEROON_PASSPORT_SCHEMA_JSON));
+        activate(CAMEROON_PASSPORT_VERSION_ID);
     }
 
     @Override

@@ -1,0 +1,512 @@
+
+{
+  "info": {
+    "description": "Carte de résident permanent du Canada (recto) - annotations. Sans transcription.",
+    "version": "2.0",
+    "bbox_format": "[x, y, largeur, hauteur] en pixels, origine en haut à gauche, pour bbox, attributes.bbox_value et attributes.bbox_label",
+    "roles": {
+      "document": "Rectangle de la carte sur la référence. Origine de la projection.",
+      "fixed": "Ressemblance du crop (bbox) avec la référence.",
+      "value": "Position de attributes.bbox_value, puis OCR et règles de contenu. attributes.bbox_label (si présent) est traité comme fixed.",
+      "region": "Position et présence. Pas d'OCR d'identité."
+    }
+  },
+  "licenses": [],
+  "images": [
+    {
+      "id": 1,
+      "file_name": "rp_card_recto.jpeg",
+      "width": 1280,
+      "height": 813
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "document",
+      "role": "document"
+    },
+    {
+      "id": 2,
+      "name": "logo_gouvernement",
+      "role": "fixed"
+    },
+    {
+      "id": 3,
+      "name": "drapeau_canada",
+      "role": "fixed"
+    },
+    {
+      "id": 4,
+      "name": "titre_document",
+      "role": "fixed"
+    },
+    {
+      "id": 5,
+      "name": "photo",
+      "role": "region"
+    },
+    {
+      "id": 6,
+      "name": "photo_secondaire",
+      "role": "region"
+    },
+    {
+      "id": 7,
+      "name": "feuille_erable_petite",
+      "role": "fixed"
+    },
+    {
+      "id": 8,
+      "name": "feuille_erable_verte",
+      "role": "fixed"
+    },
+    {
+      "id": 9,
+      "name": "mot_canada",
+      "role": "fixed"
+    },
+    {
+      "id": 10,
+      "name": "nom",
+      "role": "value"
+    },
+    {
+      "id": 11,
+      "name": "prenom",
+      "role": "value"
+    },
+    {
+      "id": 12,
+      "name": "numero_id",
+      "role": "value"
+    },
+    {
+      "id": 15,
+      "name": "date_naissance",
+      "role": "value"
+    },
+    {
+      "id": 16,
+      "name": "date_expiration",
+      "role": "value"
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        318,
+        198,
+        683,
+        430
+      ],
+      "area": 293690,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          318,
+          198,
+          1001,
+          198,
+          1001,
+          628,
+          318,
+          628
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "image_id": 1,
+      "category_id": 2,
+      "bbox": [
+        414,
+        214,
+        214,
+        32
+      ],
+      "area": 6848,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          414,
+          214,
+          628,
+          214,
+          628,
+          246,
+          414,
+          246
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "image_id": 1,
+      "category_id": 3,
+      "bbox": [
+        338,
+        218,
+        62,
+        30
+      ],
+      "area": 1860,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          338,
+          218,
+          400,
+          218,
+          400,
+          248,
+          338,
+          248
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "image_id": 1,
+      "category_id": 4,
+      "bbox": [
+        757,
+        213,
+        214,
+        33
+      ],
+      "area": 7062,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          757,
+          213,
+          971,
+          213,
+          971,
+          246,
+          757,
+          246
+        ]
+      ]
+    },
+    {
+      "id": 5,
+      "image_id": 1,
+      "category_id": 5,
+      "bbox": [
+        342,
+        265,
+        276,
+        342
+      ],
+      "area": 94392,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          342,
+          265,
+          618,
+          265,
+          618,
+          607,
+          342,
+          607
+        ]
+      ]
+    },
+    {
+      "id": 6,
+      "image_id": 1,
+      "category_id": 6,
+      "bbox": [
+        833,
+        298,
+        140,
+        138
+      ],
+      "area": 19320,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          833,
+          298,
+          973,
+          298,
+          973,
+          436,
+          833,
+          436
+        ]
+      ]
+    },
+    {
+      "id": 7,
+      "image_id": 1,
+      "category_id": 7,
+      "bbox": [
+        933,
+        272,
+        50,
+        42
+      ],
+      "area": 2100,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          933,
+          272,
+          983,
+          272,
+          983,
+          314,
+          933,
+          314
+        ]
+      ]
+    },
+    {
+      "id": 8,
+      "image_id": 1,
+      "category_id": 8,
+      "bbox": [
+        904,
+        500,
+        68,
+        56
+      ],
+      "area": 3808,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          904,
+          500,
+          972,
+          500,
+          972,
+          556,
+          904,
+          556
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "image_id": 1,
+      "category_id": 9,
+      "bbox": [
+        829,
+        568,
+        142,
+        40
+      ],
+      "area": 5680,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          829,
+          568,
+          971,
+          568,
+          971,
+          608,
+          829,
+          608
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "image_id": 1,
+      "category_id": 10,
+      "bbox": [
+        620,
+        263,
+        174,
+        43
+      ],
+      "area": 7482,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          620,
+          263,
+          794,
+          263,
+          794,
+          306,
+          620,
+          306
+        ]
+      ],
+      "attributes": {
+        "bbox_value": [
+          620,
+          282,
+          174,
+          24
+        ],
+        "bbox_label": [
+          622,
+          263,
+          52,
+          14
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "image_id": 1,
+      "category_id": 11,
+      "bbox": [
+        621,
+        310,
+        164,
+        22
+      ],
+      "area": 3608,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          621,
+          310,
+          785,
+          310,
+          785,
+          332,
+          621,
+          332
+        ]
+      ],
+      "attributes": {
+        "bbox_value": [
+          621,
+          310,
+          164,
+          22
+        ],
+        "bbox_label": null
+      }
+    },
+    {
+      "id": 12,
+      "image_id": 1,
+      "category_id": 12,
+      "bbox": [
+        622,
+        368,
+        190,
+        50
+      ],
+      "area": 9500,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          622,
+          368,
+          812,
+          368,
+          812,
+          418,
+          622,
+          418
+        ]
+      ],
+      "attributes": {
+        "bbox_value": [
+          622,
+          388,
+          190,
+          28
+        ],
+        "bbox_label": [
+          622,
+          369,
+          66,
+          14
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "image_id": 1,
+      "category_id": 15,
+      "bbox": [
+        622,
+        518,
+        172,
+        42
+      ],
+      "area": 7224,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          622,
+          518,
+          794,
+          518,
+          794,
+          560,
+          622,
+          560
+        ]
+      ],
+      "attributes": {
+        "bbox_value": [
+          622,
+          538,
+          162,
+          22
+        ],
+        "bbox_label": [
+          622,
+          519,
+          172,
+          14
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "image_id": 1,
+      "category_id": 16,
+      "bbox": [
+        622,
+        572,
+        152,
+        42
+      ],
+      "area": 6384,
+      "iscrowd": 0,
+      "segmentation": [
+        [
+          622,
+          572,
+          774,
+          572,
+          774,
+          614,
+          622,
+          614
+        ]
+      ],
+      "attributes": {
+        "bbox_value": [
+          622,
+          592,
+          152,
+          22
+        ],
+        "bbox_label": [
+          622,
+          573,
+          106,
+          14
+        ]
+      }
+    }
+  ]
+}

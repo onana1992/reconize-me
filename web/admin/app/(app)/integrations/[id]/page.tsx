@@ -56,30 +56,35 @@ export default async function OrganizationIntegrationsPage({ params }: { params:
 
   return (
     <div className="rm-page">
-      <main className="rm-dash">
+      <main className="rm-idv">
+        <p className="rm-back">
+          <Link href="/integrations">
+            <span className="rm-back-chevron" aria-hidden="true" />
+            Intégrations
+          </Link>
+        </p>
         <header className="rm-page-head">
           <div>
             <h1>{org.name}</h1>
-            <p className="rm-lead">Le préfixe seulement. Un administrateur révoque une clé active avec un motif.</p>
+            <p className="rm-lead">Liste des intégrations.</p>
           </div>
         </header>
-        <p>
-          <Link href="/integrations">Retour aux intégrations</Link>
-        </p>
         <PagedTable
-          columns={["Produit", "Mode", "Nom", "Préfixe", "Révoquée", "Date"]}
-          rows={org.integrations.map((row) => ({
-            key: row.id,
-            cells: [
-              label(PRODUCTS, row.product),
-              label(MODES, row.mode),
-              text(row.name),
-              text(row.prefix),
-              row.revoked ? "oui" : "non",
-              when(row.created_at),
-            ],
-            action: canRevoke && row.prefix && !row.revoked ? <RevokeKey id={row.id} /> : undefined,
-          }))}
+          columns={["Produit", "Mode", "Nom", "Préfixe", "État", "Date"]}
+          rows={org.integrations.map((row) => {
+            const product = label(PRODUCTS, row.product);
+            const mode = label(MODES, row.mode);
+            const name = text(row.name);
+            const prefix = text(row.prefix);
+            const state = row.revoked ? "Révoquée" : "Active";
+            const created = when(row.created_at);
+            return {
+              key: row.id,
+              text: [product, mode, name, prefix, state, created],
+              cells: [product, mode, name, row.prefix ? <code>{row.prefix}</code> : "—", state, created],
+              action: canRevoke && row.prefix && !row.revoked ? <RevokeKey id={row.id} /> : undefined,
+            };
+          })}
         />
       </main>
     </div>

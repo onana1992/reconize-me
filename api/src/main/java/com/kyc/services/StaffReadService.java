@@ -2,8 +2,8 @@ package com.kyc.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.kyc.authenticity.AuthenticityTemplate;
 import com.kyc.authenticity.TemplateRegistry;
+import com.kyc.authenticity.TemplateRegistry.SpecimenFile;
 import com.kyc.config.KycProperties;
 import com.kyc.dto.admin.StaffReadResponses.AmlFloor;
 import com.kyc.dto.admin.StaffReadResponses.AuthenticationFloor;
@@ -37,8 +37,10 @@ import com.kyc.dto.admin.StaffReadResponses.OrganizationItem;
 import com.kyc.dto.admin.StaffReadResponses.OrganizationList;
 import com.kyc.dto.admin.StaffReadResponses.ScreeningItem;
 import com.kyc.dto.admin.StaffReadResponses.ScreeningList;
+import com.kyc.dto.admin.StaffReadResponses.TemplateDetail;
 import com.kyc.dto.admin.StaffReadResponses.TemplateItem;
 import com.kyc.dto.admin.StaffReadResponses.TemplateList;
+import com.kyc.dto.admin.StaffReadResponses.TemplateZone;
 import com.kyc.dto.admin.StaffReadResponses.VerificationItem;
 import com.kyc.dto.admin.StaffReadResponses.VerificationList;
 import com.kyc.dto.admin.StaffReadResponses.WebhookItem;
@@ -89,6 +91,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -105,8 +110,8 @@ public class StaffReadService {
     private final UserRepository users;
     private final DocumentDefinitionRepository definitions;
     private final DocumentDefinitionVersionRepository versions;
-    private final TemplateRegistry templates;
     private final AuthenticityEntryRepository authenticityEntries;
+    private final TemplateRegistry templates;
     private final PlatformFloorService floors;
     private final KycProperties properties;
     private final ObjectMapper objectMapper;
@@ -128,8 +133,8 @@ public class StaffReadService {
             UserRepository users,
             DocumentDefinitionRepository definitions,
             DocumentDefinitionVersionRepository versions,
-            TemplateRegistry templates,
             AuthenticityEntryRepository authenticityEntries,
+            TemplateRegistry templates,
             PlatformFloorService floors,
             KycProperties properties,
             ObjectMapper objectMapper) {
@@ -140,8 +145,8 @@ public class StaffReadService {
         this.users = users;
         this.definitions = definitions;
         this.versions = versions;
-        this.templates = templates;
         this.authenticityEntries = authenticityEntries;
+        this.templates = templates;
         this.floors = floors;
         this.properties = properties;
         this.objectMapper = objectMapper;
@@ -384,20 +389,59 @@ public class StaffReadService {
     @Transactional(readOnly = true)
     public TemplateList templateList() {
         List<TemplateItem> items = new ArrayList<>();
-        java.util.Set<String> shipped = new java.util.HashSet<>();
-        for (var template : templates.templates()) {
-            shipped.add(template.documentId());
-            items.add(new TemplateItem(template.documentId(), template.version(), checksumPresent(template), null, true));
-        }
         for (AuthenticityEntry entry : authenticityEntries.findAll()) {
-            if (shipped.contains(entry.getDocumentId())) {
-                continue;
-            }
             items.add(new TemplateItem(
-                    entry.getDocumentId(), entry.getVersion(), entry.isChecksumPresent(), entry.getId(), false));
+                    entry.getDocumentId(),
+                    entry.getVersion(),
+                    entry.isChecksumPresent(),
+                    entry.getId(),
+                    false,
+                    AuthenticityEntry.ACTIVE.equals(entry.getStatus()) ? "active" : "draft",
+                    null));
         }
         items.sort(Comparator.comparing(TemplateItem::documentId));
         return new TemplateList(items);
+    }
+
+    @Transactional(readOnly = true)
+    public TemplateDetail template(UUID id) {
+        AuthenticityEntry entry = authenticityEntries
+                .findById(id)
+                .orElseThrow(() -> ApiException.notFound("Template not found"));
+        String[] parts = entry.getDocumentId().split(":", -1);
+        String code = parts.length == 3 ? parts[0] : entry.getDocumentId();
+        String side = parts.length == 3 ? parts[2] : "";
+        UUID definitionId = side.isBlank()
+                ? null
+                : definitions.findByCodeAndSide(code, side).map(DocumentDefinition::getId).orElse(null);
+        int[] size = imageSize(entry.getCocoJson());
+        return new TemplateDetail(
+                entry.getId(),
+                entry.getDocumentId(),
+                code,
+                side,
+                entry.getVersion(),
+                AuthenticityEntry.ACTIVE.equals(entry.getStatus()) ? "active" : "draft",
+                entry.isChecksumPresent(),
+                entry.getSha256(),
+                size[0] == 0 ? null : size[0],
+                size[1] == 0 ? null : size[1],
+                definitionId,
+                entry.getCreatedAt(),
+                entry.getUpdatedAt(),
+                zones(entry.getCocoJson()));
+    }
+
+    @Transactional(readOnly = true)
+    public ResponseEntity<byte[]> templatePhoto(UUID id) {
+        AuthenticityEntry entry = authenticityEntries
+                .findById(id)
+                .orElseThrow(() -> ApiException.notFound("Template not found"));
+        SpecimenFile photo = templates
+                .specimen(entry.getDocumentId(), entry.getSha256())
+                .orElseThrow(() -> ApiException.notFound("Template photo not found"));
+        MediaType type = "image/png".equals(photo.contentType()) ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
+        return ResponseEntity.ok().contentType(type).cacheControl(CacheControl.noStore()).body(photo.body());
     }
 
     @Transactional(readOnly = true)
@@ -695,8 +739,51 @@ public class StaffReadService {
                 key == null ? integration.getCreatedAt() : key.getCreatedAt());
     }
 
-    private boolean checksumPresent(AuthenticityTemplate template) {
-        return template.picture() != null;
+    private int[] imageSize(String coco) {
+        JsonNode images = cocoRoot(coco).path("images");
+        if (!images.isArray() || images.isEmpty()) {
+            return new int[] {0, 0};
+        }
+        JsonNode image = images.get(0);
+        return new int[] {image.path("width").asInt(0), image.path("height").asInt(0)};
+    }
+
+    private List<TemplateZone> zones(String coco) {
+        JsonNode categories = cocoRoot(coco).path("categories");
+        if (!categories.isArray()) {
+            return List.of();
+        }
+        List<TemplateZone> zones = new ArrayList<>();
+        for (JsonNode category : categories) {
+            String name = category.path("name").asText("");
+            if (name.isBlank()) {
+                continue;
+            }
+            zones.add(new TemplateZone(name, category.path("role").asText("")));
+        }
+        zones.sort(Comparator.comparingInt((TemplateZone zone) -> zoneRank(zone.role())).thenComparing(TemplateZone::name));
+        return zones;
+    }
+
+    private JsonNode cocoRoot(String coco) {
+        if (coco == null || coco.isBlank()) {
+            return objectMapper.createObjectNode();
+        }
+        try {
+            return objectMapper.readTree(coco);
+        } catch (Exception ex) {
+            return objectMapper.createObjectNode();
+        }
+    }
+
+    private static int zoneRank(String role) {
+        return switch (role) {
+            case "document" -> 0;
+            case "fixed" -> 1;
+            case "value" -> 2;
+            case "region" -> 3;
+            default -> 4;
+        };
     }
 
     private Map<UUID, String> names() {

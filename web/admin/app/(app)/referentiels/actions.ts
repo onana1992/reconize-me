@@ -29,15 +29,8 @@ async function send(
   }
   revalidatePath("/referentiels");
   revalidatePath("/referentiels/documents/[id]", "page");
+  revalidatePath("/referentiels/gabarits/[id]", "page");
   return { ok: true };
-}
-
-export async function createDocument(body: unknown) {
-  return send("/v1/admin/references/documents", "POST", body);
-}
-
-export async function updateDocument(id: string, body: unknown) {
-  return send(`/v1/admin/references/documents/${id}`, "PUT", body);
 }
 
 export async function deleteDocument(id: string, reason: string) {
@@ -60,12 +53,30 @@ export async function publishDocumentVersion(id: string, body: unknown) {
   return result;
 }
 
-export async function createTemplate(body: unknown) {
-  return send("/v1/admin/references/templates", "POST", body);
-}
-
-export async function updateTemplate(id: string, body: unknown) {
-  return send(`/v1/admin/references/templates/${id}`, "PUT", body);
+export async function publishTemplate(body: FormData) {
+  const header = await sessionCookieHeader();
+  const result = await staffApi<{ status: string; verdict: string | null }>(
+    "/v1/admin/references/templates/specimen",
+    {
+      method: "POST",
+      headers: { Cookie: header },
+      body,
+    },
+  );
+  if (!result.ok) {
+    return {
+      ok: false as const,
+      message:
+        result.code === "validation_error"
+          ? "Vérifiez le motif et les champs."
+          : result.code === "duplicate"
+            ? "Ce gabarit existe déjà."
+            : result.message || "Enregistrement refusé.",
+    };
+  }
+  revalidatePath("/referentiels");
+  revalidatePath("/referentiels/gabarits/[id]", "page");
+  return { ok: true as const, status: result.data.status, verdict: result.data.verdict };
 }
 
 export async function deleteTemplate(id: string, reason: string) {
