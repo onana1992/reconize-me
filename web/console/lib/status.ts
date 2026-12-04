@@ -233,6 +233,12 @@ export function tSignalCode(t: Translate, code: string): string {
       return t("console.verifications.signalCodes.invalidImage");
     case "DOCUMENT_SIDE_MISMATCH":
       return t("console.verifications.signalCodes.documentSideMismatch");
+    case "FRONT_FIRST":
+      return t("console.verifications.signalCodes.frontFirst");
+    case "alignment_failed":
+      return t("console.verifications.signalCodes.alignmentFailed");
+    case "zone_unmeasured":
+      return t("console.verifications.signalCodes.zoneUnmeasured");
     case "DOCUMENT_UNKNOWN":
       return t("console.verifications.signalCodes.documentUnknown");
     case "MISSING_REQUIRED_FIELD":

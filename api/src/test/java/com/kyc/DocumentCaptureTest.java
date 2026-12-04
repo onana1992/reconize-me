@@ -1,5 +1,6 @@
 package com.kyc;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -85,6 +86,7 @@ class DocumentCaptureTest {
         org.junit.jupiter.api.Assertions.assertFalse(first.path("accepted").asBoolean());
         org.junit.jupiter.api.Assertions.assertEquals("recapture_requested", first.path("status").asText());
         org.junit.jupiter.api.Assertions.assertEquals("capture_document", first.path("next").asText());
+        org.junit.jupiter.api.Assertions.assertEquals("TOO_SMALL", first.path("reason").asText());
 
         java.util.UUID verificationId = java.util.UUID.fromString(session.path("verification_id").asText());
         var rejected = media.findByVerificationIdAndKindAndAttempt(verificationId, MediaKind.DOCUMENT, 1).orElseThrow();
@@ -98,6 +100,11 @@ class DocumentCaptureTest {
         org.junit.jupiter.api.Assertions.assertFalse(third.path("accepted").asBoolean());
         org.junit.jupiter.api.Assertions.assertEquals("declined", third.path("status").asText());
         org.junit.jupiter.api.Assertions.assertEquals("done", third.path("next").asText());
+        org.junit.jupiter.api.Assertions.assertEquals("TOO_SMALL", third.path("reason").asText());
+        mockMvc.perform(get("/v1/verifications/" + verificationId).header("Authorization", "Bearer " + KEY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.decision").value("declined"))
+                .andExpect(jsonPath("$.decision_reasons[0]").value("TOO_SMALL"));
         org.junit.jupiter.api.Assertions.assertFalse(
                 objectStorage.exists(media.findByVerificationIdAndKindAndAttempt(verificationId, MediaKind.DOCUMENT, 3)
                         .orElseThrow()

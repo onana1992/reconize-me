@@ -173,14 +173,49 @@ public class IdvDecisionEngine {
         }
         if (score < bounds.faceMatchPassAt()) {
             signals.add(new Signal("face_match_borderline", SignalOutcome.FAIL, score));
-            return new Result(VerificationDecision.REVIEW, List.of("face_match_borderline"), List.copyOf(signals), identity);
+            Result borderline = new Result(
+                    VerificationDecision.REVIEW, List.of("face_match_borderline"), List.copyOf(signals), identity);
+            if (document.decision() == VerificationDecision.REVIEW) {
+                return keepDocumentReview(document, borderline);
+            }
+            return borderline;
         }
         signals.add(new Signal("face_match_pass", SignalOutcome.PASS, score));
-        return new Result(
+        Result passed = new Result(
                 VerificationDecision.APPROVED,
                 List.of("liveness_pass", "face_match_pass"),
                 List.copyOf(signals),
                 identity);
+        if (document.decision() == VerificationDecision.REVIEW) {
+            return keepDocumentReview(document, passed);
+        }
+        return passed;
+    }
+
+    /** La carte est déjà en revue. Un visage qui passe ne l'approuve pas. */
+    private static Result keepDocumentReview(Result document, Result face) {
+        List<String> reasons = new ArrayList<>();
+        if (document.reasons() != null) {
+            reasons.addAll(document.reasons());
+        }
+        if (face.reasons() != null) {
+            for (String reason : face.reasons()) {
+                if (!reasons.contains(reason)) {
+                    reasons.add(reason);
+                }
+            }
+        }
+        List<Signal> signals = new ArrayList<>();
+        if (document.signals() != null) {
+            signals.addAll(document.signals());
+        }
+        if (face.signals() != null) {
+            signals.addAll(face.signals());
+        }
+        Map<String, Object> identity = document.extractedIdentity() == null || document.extractedIdentity().isEmpty()
+                ? face.extractedIdentity()
+                : document.extractedIdentity();
+        return new Result(VerificationDecision.REVIEW, List.copyOf(reasons), List.copyOf(signals), identity);
     }
 
     public Result providerUnavailable() {

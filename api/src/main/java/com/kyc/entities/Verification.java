@@ -294,14 +294,10 @@ public class Verification {
         this.policyVersion = policyVersion;
     }
 
-    public void declineCaptureAttempts(Instant now) {
-        exhaustCaptureAttempts(now, false);
-    }
-
-    public void exhaustCaptureAttempts(Instant now, boolean review) {
+    public void exhaustCaptureAttempts(Instant now, boolean review, String reasonsJson) {
         this.decision = review ? VerificationDecision.REVIEW : VerificationDecision.DECLINED;
         this.status = VerificationStatus.valueOf(this.decision.name());
-        this.decisionReasons = "[\"capture_attempts_exceeded\"]";
+        this.decisionReasons = reasonsJson;
         this.updatedAt = now;
     }
 }

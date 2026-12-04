@@ -85,6 +85,37 @@ class LivenessGateTest {
     }
 
     @Test
+    void passingFaceKeepsADocumentReview() {
+        BiometricSignals signals = new BiometricSignals(true, true, 0.95, 0.96);
+        IdvDecisionEngine.Result document = new IdvDecisionEngine.Result(
+                VerificationDecision.REVIEW,
+                java.util.List.of("LOW_OCR_CONFIDENCE"),
+                java.util.List.of(new IdvDecisionEngine.Signal("LOW_OCR_CONFIDENCE", com.kyc.enums.SignalOutcome.FAIL, null)),
+                Map.of("document_type", "driving_license"));
+
+        IdvDecisionEngine.Result decision = engine.applyFace(document, signals);
+
+        assertEquals(VerificationDecision.REVIEW, decision.decision());
+        assertEquals("LOW_OCR_CONFIDENCE", decision.reasons().get(0));
+        assertEquals(java.util.List.of("LOW_OCR_CONFIDENCE", "liveness_pass", "face_match_pass"), decision.reasons());
+    }
+
+    @Test
+    void failedLivenessStillDeclinesADocumentReview() {
+        BiometricSignals signals = new BiometricSignals(true, false, 0.40, null);
+        IdvDecisionEngine.Result document = new IdvDecisionEngine.Result(
+                VerificationDecision.REVIEW,
+                java.util.List.of("LOW_OCR_CONFIDENCE"),
+                java.util.List.of(),
+                Map.of());
+
+        IdvDecisionEngine.Result decision = engine.applyFace(document, signals);
+
+        assertEquals(VerificationDecision.DECLINED, decision.decision());
+        assertEquals("liveness_fail", decision.reasons().get(0));
+    }
+
+    @Test
     void boundaryConfidenceCallsCompare() {
         AtomicInteger compares = new AtomicInteger();
         AwsBiometricAi ai = ai(compares, 0.80, new FaceLivenessClient.LivenessResult(0.80, "SUCCEEDED", new byte[] {1}));
