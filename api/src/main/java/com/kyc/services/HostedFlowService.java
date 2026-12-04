@@ -32,6 +32,7 @@ import com.kyc.adapters.Pdf417Barcode;
 import com.kyc.adapters.VisionDocumentAi;
 import com.kyc.dto.documentia.DocumentDecision;
 import com.kyc.dto.documentia.DocumentImageQuality;
+import com.kyc.dto.documentia.MrzReport;
 import com.kyc.ports.BiometricAiPort;
 import com.kyc.ports.DocumentAiPort;
 import com.kyc.ports.FaceLivenessClient;
@@ -54,6 +55,7 @@ import com.kyc.web.ErrorDetail;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -427,7 +429,7 @@ public class HostedFlowService {
                     liveBiometricAi.match(objectStorage.read(document.getObjectKey()), result);
             IdvDecisionEngine.Result documentDecision = authenticity.apply(
                     storedDocument(loaded.verification()), loaded.verification().getAuthenticityVerdict());
-            if (documentDecision.decision() != VerificationDecision.APPROVED) {
+            if (!faceFollows(documentDecision)) {
                 commit(loaded, documentDecision, IdvDecisionEngine.VISION_RULES_VERSION, now);
                 return finished(loaded, null);
             }
@@ -489,8 +491,9 @@ public class HostedFlowService {
     }
 
     /**
-     * Live only. A document that is not APPROVED ends the verification here.
-     * Face Liveness is not opened. Sandbox keeps the selfie step.
+     * Live only. Un refus de la carte termine ici. Une revue poursuit jusqu'au visage :
+     * si la présence et la comparaison passent, la décision reste une revue.
+     * Sandbox keeps the selfie step.
      */
     private boolean finishDocumentBeforeFace(Loaded loaded, Instant now) {
         Integration integration = integrations
@@ -510,10 +513,16 @@ public class HostedFlowService {
 
     /** B3 calls {@link FaceLivenessClient#createSession()} only after this returns true. */
     private boolean faceStepAllowed(IdvDecisionEngine.Result document) {
-        if (faceLiveness == null || document == null || document.decision() != VerificationDecision.APPROVED) {
+        return faceLiveness != null && faceFollows(document);
+    }
+
+    /** Le visage suit une carte approuvée ou déjà en revue. Un refus s'arrête avant. */
+    private static boolean faceFollows(IdvDecisionEngine.Result document) {
+        if (document == null || document.decision() == null) {
             return false;
         }
-        return true;
+        return document.decision() == VerificationDecision.APPROVED
+                || document.decision() == VerificationDecision.REVIEW;
     }
 
     private IdvDecisionEngine.Result storedDocument(Verification verification) {
@@ -587,21 +596,24 @@ public class HostedFlowService {
             Verification verification = verifications.findById(verificationId).orElse(null);
             IdvPolicyService.Applied applied = policies.applied(verification == null ? null : verification.getPolicyId());
             IdvDecisionEngine.Result document = replayOrAnalyze(verificationId, documentBytes, now, applied);
-            if (document.decision() != VerificationDecision.APPROVED) {
+            if (!faceFollows(document)) {
                 return document;
             }
             document = authenticity.apply(document, verification == null ? null : verification.getAuthenticityVerdict());
-            if (document.decision() != VerificationDecision.APPROVED) {
+            if (!faceFollows(document)) {
                 return document;
             }
-            if (verification != null && verification.isDocumentBackRequired()) {
+            if (verification != null
+                    && verification.isDocumentBackRequired()
+                    && document.decision() == VerificationDecision.APPROVED) {
                 IdvDecisionEngine.Result back = storedBack(verificationId, applied);
-                if (back.decision() != VerificationDecision.APPROVED) {
-                    VerificationDecision decision = back.decision() == null
-                            ? VerificationDecision.REVIEW
-                            : back.decision();
+                if (back.decision() == VerificationDecision.DECLINED) {
                     return new IdvDecisionEngine.Result(
-                            decision, back.reasons(), back.signals(), document.extractedIdentity());
+                            VerificationDecision.DECLINED, back.reasons(), back.signals(), document.extractedIdentity());
+                }
+                if (back.decision() != VerificationDecision.APPROVED) {
+                    document = new IdvDecisionEngine.Result(
+                            VerificationDecision.REVIEW, back.reasons(), back.signals(), document.extractedIdentity());
                 }
             }
             BiometricAiPort.BiometricSignals bioSignals =
@@ -655,14 +667,32 @@ public class HostedFlowService {
         }
         IdvDecisionEngine.Result result =
                 analyses.replay(saved.get(), schemas, engine, applied.profile(), applied.acceptedCodes());
-        if (result == null || result.decision() != VerificationDecision.APPROVED || unknownFront(loaded)) {
+        if (result == null || unknownFront(loaded)) {
+            return false;
+        }
+        boolean collectBack = result.decision() == VerificationDecision.APPROVED || expiredReview(result, applied);
+        if (!collectBack) {
             return false;
         }
         Object code = result.extractedIdentity() == null ? null : result.extractedIdentity().get("document_code");
         return code instanceof String value && schemas.hasActiveSide(value, "BACK");
     }
 
-    /** Un recto non reconnu termine la vérification. Le verso n'est pas demandé. */
+    /** Recto expiré tenu en revue : le verso est demandé, le recto n'est pas repris. */
+    private static boolean expiredReview(IdvDecisionEngine.Result result, IdvPolicyService.Applied applied) {
+        if (result == null
+                || result.decision() != VerificationDecision.REVIEW
+                || applied == null
+                || applied.profile() == null
+                || applied.profile().expiredOutcome() != VerificationDecision.REVIEW) {
+            return false;
+        }
+        return result.reasons() != null
+                && !result.reasons().isEmpty()
+                && "document_expired".equals(result.reasons().get(0));
+    }
+
+    /** Un recto non reconnu termine la vérification, refusé. Le verso n'est pas demandé. */
     private boolean unknownFront(Loaded loaded) {
         if (!recognizedDocument(loaded.verification().getId(), "FRONT")) {
             return analyses.find(loaded.verification().getId(), "FRONT").isPresent();
@@ -673,10 +703,10 @@ public class HostedFlowService {
     }
 
     /**
-     * Relit la capture déjà acceptée par la garde fichier. Tant qu'il reste des essais,
-     * un refus (photo illisible, lecture non approuvée, fournisseur) redemande la même face.
-     * Le dernier essai conserve la décision réelle.
-     * Une pièce absente du registre s'arrête tout de suite : document inconnu, sans nouvel essai.
+     * Relit la capture déjà acceptée par la garde fichier. Une nouvelle photo est demandée
+     * seulement quand elle peut changer la lecture. Le motif réel est conservé jusqu'à l'arrêt.
+     * La première photo ne demande pas de retourner la pièce. Un verso reconnu redemande le recto.
+     * Une pièce inconnue redemande avec ce motif.
      */
     private CompleteCaptureResponse rereadCapture(
             Loaded loaded, MediaKind kind, Integer attempt, Instant now, byte[] body) {
@@ -705,15 +735,24 @@ public class HostedFlowService {
                     .find(loaded.verification().getId(), side)
                     .map(row -> analyses.replay(row, schemas, engine, applied.profile(), applied.acceptedCodes()))
                     .orElse(null);
-            if (result != null && "FRONT".equals(side)
-                    && (!recognizedDocument(loaded.verification().getId(), side)
-                            || (result.reasons() != null && result.reasons().contains("DOCUMENT_UNKNOWN")))) {
-                return null;
+            if (result != null && "FRONT".equals(side)) {
+                CompleteCaptureResponse first = firstPhoto(loaded, item, attempt, now, side, result);
+                if (first != null || unknownRead(loaded, result)) {
+                    return first;
+                }
+                if (expiredReview(result, applied)) {
+                    return null;
+                }
             }
             if (result != null && result.decision() != VerificationDecision.APPROVED) {
                 String reason = result.reasons() == null || result.reasons().isEmpty()
                         ? "LOW_CONFIDENCE"
                         : result.reasons().get(0);
+                CompleteCaptureResponse stopped = stopWithoutAnotherPhoto(loaded, attempt, now, side, view, reason);
+                if (stopped != null) {
+                    return stopped;
+                }
+                noteRetake(loaded, now, side, reason);
                 return retrySide(loaded, item, attempt, now, side, reason);
             }
             if (result != null && result.decision() == VerificationDecision.APPROVED
@@ -728,6 +767,157 @@ public class HostedFlowService {
             log.info("document-ia capture side={} code=provider_unavailable", side);
             return retrySide(loaded, item, attempt, now, side, "provider_unavailable");
         }
+    }
+
+    /**
+     * Première photo seulement. Un verso reconnu redemande le recto.
+     * Un mauvais côté redemande en le nommant. Une pièce non reconnue redemande sans parler de la retourner.
+     * {@code null} laisse le parcours conclure une pièce inconnue déjà refusée.
+     */
+    private CompleteCaptureResponse firstPhoto(
+            Loaded loaded,
+            VerificationMedia item,
+            int attempt,
+            Instant now,
+            String side,
+            IdvDecisionEngine.Result result) {
+        if (unknownRead(loaded, result)) {
+            if (attemptsRemain(loaded, item.getKind())) {
+                analyses.delete(loaded.verification().getId(), side);
+                return rejectCapture(loaded, item, attempt, now, "DOCUMENT_UNKNOWN");
+            }
+            if (!declinedAsUnknown(result)) {
+                return declineClosed(loaded, attempt, now, "DOCUMENT_UNKNOWN");
+            }
+            return null;
+        }
+        if (recognizedBack(loaded, side)) {
+            return retryThenDecline(loaded, item, attempt, now, side, "FRONT_FIRST");
+        }
+        if (containsReason(result, "DOCUMENT_SIDE_MISMATCH")) {
+            return retryThenDecline(loaded, item, attempt, now, side, "DOCUMENT_SIDE_MISMATCH");
+        }
+        return null;
+    }
+
+    private boolean unknownRead(Loaded loaded, IdvDecisionEngine.Result result) {
+        return !recognizedDocument(loaded.verification().getId(), "FRONT")
+                || containsReason(result, "DOCUMENT_UNKNOWN");
+    }
+
+    private static boolean declinedAsUnknown(IdvDecisionEngine.Result result) {
+        return result.decision() == VerificationDecision.DECLINED
+                && result.reasons() != null
+                && !result.reasons().isEmpty()
+                && "DOCUMENT_UNKNOWN".equals(result.reasons().get(0));
+    }
+
+    private boolean recognizedBack(Loaded loaded, String side) {
+        if (!recognizedDocument(loaded.verification().getId(), side)) {
+            return false;
+        }
+        return analyses
+                .classification(loaded.verification().getId(), side)
+                .map(classification -> "BACK".equalsIgnoreCase(classification.side()))
+                .orElse(false);
+    }
+
+    private static boolean containsReason(IdvDecisionEngine.Result result, String reason) {
+        return result.reasons() != null && result.reasons().contains(reason);
+    }
+
+    /** Redemande la face tant qu'il reste un essai. Le dernier essai garde le motif réel. */
+    private CompleteCaptureResponse retryThenDecline(
+            Loaded loaded, VerificationMedia item, int attempt, Instant now, String side, String reason) {
+        analyses.delete(loaded.verification().getId(), side);
+        if (!attemptsRemain(loaded, item.getKind())) {
+            item.rejectQuality();
+            discardRejectedObject(item.getObjectKey());
+            return declineClosed(loaded, attempt, now, reason);
+        }
+        return rejectCapture(loaded, item, attempt, now, reason);
+    }
+
+    /**
+     * Arrête quand une autre photo de la même pièce ne peut pas changer le résultat.
+     * Une MRZ valide confirme la date. Sans MRZ, une seule reprise est proposée.
+     * La même classe hors corridor s'arrête à la photo suivante.
+     */
+    private CompleteCaptureResponse stopWithoutAnotherPhoto(
+            Loaded loaded, int attempt, Instant now, String side, DocumentLiveView view, String reason) {
+        if ("document_expired".equals(reason) && (mrzValid(view) || retakeRecorded(loaded, reason, null))) {
+            return declineClosed(loaded, attempt, now, reason);
+        }
+        if ("unsupported_document".equals(reason)) {
+            String code = analyses.documentCode(loaded.verification().getId(), side);
+            if (code != null && retakeRecorded(loaded, reason, code)) {
+                return declineClosed(loaded, attempt, now, reason);
+            }
+        }
+        return null;
+    }
+
+    /** Mémorise une reprise utile : date imprimée seule, ou une classe hors corridor. */
+    private void noteRetake(Loaded loaded, Instant now, String side, String reason) {
+        String code = null;
+        if ("unsupported_document".equals(reason)) {
+            code = analyses.documentCode(loaded.verification().getId(), side);
+        } else if (!"document_expired".equals(reason)) {
+            return;
+        }
+        Map<String, String> body = new LinkedHashMap<>();
+        body.put("reason", reason);
+        if (code != null) {
+            body.put("document_code", code);
+        }
+        String payload;
+        try {
+            payload = objectMapper.writeValueAsString(body);
+        } catch (JsonProcessingException e) {
+            payload = "{\"reason\":\"" + reason + "\"}";
+        }
+        audit(loaded, "capture.retake", payload, now);
+    }
+
+    private boolean retakeRecorded(Loaded loaded, String reason, String documentCode) {
+        for (AuditEvent event : auditEvents.findByResourceIdOrderByIdAsc(loaded.verification().getId())) {
+            if (!"capture.retake".equals(event.getAction()) || event.getPayload() == null) {
+                continue;
+            }
+            try {
+                Map<String, String> body = objectMapper.readValue(event.getPayload(), new TypeReference<>() {});
+                if (!reason.equals(body.get("reason"))) {
+                    continue;
+                }
+                if (documentCode == null || documentCode.equals(body.get("document_code"))) {
+                    return true;
+                }
+            } catch (JsonProcessingException e) {
+                log.info("capture retake note skipped verificationId={}", loaded.verification().getId());
+            }
+        }
+        return false;
+    }
+
+    private static boolean mrzValid(DocumentLiveView view) {
+        return view != null
+                && view.response().mrz() instanceof MrzReport mrz
+                && "VALID".equals(mrz.status());
+    }
+
+    private CompleteCaptureResponse declineClosed(Loaded loaded, Integer attempt, Instant now, String reason) {
+        if (!loaded.verification().terminal()) {
+            commit(
+                    loaded,
+                    new IdvDecisionEngine.Result(
+                            VerificationDecision.DECLINED,
+                            List.of(reason),
+                            List.of(new IdvDecisionEngine.Signal(reason, SignalOutcome.FAIL, null)),
+                            Map.of()),
+                    IdvDecisionEngine.VISION_RULES_VERSION,
+                    now);
+        }
+        return closedCapture(loaded, attempt);
     }
 
     private DocumentLiveView readSide(Loaded loaded, byte[] image, String side) {
@@ -765,8 +955,18 @@ public class HostedFlowService {
         if (outcome.kind() == AuthenticitySession.Kind.SKIPPED) {
             return null;
         }
-        if (outcome.kind() == AuthenticitySession.Kind.RECAPTURE && attemptsRemain(loaded, item.getKind())) {
-            return retrySide(loaded, item, attempt, now, side, outcome.recaptureReason());
+        if (outcome.kind() == AuthenticitySession.Kind.RECAPTURE) {
+            String recapture = outcome.recaptureReason() == null ? "alignment_failed" : outcome.recaptureReason();
+            if (attemptsRemain(loaded, item.getKind())) {
+                return retrySide(loaded, item, attempt, now, side, recapture);
+            }
+            loaded.verification().recordAuthenticity(
+                    AuthenticitySession.combine(loaded.verification().getAuthenticityVerdict(), "a_verifier"),
+                    AuthenticitySession.documents(
+                            loaded.verification().getAuthenticityDocumentId(), outcome.documentId()),
+                    outcome.score(),
+                    outcome.zones());
+            return declineClosed(loaded, attempt, now, recapture);
         }
         String verdict = switch (outcome.kind()) {
             case ACCEPTED -> "conforme";
@@ -924,7 +1124,14 @@ public class HostedFlowService {
         IdvPolicyService.Applied applied = applied(loaded.verification());
         if (media.countByVerificationIdAndKind(loaded.verification().getId(), item.getKind())
                 >= applied.maxCaptureAttempts()) {
-            loaded.verification().exhaustCaptureAttempts(now, applied.reviewOnCaptureExhausted());
+            String kept = reason == null || reason.isBlank() ? "IMAGE_TOO_BLURRY" : reason;
+            String reasonsJson;
+            try {
+                reasonsJson = objectMapper.writeValueAsString(List.of(kept));
+            } catch (JsonProcessingException e) {
+                reasonsJson = "[\"" + kept + "\"]";
+            }
+            loaded.verification().exhaustCaptureAttempts(now, applied.reviewOnCaptureExhausted(), reasonsJson);
             Integration identity = integrations
                     .findById(loaded.verification().getIntegrationId())
                     .orElse(null);
@@ -933,10 +1140,10 @@ public class HostedFlowService {
             audit(
                     loaded,
                     applied.reviewOnCaptureExhausted() ? "verification.completed" : "verification.declined",
-                    "{\"reason\":\"capture_attempts_exceeded\"}",
+                    "{\"reason\":\"" + kept + "\"}",
                     now);
             return new CompleteCaptureResponse(
-                    Enums.json(loaded.verification().getStatus()), "done", false, attempt, true, "capture_attempts_exceeded");
+                    Enums.json(loaded.verification().getStatus()), "done", false, attempt, true, kept);
         }
         loaded.verification().markRecapture(now);
         return new CompleteCaptureResponse(

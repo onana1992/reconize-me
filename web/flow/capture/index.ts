@@ -3,7 +3,7 @@ export type Assessment = {
   reasons: string[];
 };
 
-/** Floor for a usable still. Browser camera preview is often VGA; 720 rejected almost every live frame. */
+/** Live camera floor. An imported file uses 720, the server minimum. VGA preview cannot meet 720. */
 const MIN_SHORT_SIDE = 480;
 const DARK = 22;
 const BRIGHT = 250;
@@ -17,18 +17,18 @@ const SELFIE_INSET_Y = 0.16;
 /** Sample ~this many pixels on the short side so 12MP stills are not scored as blurry. */
 const ANALYSIS_SHORT_SIDE = 320;
 
-export function assessDocumentFrame(image: ImageData): Assessment {
-  return assess(image, "document");
+export function assessDocumentFrame(image: ImageData, minShortSide = MIN_SHORT_SIDE): Assessment {
+  return assess(image, "document", minShortSide);
 }
 
-export function assessSelfieFrame(image: ImageData): Assessment {
-  return assess(image, "selfie");
+export function assessSelfieFrame(image: ImageData, minShortSide = MIN_SHORT_SIDE): Assessment {
+  return assess(image, "selfie", minShortSide);
 }
 
-function assess(image: ImageData, kind: "document" | "selfie"): Assessment {
+function assess(image: ImageData, kind: "document" | "selfie", minShortSide: number): Assessment {
   const reasons: string[] = [];
   const shortSide = Math.min(image.width, image.height);
-  if (shortSide < MIN_SHORT_SIDE) {
+  if (shortSide < minShortSide) {
     reasons.push("too_small");
   }
   const { mean, contrast, sharpness } = metrics(image, kind);

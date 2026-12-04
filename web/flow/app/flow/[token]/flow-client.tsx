@@ -200,8 +200,10 @@ export function FlowClient({ token }: { token: string }) {
     }
   }
 
-  async function submitFrame(kind: "selfie" | "document", image: ImageData, blob: Blob) {
-    const assessment = kind === "selfie" ? assessSelfieFrame(image) : assessDocumentFrame(image);
+  async function submitFrame(kind: "selfie" | "document", image: ImageData, blob: Blob, imported = false) {
+    const minShortSide = imported ? SERVER_MIN_SHORT_SIDE : undefined;
+    const assessment =
+      kind === "selfie" ? assessSelfieFrame(image, minShortSide) : assessDocumentFrame(image, minShortSide);
     if (!assessment.usable) {
       setHint(hintForReasons(assessment.reasons));
       setBusy(false);
@@ -335,7 +337,7 @@ export function FlowClient({ token }: { token: string }) {
     const kind = session?.next === "capture_selfie" ? "selfie" : "document";
     try {
       const { image, blob } = await frameFromFile(file, kind === "document" ? DOCUMENT_JPEG_QUALITY : 0.8);
-      await submitFrame(kind, image, blob);
+      await submitFrame(kind, image, blob, true);
     } catch {
       setHint("capture.decodeError");
     } finally {
@@ -484,6 +486,9 @@ function terminalFailure(
   if (status !== "review" && status !== "declined" && status !== "expired" && status !== "cancelled") {
     return null;
   }
+  if (status === "review") {
+    return { icon: <ShieldIcon size={30} />, title: "outcome.closed", lead: "outcome.closedLead" };
+  }
   switch (reason) {
     case "DOCUMENT_UNKNOWN":
       return { icon: <IdCardIcon size={30} />, title: "outcome.unknown", lead: "outcome.unknownLead" };
@@ -491,8 +496,32 @@ function terminalFailure(
       return { icon: <ClockIcon size={30} />, title: "outcome.expired", lead: "outcome.expiredLead" };
     case "unsupported_document":
       return { icon: <IdCardIcon size={30} />, title: "outcome.unsupported", lead: "outcome.unsupportedLead" };
+    case "authenticity_failed":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.unconfirmed", lead: "outcome.unconfirmedLead" };
     case "capture_attempts_exceeded":
       return { icon: <IdCardIcon size={30} />, title: "outcome.attempts", lead: "outcome.attemptsLead" };
+    case "TOO_SMALL":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.tooSmall", lead: "outcome.tooSmallLead" };
+    case "TOO_LARGE":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.tooLarge", lead: "outcome.tooLargeLead" };
+    case "LOW_LIGHT":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.tooDark", lead: "outcome.tooDarkLead" };
+    case "OVEREXPOSED":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.tooBright", lead: "outcome.tooBrightLead" };
+    case "IMAGE_TOO_BLURRY":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.blurry", lead: "outcome.blurryLead" };
+    case "INVALID_IMAGE":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.unreadablePhoto", lead: "outcome.unreadablePhotoLead" };
+    case "FRONT_FIRST":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.frontFirst", lead: "outcome.frontFirstLead" };
+    case "DOCUMENT_SIDE_MISMATCH":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.wrongSide", lead: "outcome.wrongSideLead" };
+    case "MRZ_MISMATCH":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.mrz", lead: "outcome.mrzLead" };
+    case "alignment_failed":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.alignment", lead: "outcome.alignmentLead" };
+    case "zone_unmeasured":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.zone", lead: "outcome.zoneLead" };
     case "liveness_fail":
       return { icon: <FaceIcon size={30} />, title: "outcome.liveness", lead: "outcome.livenessLead" };
     case "face_match_fail":
@@ -510,9 +539,7 @@ function terminalFailure(
     case "MISSING_REQUIRED_FIELD":
     case "LOW_OCR_CONFIDENCE":
     case "LOW_CONFIDENCE":
-    case "MRZ_MISMATCH":
     case "SUSPICIOUS_INDICATOR":
-    case "DOCUMENT_SIDE_MISMATCH":
     case "DOCUMENT_MISMATCH":
       return { icon: <IdCardIcon size={30} />, title: "outcome.unreadable", lead: "outcome.unreadableLead" };
     default:
@@ -745,6 +772,8 @@ function hintForServerReason(reason: string | undefined): MessageKey {
       return "capture.decodeError";
     case "IMAGE_TOO_BLURRY":
       return "capture.recapture";
+    case "FRONT_FIRST":
+      return "capture.frontFirst";
     case "DOCUMENT_SIDE_MISMATCH":
       return "capture.wrongSide";
     case "DOCUMENT_MISMATCH":
@@ -755,10 +784,15 @@ function hintForServerReason(reason: string | undefined): MessageKey {
       return "capture.unsupported";
     case "DOCUMENT_UNKNOWN":
       return "capture.unknown";
+    case "MRZ_MISMATCH":
+      return "capture.mrz";
+    case "alignment_failed":
+      return "capture.alignment";
+    case "zone_unmeasured":
+      return "capture.zone";
     case "MISSING_REQUIRED_FIELD":
     case "LOW_OCR_CONFIDENCE":
     case "LOW_CONFIDENCE":
-    case "MRZ_MISMATCH":
       return "capture.unreadable";
     case "provider_unavailable":
       return "capture.provider";
@@ -794,23 +828,27 @@ const DOCUMENT_GUIDE_WIDTH = 0.86;
 const DOCUMENT_GUIDE_ASPECT = 85 / 54;
 const DOCUMENT_JPEG_QUALITY = 0.9;
 
+/** Fichier importé : même seuil que le serveur, sans agrandir une image trop petite. */
 function frameFromFile(file: File, quality = 0.8): Promise<{ image: ImageData; blob: Blob }> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const canvas = document.createElement("canvas");
-      const scale = Math.min(1, CAPTURE_LONG_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
-      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-      const ctx = canvas.getContext("2d");
       URL.revokeObjectURL(url);
+      const fitted = fitLongSide(img.naturalWidth, img.naturalHeight, UPLOAD_LONG_SIDE);
+      const canvas = document.createElement("canvas");
+      canvas.width = fitted.width;
+      canvas.height = fitted.height;
+      const ctx = canvas.getContext("2d");
       if (!ctx) {
         reject(new Error("canvas"));
         return;
       }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      void frameFromCanvas(canvas, quality).then(resolve, reject);
+      const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => (blob ? resolve({ image, blob }) : reject(new Error("blob"))), "image/jpeg", quality);
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -818,6 +856,18 @@ function frameFromFile(file: File, quality = 0.8): Promise<{ image: ImageData; b
     };
     img.src = url;
   });
+}
+
+function fitLongSide(width: number, height: number, maxLong: number): { width: number; height: number } {
+  const long = Math.max(width, height);
+  if (long <= maxLong || long === 0) {
+    return { width: Math.max(1, width), height: Math.max(1, height) };
+  }
+  const scale = maxLong / long;
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
 }
 
 function highResVideo(facing: "user" | "environment"): MediaTrackConstraints {

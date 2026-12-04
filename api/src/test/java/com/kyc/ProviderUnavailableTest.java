@@ -58,14 +58,18 @@ class ProviderUnavailableTest {
         String token = IdvSupport.token(created);
         IdvSupport.flow(mockMvc, token);
         IdvSupport.acceptConsent(mockMvc, token);
-        var done = IdvSupport.captureUntilDecision(mockMvc, token);
+        var captured = IdvSupport.captureUntilDecision(mockMvc, token);
+        assertEquals("liveness", captured.path("next").asText());
+        var done = IdvSupport.completeLiveness(mockMvc, token);
         assertEquals("review", done.path("status").asText());
         assertEquals("done", done.path("next").asText());
 
         mockMvc.perform(get("/v1/verifications/" + id).header("Authorization", "Bearer " + KEY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.decision").value("review"))
-                .andExpect(jsonPath("$.decision_reasons[0]").value("provider_unavailable"));
+                .andExpect(jsonPath("$.decision_reasons[0]").value("provider_unavailable"))
+                .andExpect(jsonPath("$.decision_reasons[1]").value("liveness_pass"))
+                .andExpect(jsonPath("$.decision_reasons[2]").value("face_match_pass"));
     }
 
     @TestConfiguration
@@ -76,6 +80,35 @@ class ProviderUnavailableTest {
             return (image, mediaType, prompt) -> {
                 throw new ProviderUnavailableException("vision down");
             };
+        }
+
+        @Bean
+        @Primary
+        CompareFacesClient passingFaces() {
+            return (document, selfie) -> 0.96;
+        }
+
+        @Bean
+        @Primary
+        com.kyc.ports.FaceLivenessClient passingLiveness() {
+            return new com.kyc.ports.FaceLivenessClient() {
+                @Override
+                public String createSession(String clientRequestToken) {
+                    return "session";
+                }
+
+                @Override
+                public LivenessResult getResults(String sessionId) {
+                    return new LivenessResult(0.95, "SUCCEEDED", new byte[] {1, 2, 3});
+                }
+            };
+        }
+
+        @Bean
+        @Primary
+        com.kyc.ports.LivenessCredentialPort testCredentials() {
+            return () -> new com.kyc.ports.LivenessCredentialPort.Issued(
+                    "AKIA", "secret", "token", java.time.Instant.parse("2026-10-13T00:00:00Z"));
         }
     }
 }
