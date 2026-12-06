@@ -614,6 +614,7 @@
         "authenticity": "Authenticité de la pièce",
         "liveness": "Détection du vivant",
         "faceMatch": "Correspondance du visage",
+        "deviceQualification": "Qualification de l’appareil et du réseau",
         "documentSupported": "Type de pièce accepté",
         "documentValidity": "Validité de la pièce",
         "mrz": "Lecture de la bande MRZ"
