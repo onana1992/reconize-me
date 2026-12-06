@@ -10,7 +10,24 @@ public record PublishIdvPolicyRequest(
         Flow flow,
         Screening screening,
         Enrollment enrollment,
+        Device device,
         @JsonProperty("integration_id") UUID integrationId) {
+
+    public record Device(
+            @JsonProperty("velocity_window_seconds") Integer velocityWindowSeconds,
+            @JsonProperty("velocity_device_max") Integer velocityDeviceMax,
+            @JsonProperty("velocity_ip_max") Integer velocityIpMax,
+            @JsonProperty("velocity_account_max") Integer velocityAccountMax) {}
+
+    public PublishIdvPolicyRequest(
+            Profile profile,
+            List<String> documentCodes,
+            Flow flow,
+            Screening screening,
+            Enrollment enrollment,
+            UUID integrationId) {
+        this(profile, documentCodes, flow, screening, enrollment, null, integrationId);
+    }
 
     public record Profile(
             @JsonProperty("expired_outcome") String expiredOutcome,

@@ -8,7 +8,7 @@ public record KycProperties(
         @DefaultValue("http://localhost:3000") String publicConsoleBaseUrl,
         @DefaultValue("http://localhost:3001") String publicFlowBaseUrl,
         @DefaultValue("3600") int hostedUrlTtlSeconds,
-        @DefaultValue("consent-v1") String consentTextVersion,
+        @DefaultValue("consent-v2") String consentTextVersion,
         @DefaultValue("auth-consent-1") String authenticationConsentTextVersion,
         @DefaultValue("24") int idempotencyTtlHours,
         @DefaultValue("./data/media") String objectStorageRoot,

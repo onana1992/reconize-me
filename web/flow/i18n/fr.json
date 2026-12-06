@@ -41,7 +41,7 @@
     "stepDocumentLead": "Le recto, puis le verso si la pièce en a un.",
     "stepFace": "Vérifiez votre visage",
     "stepFaceLead": "Une courte capture pour confirmer que c’est bien vous.",
-    "body": "Nous allons photographier votre pièce d’identité et votre visage pour vérifier votre identité. Les images sont transmises à l’entreprise qui a ouvert cette session.",
+    "body": "Nous allons photographier votre pièce d’identité et votre visage pour vérifier votre identité. L’appareil et la connexion utilisés pour cette vérification sont aussi pris en compte. Les images sont transmises à l’entreprise qui a ouvert cette session.",
     "accept": "Accepter et commencer",
     "decline": "Je refuse",
     "error": "Le consentement n’a pas pu être enregistré. Réessayez."
@@ -233,6 +233,8 @@
     "livenessLead": "Nous n’avons pas pu confirmer que vous êtes devant la caméra. La vérification s’arrête ici.",
     "face": "Visage non correspondant",
     "faceLead": "Le visage ne correspond pas à la pièce. La vérification s’arrête ici.",
+    "device": "Vérification impossible",
+    "deviceLead": "Cette vérification ne peut pas continuer sur cet appareil. La vérification s’arrête ici.",
     "provider": "Vérification impossible",
     "providerLead": "L’analyse n’a pas pu aboutir. La vérification s’arrête ici.",
     "failed": "Vérification non aboutie",

@@ -25,6 +25,10 @@ type Draft = {
   screening: boolean;
   onMatch: ScreeningEffect;
   enrollment: boolean;
+  velocityWindow: string;
+  velocityDevice: string;
+  velocityIp: string;
+  velocityAccount: string;
 };
 
 export function PolicyForm({
@@ -102,6 +106,12 @@ export function PolicyForm({
       },
       enrollment: {
         enabled: draft.enrollment,
+      },
+      device: {
+        velocity_window_seconds: Number(draft.velocityWindow),
+        velocity_device_max: Number(draft.velocityDevice),
+        velocity_ip_max: Number(draft.velocityIp),
+        velocity_account_max: Number(draft.velocityAccount),
       },
     });
     setPending(false);
@@ -315,6 +325,52 @@ export function PolicyForm({
                 step="1"
                 disabled={!canWrite}
                 onChange={(value) => setField("livenessAttempts", value)}
+              />
+            </div>
+            <div className="rm-rules-panel-head">
+              <h2>{t("console.rules.velocityTitle")}</h2>
+              <p>{t("console.rules.velocityHint")}</p>
+            </div>
+            <div className="rm-rules-metrics rm-rules-metrics-flow">
+              <NumberField
+                label={t("console.rules.velocityWindow")}
+                hint={rangeHint(t, policy.bounds.velocity_window_seconds)}
+                value={draft.velocityWindow}
+                min={policy.bounds.velocity_window_seconds[0]}
+                max={policy.bounds.velocity_window_seconds[1]}
+                step="3600"
+                disabled={!canWrite}
+                onChange={(value) => setField("velocityWindow", value)}
+              />
+              <NumberField
+                label={t("console.rules.velocityDevice")}
+                hint={rangeHint(t, policy.bounds.velocity_device_max)}
+                value={draft.velocityDevice}
+                min={policy.bounds.velocity_device_max[0]}
+                max={policy.bounds.velocity_device_max[1]}
+                step="1"
+                disabled={!canWrite}
+                onChange={(value) => setField("velocityDevice", value)}
+              />
+              <NumberField
+                label={t("console.rules.velocityIp")}
+                hint={rangeHint(t, policy.bounds.velocity_ip_max)}
+                value={draft.velocityIp}
+                min={policy.bounds.velocity_ip_max[0]}
+                max={policy.bounds.velocity_ip_max[1]}
+                step="1"
+                disabled={!canWrite}
+                onChange={(value) => setField("velocityIp", value)}
+              />
+              <NumberField
+                label={t("console.rules.velocityAccount")}
+                hint={rangeHint(t, policy.bounds.velocity_account_max)}
+                value={draft.velocityAccount}
+                min={policy.bounds.velocity_account_max[0]}
+                max={policy.bounds.velocity_account_max[1]}
+                step="1"
+                disabled={!canWrite}
+                onChange={(value) => setField("velocityAccount", value)}
               />
             </div>
             <div className="rm-rules-consent">
@@ -644,6 +700,10 @@ function draftOf(policy: IdvPolicy): Draft {
     screening: policy.screening?.enabled ?? false,
     onMatch: screeningEffect(policy),
     enrollment: policy.enrollment?.enabled ?? false,
+    velocityWindow: String(policy.device.velocity_window_seconds),
+    velocityDevice: String(policy.device.velocity_device_max),
+    velocityIp: String(policy.device.velocity_ip_max),
+    velocityAccount: String(policy.device.velocity_account_max),
   };
 }
 

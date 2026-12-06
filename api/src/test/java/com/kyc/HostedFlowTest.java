@@ -57,7 +57,7 @@ class HostedFlowTest {
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.status").value("pending_consent"))
                 .andExpect(jsonPath("$.next").value("consent"))
-                .andExpect(jsonPath("$.consent_text_version").value("consent-v1"));
+                .andExpect(jsonPath("$.consent_text_version").value("consent-v2"));
 
         mockMvc.perform(get("/v1/verifications/" + id).header("Authorization", "Bearer " + KEY))
                 .andExpect(jsonPath("$.status").value("pending_consent"));

@@ -224,6 +224,13 @@ public class Verification {
         this.updatedAt = now;
     }
 
+    public void reviseDecision(VerificationDecision decision, String reasonsJson, Instant now) {
+        this.decision = decision;
+        this.decisionReasons = reasonsJson;
+        this.status = VerificationStatus.valueOf(decision.name());
+        this.updatedAt = now;
+    }
+
     public void rememberScreening(String reportJson) {
         this.screeningReport = reportJson;
     }

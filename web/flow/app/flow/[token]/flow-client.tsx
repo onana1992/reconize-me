@@ -1,6 +1,7 @@
 "use client";
 
 import { assessDocumentFrame, assessSelfieFrame } from "@/capture";
+import { cameraLabels, deviceSheet } from "./device-sheet";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { FlowShell, Notice, StateScreen, type FlowProduct, type FlowStep } from "../../../components/flow-shell";
@@ -36,6 +37,27 @@ type CaptureNext = "capture_document" | "capture_document_back" | "capture_selfi
 
 const BUSY_HINTS: MessageKey[] = ["capture.uploading", "capture.analyzing"];
 
+async function postJson(
+  token: string,
+  path: string,
+  body: unknown,
+): Promise<{ status: string; next: string; reason: string | null } | null> {
+  try {
+    const response = await fetch(`/v1/flow/${encodeURIComponent(token)}/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      return null;
+    }
+    return (await response.json()) as { status: string; next: string; reason: string | null };
+  } catch {
+    return null;
+  }
+}
+
 export function FlowClient({ token }: { token: string }) {
   const t = useT();
   const [session, setSession] = useState<Session | null>(null);
@@ -44,6 +66,9 @@ export function FlowClient({ token }: { token: string }) {
   const [hint, setHint] = useState<MessageKey | null>(null);
   const [liveCamera, setLiveCamera] = useState(false);
   const [refused, setRefused] = useState(false);
+  const [deviceReady, setDeviceReady] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const deviceSent = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -102,26 +127,94 @@ export function FlowClient({ token }: { token: string }) {
   facingRef.current = facing;
 
   useEffect(() => {
+    const identity = session?.product !== "authentication";
+    const capture =
+      session?.next === "capture_document" ||
+      session?.next === "capture_document_back" ||
+      session?.next === "capture_selfie";
+    if (!identity) {
+      setDeviceReady(true);
+      return;
+    }
+    if (!capture) {
+      return;
+    }
+    if (deviceSent.current) {
+      setDeviceReady(true);
+      return;
+    }
+    let cancelled = false;
+    deviceSent.current = true;
+    void postJson(token, "device", deviceSheet()).then((body) => {
+      if (cancelled) {
+        return;
+      }
+      if (!body) {
+        deviceSent.current = false;
+        setHint("consent.error");
+        return;
+      }
+      if (body.next === "done") {
+        setSession((current) =>
+          current ? { ...current, status: body.status, next: body.next, reason: body.reason ?? undefined } : current,
+        );
+        return;
+      }
+      setDeviceReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.next, session?.product, token]);
+
+  useEffect(() => {
     if (!facing || !liveCamera) {
       stopCamera();
+      setCameraReady(false);
       return;
     }
     const current = streamRef.current?.getVideoTracks()[0];
     if (current && current.readyState === "live" && trackMatchesFacing(current, facing)) {
       bindStream(videoRef.current, streamRef.current);
+      setCameraReady(true);
       return;
     }
     let cancelled = false;
     stopCamera();
+    setCameraReady(false);
     const epoch = cameraEpoch.current;
+    const identity = session?.product !== "authentication";
     openCaptureStream(facing)
-      .then((stream) => {
+      .then(async (stream) => {
         if (cancelled || facingRef.current !== facing || cameraEpoch.current !== epoch) {
           stream.getTracks().forEach((track) => track.stop());
           return;
         }
+        if (identity) {
+          const labels = await cameraLabels();
+          const body = await postJson(token, "device/camera", { labels });
+          if (cancelled || facingRef.current !== facing || cameraEpoch.current !== epoch) {
+            stream.getTracks().forEach((track) => track.stop());
+            return;
+          }
+          if (!body) {
+            stream.getTracks().forEach((track) => track.stop());
+            setHint("capture.cameraError");
+            return;
+          }
+          if (body.next === "done") {
+            stream.getTracks().forEach((track) => track.stop());
+            setSession((currentSession) =>
+              currentSession
+                ? { ...currentSession, status: body.status, next: body.next, reason: body.reason ?? undefined }
+                : currentSession,
+            );
+            return;
+          }
+        }
         streamRef.current = stream;
         bindStream(videoRef.current, stream);
+        setCameraReady(true);
       })
       .catch(() => {
         if (!cancelled) {
@@ -134,7 +227,7 @@ export function FlowClient({ token }: { token: string }) {
         stopCamera();
       }
     };
-  }, [liveCamera, facing]);
+  }, [liveCamera, facing, session?.product, token]);
 
   useEffect(() => () => stopCamera(), []);
 
@@ -386,6 +479,7 @@ export function FlowClient({ token }: { token: string }) {
           busy={busy}
           hint={hint}
           liveCamera={liveCamera}
+          armed={deviceReady && (!liveCamera || cameraReady)}
           videoRef={videoRef}
           onCapture={() => void capture()}
           onFocus={(event) => focusPreview(event.currentTarget, event.clientX, event.clientY)}
@@ -498,6 +592,8 @@ function terminalFailure(
       return { icon: <IdCardIcon size={30} />, title: "outcome.unsupported", lead: "outcome.unsupportedLead" };
     case "authenticity_failed":
       return { icon: <IdCardIcon size={30} />, title: "outcome.unconfirmed", lead: "outcome.unconfirmedLead" };
+    case "device_risk":
+      return { icon: <ShieldIcon size={30} />, title: "outcome.device", lead: "outcome.deviceLead" };
     case "capture_attempts_exceeded":
       return { icon: <IdCardIcon size={30} />, title: "outcome.attempts", lead: "outcome.attemptsLead" };
     case "TOO_SMALL":
@@ -645,6 +741,7 @@ function CaptureScreen({
   busy,
   hint,
   liveCamera,
+  armed,
   videoRef,
   onCapture,
   onFocus,
@@ -654,6 +751,7 @@ function CaptureScreen({
   busy: boolean;
   hint: MessageKey | null;
   liveCamera: boolean;
+  armed: boolean;
   videoRef: React.RefObject<HTMLVideoElement | null>;
   onCapture: () => void;
   onFocus: (event: React.PointerEvent<HTMLDivElement>) => void;
@@ -709,7 +807,7 @@ function CaptureScreen({
             <button
               type="button"
               className="rm-shutter"
-              disabled={busy}
+              disabled={busy || !armed}
               aria-label={t("capture.action")}
               onClick={onCapture}
             >
@@ -723,7 +821,7 @@ function CaptureScreen({
                 type="file"
                 accept="image/*"
                 capture={selfie ? "user" : "environment"}
-                disabled={busy}
+                disabled={busy || !armed}
                 onChange={onPick}
               />
             </label>
