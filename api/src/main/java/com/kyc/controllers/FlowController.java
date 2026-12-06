@@ -1,5 +1,8 @@
 package com.kyc.controllers;
 
+import com.kyc.dto.idv.DeviceCameraRequest;
+import com.kyc.dto.idv.DeviceCheckResponse;
+import com.kyc.dto.idv.DeviceSheetRequest;
 import com.kyc.dto.idv.CompleteCaptureResponse;
 import com.kyc.dto.idv.CompleteUploadRequest;
 import com.kyc.dto.idv.ConsentRequest;
@@ -65,6 +68,33 @@ public class FlowController {
             return authFlow.consent(token, consent);
         }
         return flow.consent(token, consent, ClientIps.from(request), request.getHeader("User-Agent"));
+    }
+
+    @PostMapping("/device")
+    @Operation(summary = "Contrôle de l’appareil avant la photo")
+    public DeviceCheckResponse device(
+            @PathVariable String token,
+            @RequestBody(required = false) DeviceSheetRequest body,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+        noStore(response);
+        if (authFlow.owns(token)) {
+            authFlow.rejectIdentityCapture();
+        }
+        return flow.recordDevice(token, body, ClientIps.from(request));
+    }
+
+    @PostMapping("/device/camera")
+    @Operation(summary = "Contrôle des noms de caméra")
+    public DeviceCheckResponse deviceCamera(
+            @PathVariable String token,
+            @RequestBody(required = false) DeviceCameraRequest body,
+            HttpServletResponse response) {
+        noStore(response);
+        if (authFlow.owns(token)) {
+            authFlow.rejectIdentityCapture();
+        }
+        return flow.recordCamera(token, body);
     }
 
     @PostMapping("/document/uploads")

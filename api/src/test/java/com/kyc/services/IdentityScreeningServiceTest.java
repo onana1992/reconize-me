@@ -99,7 +99,11 @@ class IdentityScreeningServiceTest {
                 false,
                 screeningEnabled,
                 IdentityScreeningEffect.REVIEW,
-                false);
+                false,
+                86_400,
+                3,
+                5,
+                3);
     }
 
     private static Integration integration(Verification verification, IntegrationMode mode) {

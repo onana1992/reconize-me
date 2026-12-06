@@ -54,6 +54,8 @@ class IdvPolicyServiceTest {
         IdvPolicyResponse platform = policies.effective(organizationId, live.getId());
         assertEquals("platform", platform.source());
         assertNull(platform.version());
+        assertEquals(3, platform.device().velocityDeviceMax());
+        assertEquals(86400, platform.device().velocityWindowSeconds());
         assertFalse(platform.enrollment().enabled());
         assertTrue(platform.documents().stream().anyMatch(document -> "QUEBEC_DRIVER_LICENSE".equals(document.code()) && document.enabled()));
 
@@ -81,7 +83,17 @@ class IdvPolicyServiceTest {
 
         ApiException order = assertThrows(
                 ApiException.class, () -> policies.publish(organizationId, UUID.randomUUID(), withFaces(platform, live.getId(), 0.96, 0.90)));
-        assertEquals("order", order.details().get(0).code());
+        assertTrue(order.details().stream().anyMatch(detail -> "order".equals(detail.code())));
+
+        IdvPolicyResponse tuned = policies.publish(
+                organizationId, UUID.randomUUID(), withVelocity(platform, live.getId(), 7200, 2, 4, 2));
+        assertEquals(2, tuned.device().velocityDeviceMax());
+        assertEquals(7200, tuned.device().velocityWindowSeconds());
+
+        ApiException window = assertThrows(
+                ApiException.class,
+                () -> policies.publish(organizationId, UUID.randomUUID(), withVelocity(platform, live.getId(), 60, 3, 5, 3)));
+        assertEquals("below_minimum", window.details().get(0).code());
 
         ApiException sandbox = assertThrows(
                 ApiException.class, () -> policies.publish(organizationId, UUID.randomUUID(), sameAs(platform, test.getId())));
@@ -154,6 +166,19 @@ class IdvPolicyServiceTest {
                 base.flow(),
                 base.screening(),
                 new PublishIdvPolicyRequest.Enrollment(enabled),
+                integrationId);
+    }
+
+    private static PublishIdvPolicyRequest withVelocity(
+            IdvPolicyResponse policy, UUID integrationId, int window, int device, int ip, int account) {
+        PublishIdvPolicyRequest base = sameAs(policy, integrationId);
+        return new PublishIdvPolicyRequest(
+                base.profile(),
+                base.documentCodes(),
+                base.flow(),
+                base.screening(),
+                base.enrollment(),
+                new PublishIdvPolicyRequest.Device(window, device, ip, account),
                 integrationId);
     }
 }

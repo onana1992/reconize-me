@@ -146,11 +146,27 @@ final class IdvSupport {
         return JSON.readTree(result.getResponse().getContentAsString());
     }
 
+    static final String ORDINARY_DEVICE = """
+            {"browser":"chrome","browser_version":"120","os":"windows","language":"fr-ca","timezone":"America/Toronto","screen_width":1280,"screen_height":800,"pixel_ratio":1,"touch":false,"hardware_concurrency":8,"device_memory_gb":8,"webgl_renderer":"ANGLE","camera_count":0,"webdriver":false,"headless":false}
+            """;
+
     static void acceptConsent(MockMvc mockMvc, String token) throws Exception {
         mockMvc.perform(post("/v1/flow/" + token + "/consent")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"decision\":\"accepted\"}"))
                 .andExpect(status().isCreated());
+        declareDevice(mockMvc, token);
+    }
+
+    static void declareDevice(MockMvc mockMvc, String token) throws Exception {
+        declareDevice(mockMvc, token, ORDINARY_DEVICE);
+    }
+
+    static void declareDevice(MockMvc mockMvc, String token, String body) throws Exception {
+        mockMvc.perform(post("/v1/flow/" + token + "/device")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk());
     }
 
     static void putUpload(MockMvc mockMvc, String uploadUrl, String objectKey, byte[] body) throws Exception {

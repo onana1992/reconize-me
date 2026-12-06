@@ -14,7 +14,14 @@ public record IdvPolicyResponse(
         Flow flow,
         Screening screening,
         Enrollment enrollment,
+        Device device,
         Bounds bounds) {
+
+    public record Device(
+            @JsonProperty("velocity_window_seconds") int velocityWindowSeconds,
+            @JsonProperty("velocity_device_max") int velocityDeviceMax,
+            @JsonProperty("velocity_ip_max") int velocityIpMax,
+            @JsonProperty("velocity_account_max") int velocityAccountMax) {}
 
     public record Profile(
             @JsonProperty("expired_outcome") String expiredOutcome,
@@ -48,5 +55,9 @@ public record IdvPolicyResponse(
             @JsonProperty("face_match_pass_at") double[] faceMatchPassAt,
             @JsonProperty("link_ttl_seconds") int[] linkTtlSeconds,
             @JsonProperty("max_capture_attempts") int[] maxCaptureAttempts,
-            @JsonProperty("max_liveness_attempts") int[] maxLivenessAttempts) {}
+            @JsonProperty("max_liveness_attempts") int[] maxLivenessAttempts,
+            @JsonProperty("velocity_window_seconds") int[] velocityWindowSeconds,
+            @JsonProperty("velocity_device_max") int[] velocityDeviceMax,
+            @JsonProperty("velocity_ip_max") int[] velocityIpMax,
+            @JsonProperty("velocity_account_max") int[] velocityAccountMax) {}
 }

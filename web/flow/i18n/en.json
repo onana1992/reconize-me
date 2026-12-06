@@ -41,7 +41,7 @@
     "stepDocumentLead": "The front, then the back if it has one.",
     "stepFace": "Check your face",
     "stepFaceLead": "A short capture to confirm it’s really you.",
-    "body": "We will photograph your identity document and your face to verify your identity. The images are sent to the company that opened this session.",
+    "body": "We will photograph your identity document and your face to verify your identity. The device and connection used for this verification are also taken into account. The images are sent to the company that opened this session.",
     "accept": "Accept and start",
     "decline": "I decline",
     "error": "Consent could not be saved. Try again."
@@ -233,6 +233,8 @@
     "livenessLead": "We could not confirm that you are in front of the camera. The verification stops here.",
     "face": "Face does not match",
     "faceLead": "The face does not match the document. The verification stops here.",
+    "device": "Verification unavailable",
+    "deviceLead": "This verification cannot continue on this device. The verification stops here.",
     "provider": "Verification unavailable",
     "providerLead": "The check could not be completed. The verification stops here.",
     "failed": "Verification unsuccessful",

@@ -83,6 +83,25 @@ public class IdvPolicy {
     @Column(name = "enrollment_enabled", nullable = false)
     private boolean enrollmentEnabled;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "device_risk_outcome", nullable = false, length = 16)
+    private VerificationDecision deviceRiskOutcome;
+
+    @Column(name = "velocity_window_seconds", nullable = false)
+    private int velocityWindowSeconds;
+
+    @Column(name = "velocity_device_max", nullable = false)
+    private int velocityDeviceMax;
+
+    @Column(name = "velocity_ip_max", nullable = false)
+    private int velocityIpMax;
+
+    @Column(name = "velocity_account_max", nullable = false)
+    private int velocityAccountMax;
+
+    @Column(name = "ip_reputation_at", nullable = false, precision = 4, scale = 3)
+    private BigDecimal ipReputationAt;
+
     @Column(name = "published_at", nullable = false)
     private Instant publishedAt;
 
@@ -110,6 +129,58 @@ public class IdvPolicy {
             boolean enrollmentEnabled,
             UUID publishedBy,
             Instant publishedAt) {
+        this(
+                id,
+                organizationId,
+                integrationId,
+                version,
+                expiredOutcome,
+                attemptsOutcome,
+                ocrReviewAt,
+                livenessPassAt,
+                faceMatchFailAt,
+                faceMatchPassAt,
+                linkTtlSeconds,
+                maxCaptureAttempts,
+                maxLivenessAttempts,
+                screeningEnabled,
+                screeningOnMatch,
+                enrollmentEnabled,
+                VerificationDecision.REVIEW,
+                86_400,
+                3,
+                5,
+                3,
+                new BigDecimal("0.900"),
+                publishedBy,
+                publishedAt);
+    }
+
+    public IdvPolicy(
+            UUID id,
+            UUID organizationId,
+            UUID integrationId,
+            int version,
+            VerificationDecision expiredOutcome,
+            VerificationDecision attemptsOutcome,
+            BigDecimal ocrReviewAt,
+            BigDecimal livenessPassAt,
+            BigDecimal faceMatchFailAt,
+            BigDecimal faceMatchPassAt,
+            int linkTtlSeconds,
+            int maxCaptureAttempts,
+            int maxLivenessAttempts,
+            boolean screeningEnabled,
+            IdentityScreeningEffect screeningOnMatch,
+            boolean enrollmentEnabled,
+            VerificationDecision deviceRiskOutcome,
+            int velocityWindowSeconds,
+            int velocityDeviceMax,
+            int velocityIpMax,
+            int velocityAccountMax,
+            BigDecimal ipReputationAt,
+            UUID publishedBy,
+            Instant publishedAt) {
         this.id = id;
         this.organizationId = organizationId;
         this.integrationId = integrationId;
@@ -128,6 +199,12 @@ public class IdvPolicy {
         this.screeningEnabled = screeningEnabled;
         this.screeningOnMatch = screeningOnMatch;
         this.enrollmentEnabled = enrollmentEnabled;
+        this.deviceRiskOutcome = deviceRiskOutcome;
+        this.velocityWindowSeconds = velocityWindowSeconds;
+        this.velocityDeviceMax = velocityDeviceMax;
+        this.velocityIpMax = velocityIpMax;
+        this.velocityAccountMax = velocityAccountMax;
+        this.ipReputationAt = ipReputationAt;
         this.publishedBy = publishedBy;
         this.publishedAt = publishedAt;
     }

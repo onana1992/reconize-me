@@ -4,6 +4,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kyc.config.KycProperties;
+import com.kyc.dto.idv.DeviceCameraRequest;
+import com.kyc.dto.idv.DeviceCheckResponse;
+import com.kyc.dto.idv.DeviceSheetRequest;
 import com.kyc.dto.idv.CompleteCaptureResponse;
 import com.kyc.dto.idv.CompleteUploadRequest;
 import com.kyc.dto.idv.ConsentRequest;
@@ -107,6 +110,7 @@ public class HostedFlowService {
     private final AuthenticitySession authenticity;
     private final EnrollmentService enrollments;
     private final OrganizationAccess organizationAccess;
+    private final DeviceRiskService deviceRisk;
 
     public HostedFlowService(
             VerificationRepository verifications,
@@ -135,7 +139,8 @@ public class HostedFlowService {
             CreditService credits,
             AuthenticitySession authenticity,
             EnrollmentService enrollments,
-            OrganizationAccess organizationAccess) {
+            OrganizationAccess organizationAccess,
+            DeviceRiskService deviceRisk) {
         this.verifications = verifications;
         this.consents = consents;
         this.media = media;
@@ -164,6 +169,7 @@ public class HostedFlowService {
         this.authenticity = authenticity;
         this.enrollments = enrollments;
         this.organizationAccess = organizationAccess;
+        this.deviceRisk = deviceRisk;
     }
 
     @Transactional
@@ -223,6 +229,60 @@ public class HostedFlowService {
     }
 
     @Transactional
+    public DeviceCheckResponse recordDevice(String token, DeviceSheetRequest sheet, String ip) {
+        Loaded loaded = load(token);
+        requireConsent(loaded.verification());
+        if (!DOCUMENT_UPLOAD.contains(loaded.verification().getStatus())) {
+            throw ApiException.conflict("invalid_status", "Device check is not expected");
+        }
+        Instant now = Instant.now();
+        DeviceRiskService.Outcome outcome = deviceRisk.record(loaded.verification(), sheet, ip, now);
+        if (outcome.declined() && !loaded.verification().terminal()) {
+            commit(
+                    loaded,
+                    new IdvDecisionEngine.Result(
+                            VerificationDecision.DECLINED,
+                            List.of("device_risk", outcome.reasonCode()),
+                            List.of(),
+                            Map.of()),
+                    DeviceRiskService.RULES_VERSION,
+                    now);
+            audit(loaded, "verification.declined", "{\"reason\":\"device_risk\"}", now);
+        }
+        String reason = outcome.declined() ? "device_risk" : null;
+        return new DeviceCheckResponse(
+                Enums.json(loaded.verification().getStatus()), nextOf(loaded.verification()), reason);
+    }
+
+    @Transactional
+    public DeviceCheckResponse recordCamera(String token, DeviceCameraRequest request) {
+        Loaded loaded = load(token);
+        requireConsent(loaded.verification());
+        if (!DOCUMENT_UPLOAD.contains(loaded.verification().getStatus())
+                && loaded.verification().getStatus() != VerificationStatus.SELFIE) {
+            throw ApiException.conflict("invalid_status", "Device check is not expected");
+        }
+        Instant now = Instant.now();
+        DeviceRiskService.Outcome outcome =
+                deviceRisk.camera(loaded.verification(), request == null ? null : request.labels(), now);
+        if (outcome.declined() && !loaded.verification().terminal()) {
+            commit(
+                    loaded,
+                    new IdvDecisionEngine.Result(
+                            VerificationDecision.DECLINED,
+                            List.of("device_risk", outcome.reasonCode()),
+                            List.of(),
+                            Map.of()),
+                    DeviceRiskService.RULES_VERSION,
+                    now);
+            audit(loaded, "verification.declined", "{\"reason\":\"device_risk\"}", now);
+        }
+        String reason = outcome.declined() ? "device_risk" : null;
+        return new DeviceCheckResponse(
+                Enums.json(loaded.verification().getStatus()), nextOf(loaded.verification()), reason);
+    }
+
+    @Transactional
     public UploadResponse documentUpload(String token) {
         Loaded loaded = load(token);
         requireConsent(loaded.verification());
@@ -230,6 +290,7 @@ public class HostedFlowService {
         if (!DOCUMENT_UPLOAD.contains(verification.getStatus())) {
             throw ApiException.conflict("invalid_status", "Document capture is not expected");
         }
+        deviceRisk.requireReady(verification);
         if (backTurn(verification)) {
             return issueUpload(loaded, MediaKind.DOCUMENT_BACK);
         }
@@ -573,6 +634,7 @@ public class HostedFlowService {
             extracted = null;
         }
         verification.decide(result.decision(), reasons, rulesVersion, extracted, now);
+        deviceRisk.fold(verification, now);
         for (IdvDecisionEngine.Signal signal : result.signals()) {
             signals.save(new VerificationSignal(
                     UUID.randomUUID(),
@@ -1132,6 +1194,7 @@ public class HostedFlowService {
                 reasonsJson = "[\"" + kept + "\"]";
             }
             loaded.verification().exhaustCaptureAttempts(now, applied.reviewOnCaptureExhausted(), reasonsJson);
+            deviceRisk.fold(loaded.verification(), now);
             Integration identity = integrations
                     .findById(loaded.verification().getIntegrationId())
                     .orElse(null);

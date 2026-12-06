@@ -267,6 +267,32 @@ export function tSignalCode(t: Translate, code: string): string {
       return t("console.verifications.signalCodes.amlConfirmedMatch");
     case "aml_unavailable":
       return t("console.verifications.signalCodes.amlUnavailable");
+    case "device_risk":
+      return t("console.verifications.signalCodes.deviceRisk");
+    case "device_fingerprint":
+      return t("console.verifications.signalCodes.deviceFingerprint");
+    case "device_automation":
+      return t("console.verifications.signalCodes.deviceAutomation");
+    case "virtual_camera":
+      return t("console.verifications.signalCodes.virtualCamera");
+    case "ip_vpn":
+      return t("console.verifications.signalCodes.ipVpn");
+    case "ip_proxy":
+      return t("console.verifications.signalCodes.ipProxy");
+    case "ip_tor":
+      return t("console.verifications.signalCodes.ipTor");
+    case "ip_hosting":
+      return t("console.verifications.signalCodes.ipHosting");
+    case "ip_reputation":
+      return t("console.verifications.signalCodes.ipReputation");
+    case "geo_mismatch":
+      return t("console.verifications.signalCodes.geoMismatch");
+    case "velocity_device":
+      return t("console.verifications.signalCodes.velocityDevice");
+    case "velocity_ip":
+      return t("console.verifications.signalCodes.velocityIp");
+    case "velocity_account":
+      return t("console.verifications.signalCodes.velocityAccount");
     default:
       return code;
   }

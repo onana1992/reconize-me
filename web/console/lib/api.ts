@@ -266,6 +266,12 @@ export type IdvPolicy = {
   enrollment: {
     enabled: boolean;
   };
+  device: {
+    velocity_window_seconds: number;
+    velocity_device_max: number;
+    velocity_ip_max: number;
+    velocity_account_max: number;
+  };
   bounds: {
     ocr_review_at: number[];
     liveness_pass_at: number[];
@@ -274,6 +280,10 @@ export type IdvPolicy = {
     link_ttl_seconds: number[];
     max_capture_attempts: number[];
     max_liveness_attempts: number[];
+    velocity_window_seconds: number[];
+    velocity_device_max: number[];
+    velocity_ip_max: number[];
+    velocity_account_max: number[];
   };
 };
 

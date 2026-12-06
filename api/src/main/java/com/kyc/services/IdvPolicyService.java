@@ -61,7 +61,11 @@ public class IdvPolicyService {
             new double[] {FACE_PASS_MIN, FACE_PASS_MAX},
             new int[] {TTL_MIN, TTL_MAX},
             new int[] {ATTEMPTS_MIN, ATTEMPTS_MAX},
-            new int[] {ATTEMPTS_MIN, ATTEMPTS_MAX});
+            new int[] {ATTEMPTS_MIN, ATTEMPTS_MAX},
+            new int[] {DeviceRiskService.WINDOW_MIN, DeviceRiskService.WINDOW_MAX},
+            new int[] {DeviceRiskService.DEVICE_MIN, DeviceRiskService.DEVICE_MAX},
+            new int[] {DeviceRiskService.IP_MIN, DeviceRiskService.IP_MAX},
+            new int[] {DeviceRiskService.ACCOUNT_MIN, DeviceRiskService.ACCOUNT_MAX});
 
     private final IdvPolicyRepository policies;
     private final IdvPolicyDocumentRepository documents;
@@ -101,7 +105,11 @@ public class IdvPolicyService {
             boolean reviewOnCaptureExhausted,
             boolean screeningEnabled,
             IdentityScreeningEffect screeningOnMatch,
-            boolean enrollmentEnabled) {}
+            boolean enrollmentEnabled,
+            int velocityWindowSeconds,
+            int velocityDeviceMax,
+            int velocityIpMax,
+            int velocityAccountMax) {}
 
     @Transactional(readOnly = true)
     public IdvPolicyResponse effective(UUID organizationId, UUID integrationId) {
@@ -171,6 +179,12 @@ public class IdvPolicyService {
                 checked.screeningEnabled(),
                 checked.screeningOnMatch(),
                 checked.enrollmentEnabled(),
+                VerificationDecision.REVIEW,
+                checked.window(),
+                checked.deviceMax(),
+                checked.ipMax(),
+                checked.accountMax(),
+                new BigDecimal("0.900"),
                 userId,
                 now);
         policies.save(policy);
@@ -203,7 +217,11 @@ public class IdvPolicyService {
                 policy.getAttemptsOutcome() == VerificationDecision.REVIEW,
                 policy.isScreeningEnabled(),
                 policy.getScreeningOnMatch(),
-                policy.isEnrollmentEnabled());
+                policy.isEnrollmentEnabled(),
+                policy.getVelocityWindowSeconds(),
+                policy.getVelocityDeviceMax(),
+                policy.getVelocityIpMax(),
+                policy.getVelocityAccountMax());
     }
 
     private Applied platformApplied() {
@@ -221,7 +239,11 @@ public class IdvPolicyService {
                 false,
                 false,
                 IdentityScreeningEffect.REVIEW,
-                false);
+                false,
+                DeviceRiskService.WINDOW_DEFAULT,
+                DeviceRiskService.DEVICE_DEFAULT,
+                DeviceRiskService.IP_DEFAULT,
+                DeviceRiskService.ACCOUNT_DEFAULT);
     }
 
     private IdvPolicyResponse platformResponse() {
@@ -252,6 +274,7 @@ public class IdvPolicyService {
                         properties.consentTextVersion()),
                 new IdvPolicyResponse.Screening(false, IdentityScreeningEffect.REVIEW.json()),
                 new IdvPolicyResponse.Enrollment(false),
+                platformDevice(),
                 BOUNDS);
     }
 
@@ -277,6 +300,11 @@ public class IdvPolicyService {
                 new IdvPolicyResponse.Screening(
                         policy.isScreeningEnabled(), policy.getScreeningOnMatch().json()),
                 new IdvPolicyResponse.Enrollment(policy.isEnrollmentEnabled()),
+                new IdvPolicyResponse.Device(
+                        policy.getVelocityWindowSeconds(),
+                        policy.getVelocityDeviceMax(),
+                        policy.getVelocityIpMax(),
+                        policy.getVelocityAccountMax()),
                 BOUNDS);
     }
 
@@ -385,6 +413,39 @@ public class IdvPolicyService {
         IdentityScreeningEffect screeningOnMatch = screeningEffect(screening == null ? null : screening.onMatch(), errors);
         PublishIdvPolicyRequest.Enrollment enrollment = request == null ? null : request.enrollment();
         boolean enrollmentEnabled = enrollment != null && Boolean.TRUE.equals(enrollment.enabled());
+        PublishIdvPolicyRequest.Device device = request == null ? null : request.device();
+        int window = device == null
+                ? DeviceRiskService.WINDOW_DEFAULT
+                : rangeInt(
+                        device.velocityWindowSeconds(),
+                        "velocity_window_seconds",
+                        DeviceRiskService.WINDOW_MIN,
+                        DeviceRiskService.WINDOW_MAX,
+                        errors);
+        int deviceMax = device == null
+                ? DeviceRiskService.DEVICE_DEFAULT
+                : rangeInt(
+                        device.velocityDeviceMax(),
+                        "velocity_device_max",
+                        DeviceRiskService.DEVICE_MIN,
+                        DeviceRiskService.DEVICE_MAX,
+                        errors);
+        int ipMax = device == null
+                ? DeviceRiskService.IP_DEFAULT
+                : rangeInt(
+                        device.velocityIpMax(),
+                        "velocity_ip_max",
+                        DeviceRiskService.IP_MIN,
+                        DeviceRiskService.IP_MAX,
+                        errors);
+        int accountMax = device == null
+                ? DeviceRiskService.ACCOUNT_DEFAULT
+                : rangeInt(
+                        device.velocityAccountMax(),
+                        "velocity_account_max",
+                        DeviceRiskService.ACCOUNT_MIN,
+                        DeviceRiskService.ACCOUNT_MAX,
+                        errors);
         if (!errors.isEmpty()) {
             throw ApiException.unprocessable("validation_error", "Policy validation failed", errors);
         }
@@ -401,7 +462,19 @@ public class IdvPolicyService {
                 codes,
                 screeningEnabled,
                 screeningOnMatch,
-                enrollmentEnabled);
+                enrollmentEnabled,
+                window,
+                deviceMax,
+                ipMax,
+                accountMax);
+    }
+
+    private static IdvPolicyResponse.Device platformDevice() {
+        return new IdvPolicyResponse.Device(
+                DeviceRiskService.WINDOW_DEFAULT,
+                DeviceRiskService.DEVICE_DEFAULT,
+                DeviceRiskService.IP_DEFAULT,
+                DeviceRiskService.ACCOUNT_DEFAULT);
     }
 
     private static IdentityScreeningEffect screeningEffect(String raw, List<ErrorDetail> errors) {
@@ -519,5 +592,9 @@ public class IdvPolicyService {
             Set<String> codes,
             boolean screeningEnabled,
             IdentityScreeningEffect screeningOnMatch,
-            boolean enrollmentEnabled) {}
+            boolean enrollmentEnabled,
+            int window,
+            int deviceMax,
+            int ipMax,
+            int accountMax) {}
 }
