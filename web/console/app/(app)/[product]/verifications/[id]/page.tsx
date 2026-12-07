@@ -71,19 +71,7 @@ export default async function VerificationDetailPage({
     displayName(applicant?.first_name, applicant?.last_name, applicant?.email ?? "") ||
     t("console.verifications.untitled");
   const reasons = verification.decision_reasons ?? [];
-  const authenticity = authenticityCheck(t, verification);
-  const signals = [...(verification.signals ?? [])]
-    .filter((signal) => authenticity == null || !AUTHENTICITY_SIGNALS.has(signal.code))
-    .sort((a, b) => outcomeRank(a.outcome) - outcomeRank(b.outcome));
-  const checks = [
-    ...(authenticity ? [authenticity] : []),
-    ...signals.map((signal) => ({
-      key: signal.code,
-      name: checkName(t, signal.code),
-      detail: signal.score == null ? null : t("console.verifications.scoreLine").replace("{score}", formatScore(signal.score)),
-      outcome: signal.outcome,
-    })),
-  ];
+  const checks = visibleChecks(t, verification);
   const passed = checks.filter((check) => check.outcome === "pass").length;
   const verdict = verdictFor(t, verification.status, verification.decision);
   const verdictLines = [
@@ -407,12 +395,56 @@ function verdictFor(t: Translate, status: string, decision?: string | null) {
   };
 }
 
+const LIVENESS_SIGNALS = new Set(["liveness_pass", "liveness_fail"]);
+const FACE_MATCH_SIGNALS = new Set(["face_match_pass", "face_match_fail", "face_match_borderline"]);
 const AUTHENTICITY_SIGNALS = new Set([
   "authenticity_stub_pass",
   "authenticity_failed",
   "authenticity_review",
   "authenticity_unsupported",
 ]);
+
+function visibleChecks(t: Translate, verification: Verification) {
+  const signals = verification.signals ?? [];
+  const authenticity =
+    authenticityCheck(t, verification) ??
+    signalCheck(t, signals, AUTHENTICITY_SIGNALS, t("console.verifications.checkNames.authenticity"));
+  const liveness = signalCheck(t, signals, LIVENESS_SIGNALS, t("console.verifications.checkNames.liveness"));
+  const faceMatch = signalCheck(t, signals, FACE_MATCH_SIGNALS, t("console.verifications.checkNames.faceMatch"));
+  const device = deviceQualification(t, signals);
+  return [authenticity, liveness, faceMatch, device].filter((check) => check != null);
+}
+
+const DEVICE_DECLINE = new Set(["device_automation", "virtual_camera", "ip_tor", "ip_reputation"]);
+const DEVICE_REVIEW = new Set([
+  "geo_mismatch",
+  "velocity_device",
+  "velocity_ip",
+  "velocity_account",
+  "ip_vpn",
+  "ip_proxy",
+  "ip_hosting",
+]);
+const DEVICE_SIGNALS = new Set([
+  ...DEVICE_DECLINE,
+  ...DEVICE_REVIEW,
+  "device_fingerprint",
+]);
+
+function deviceQualification(t: Translate, signals: { code: string; outcome: string }[]) {
+  const present = signals.filter((signal) => DEVICE_SIGNALS.has(signal.code));
+  if (present.length === 0) {
+    return null;
+  }
+  const failed = (codes: Set<string>) => present.some((signal) => codes.has(signal.code) && signal.outcome === "fail");
+  const outcome = failed(DEVICE_DECLINE) ? "fail" : failed(DEVICE_REVIEW) ? "review" : "pass";
+  return {
+    key: "device_qualification",
+    name: t("console.verifications.checkNames.deviceQualification"),
+    detail: null,
+    outcome,
+  };
+}
 
 function authenticityCheck(t: Translate, verification: Verification) {
   const verdict = verification.authenticity_verdict?.trim();
@@ -430,28 +462,22 @@ function authenticityCheck(t: Translate, verification: Verification) {
   };
 }
 
-function checkName(t: Translate, code: string): string {
-  switch (code) {
-    case "authenticity_stub_pass":
-    case "authenticity_failed":
-    case "authenticity_review":
-    case "authenticity_unsupported":
-      return t("console.verifications.checkNames.authenticity");
-    case "liveness_pass":
-    case "liveness_fail":
-      return t("console.verifications.checkNames.liveness");
-    case "face_match_pass":
-    case "face_match_fail":
-      return t("console.verifications.checkNames.faceMatch");
-    case "unsupported_document":
-      return t("console.verifications.checkNames.documentSupported");
-    case "document_expired":
-      return t("console.verifications.checkNames.documentValidity");
-    case "mrz_unavailable":
-      return t("console.verifications.checkNames.mrz");
-    default:
-      return tSignalCode(t, code);
+function signalCheck(
+  t: Translate,
+  signals: { code: string; outcome: string; score?: number | null }[],
+  codes: Set<string>,
+  name: string,
+) {
+  const signal = signals.find((item) => codes.has(item.code));
+  if (!signal) {
+    return null;
   }
+  return {
+    key: signal.code,
+    name,
+    detail: signal.score == null ? null : t("console.verifications.scoreLine").replace("{score}", formatScore(signal.score)),
+    outcome: signal.outcome,
+  };
 }
 
 function clean(value?: string | null): string {
@@ -465,12 +491,6 @@ function normalize(value: string): string {
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();
-}
-
-function outcomeRank(outcome: string): number {
-  if (outcome === "fail") return 0;
-  if (outcome === "unavailable" || outcome === "review") return 1;
-  return 2;
 }
 
 function formatScore(score: number): string {

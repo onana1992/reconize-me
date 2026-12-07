@@ -614,6 +614,7 @@
         "authenticity": "Document authenticity",
         "liveness": "Liveness detection",
         "faceMatch": "Face match",
+        "deviceQualification": "Device and network qualification",
         "documentSupported": "Accepted document type",
         "documentValidity": "Document validity",
         "mrz": "MRZ reading"
