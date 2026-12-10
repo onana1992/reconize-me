@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CopyButton } from "../../../../../components/copy-button";
 import { useT } from "../../../../../i18n/client";
 import type { ApiResult, Verification } from "../../../../../lib/api";
+import { downloadDossierArchive } from "../../../../../lib/download-dossiers";
 import { cancelVerificationAction, reviewVerificationAction } from "../actions";
 
 export function VerificationActions({
@@ -40,14 +41,29 @@ export function VerificationActions({
     }
   }
 
-  const hasActions = Boolean(hostedUrl) || (canWrite && (canCancel || canReview));
-  if (!hasActions && !error) {
-    return null;
+  async function exportOne() {
+    setPending(true);
+    setError(null);
+    try {
+      const result = await downloadDossierArchive({ ids: [id] });
+      if (!result.ok) {
+        setError(result.message || t("console.verifications.exportError"));
+        return;
+      }
+      if (result.absent > 0) {
+        setError(t("console.verifications.exportAbsent"));
+      }
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
     <div className="rm-idv-toolbar">
       <div className="rm-actions">
+        <button type="button" data-variant="secondary" disabled={pending} onClick={() => void exportOne()}>
+          {pending ? t("console.verifications.exportPending") : t("console.verifications.exportOne")}
+        </button>
         {hostedUrl ? (
           <>
             <a className="rm-button" data-variant="secondary" href={hostedUrl}>

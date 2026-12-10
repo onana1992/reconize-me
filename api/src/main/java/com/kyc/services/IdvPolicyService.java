@@ -378,6 +378,9 @@ public class IdvPolicyService {
         PublishIdvPolicyRequest.Profile profile = request == null ? null : request.profile();
         PublishIdvPolicyRequest.Flow flow = request == null ? null : request.flow();
         VerificationDecision expired = outcome(profile == null ? null : profile.expiredOutcome(), "expired_outcome", errors);
+        if (expired == VerificationDecision.REVIEW) {
+            errors.add(new ErrorDetail("expired_outcome", "not_allowed"));
+        }
         VerificationDecision attempts =
                 outcome(profile == null ? null : profile.attemptsOutcome(), "attempts_outcome", errors);
         double ocr = range(profile == null ? null : profile.ocrReviewAt(), "ocr_review_at", OCR_MIN, OCR_MAX, errors);

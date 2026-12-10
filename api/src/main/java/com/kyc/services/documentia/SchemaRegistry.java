@@ -41,14 +41,12 @@ public class SchemaRegistry implements SchemaCatalog {
     public static final UUID QUEBEC_BACK_VERSION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000c2");
     public static final String QUEBEC_CODE = "QUEBEC_DRIVER_LICENSE";
     public static final String QUEBEC_VERSION = "2024";
-    public static final UUID PASSPORT_VERSION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000b2");
     public static final String CANADA_PR_CODE = "CANADA_PERMANENT_RESIDENT";
     public static final String CANADA_PR_VERSION = "2015";
     public static final UUID CANADA_PR_DEFINITION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000e1");
     public static final UUID CANADA_PR_VERSION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000e2");
     public static final UUID CANADA_PR_BACK_DEFINITION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000e3");
     public static final UUID CANADA_PR_BACK_VERSION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000e4");
-    public static final String PASSPORT_CODE = "PASSPORT_TD3";
     public static final String CAMEROON_PASSPORT_CODE = "CAMEROON_PASSPORT";
     public static final String CAMEROON_PASSPORT_VERSION = "2021";
     public static final UUID CAMEROON_PASSPORT_DEFINITION_ID = UUID.fromString("018f5a00-0000-7000-8000-0000000000f1");
@@ -63,6 +61,7 @@ public class SchemaRegistry implements SchemaCatalog {
               "version": "2015",
               "side": "FRONT",
               "mrzFormat": "NONE",
+              "issuingJurisdiction": "CA",
               "reading": "Canada permanent resident card front, issued by the Government of Canada. The printed title is Permanent Resident Card or Carte de résident permanent. Use CANADA_PERMANENT_RESIDENT only when that title is visible. A hospital card, a university card, a health card, or any other card is not this document.",
               "marks": ["title Permanent Resident Card or Carte de résident permanent", "issued by the Government of Canada"],
               "fields": [
@@ -87,6 +86,7 @@ public class SchemaRegistry implements SchemaCatalog {
               "version": "2015",
               "side": "BACK",
               "mrzFormat": "TD1",
+              "issuingJurisdiction": "CA",
               "reading": "Canada permanent resident card back. The mrz value is three lines of exactly 30 characters, separated by newlines. Second line positions, counted from 1: 1-6 birth date, 7 its check digit, 8 the sex letter, 9-14 the expiry as YYMMDD, 15 its check digit, 16-18 nationality, then an optional date after a <. expirationDate uses only positions 9-14. Positions 9-10 are the year, 11-12 the month, 13-14 the day. A year 30 is 2030. The day is positions 13-14. Do not take the day from the later optional date. Third line: letters and < only, no digits. A round character is the letter O, never the digit 0, and it stays in the surname. Do not drop it when writing lastName. The line ends with < fillers. After writing it, count the characters. If the count is 29, add one final < so the count is 30. The < character belongs only in the mrz field. lastName and firstName use spaces: one < between surnames is a space, and << ends the surnames.",
               "marks": ["three-line machine-readable zone", "PD number printed above that zone"],
               "fields": [

@@ -63,6 +63,14 @@ class SchemaRegistryTest {
     }
 
     @Test
+    void permanentResidentIsIssuedByCanada() {
+        assertEquals("CA", registry.edition(SchemaRegistry.CANADA_PR_VERSION_ID).orElseThrow().issuingJurisdiction());
+        assertEquals(
+                "CA", registry.edition(SchemaRegistry.CANADA_PR_BACK_VERSION_ID).orElseThrow().issuingJurisdiction());
+        assertTrue(registry.catalog().schemas().stream().noneMatch(item -> "PASSPORT_TD3".equals(item.code())));
+    }
+
+    @Test
     void dateWithoutFormatStaysDraft() {
         UUID versionId = draft("DATE_DRAFT", MrzFormat.NONE, dateFieldWithoutFormats());
         assertThrows(ApiException.class, () -> registry.activate(versionId));

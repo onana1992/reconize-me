@@ -82,7 +82,7 @@ class VisionDecisionTest {
     @Test
     void wrongSideIsReviewEvenWhenTheReadDateIsExpired() {
         var facts = new VisionFacts(
-                true, null, true, false, true, false, false, false, false, "HIGH_CONFIDENCE", true, false, Map.of());
+                true, null, true, false, true, false, false, false, false, false, "HIGH_CONFIDENCE", true, false, Map.of());
         var verdict = engine.decideVision(null, facts);
 
         assertEquals("REVIEW", verdict.issue());
@@ -116,6 +116,26 @@ class VisionDecisionTest {
             boolean error,
             boolean warning) {
         return new VisionFacts(
-                readable, capture, expired, unknown, false, missing, mrzFailed, lowOcr, suspicious, band, error, warning, Map.of());
+                readable, capture, expired, unknown, false, missing, mrzFailed, false, lowOcr, suspicious, band, error, warning, Map.of());
+    }
+
+    @Test
+    void aTd3MrzFailureIsDeclined() {
+        var verdict = engine.decideVision(
+                null, new VisionFacts(true, null, false, false, false, false, true, true, false, false, "HIGH_CONFIDENCE", true, false, Map.of()));
+
+        assertEquals("REJECT", verdict.issue());
+        assertEquals(VerificationDecision.DECLINED, verdict.result().decision());
+        assertEquals("MRZ_MISMATCH", verdict.result().reasons().get(0));
+    }
+
+    @Test
+    void anotherFormatMrzFailureStaysInReview() {
+        var verdict = engine.decideVision(
+                null, new VisionFacts(true, null, false, false, false, false, true, false, false, false, "HIGH_CONFIDENCE", false, true, Map.of()));
+
+        assertEquals("REVIEW", verdict.issue());
+        assertEquals(VerificationDecision.REVIEW, verdict.result().decision());
+        assertEquals("MRZ_MISMATCH", verdict.result().reasons().get(0));
     }
 }

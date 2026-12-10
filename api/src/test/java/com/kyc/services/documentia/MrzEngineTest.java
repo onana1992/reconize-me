@@ -9,8 +9,11 @@ import com.kyc.dto.documentia.NormalizedField;
 import com.kyc.dto.documentia.ParsedDocument;
 import com.kyc.dto.documentia.ParsedDocument.Classification;
 import com.kyc.dto.documentia.ParsedDocument.ExtractedField;
+import com.kyc.dto.documentia.ValidationIssue;
 import com.kyc.enums.FieldValueType;
 import com.kyc.enums.MrzFormat;
+import com.kyc.enums.VerificationDecision;
+import com.kyc.services.IdvDecisionEngine;
 import com.kyc.services.documentia.SchemaEdition.FieldDef;
 import java.time.LocalDate;
 import java.util.List;
@@ -58,16 +61,72 @@ class MrzEngineTest {
     }
 
     @Test
-    void aDifferentVisualNameKeepsTheMrzWhenCheckDigitsPass() {
-        ParsedDocument document = document(List.of(
+    void aDifferentVisualNameOnATd3IsARefusal() {
+        String line1 = "PPCMRONANA<ONANA<<JOSEPH<JUNIOR<<<<<<<<<<<<<";
+        String line2 = "AB632826<6CMR9204096M3111035<<<<<<<<<<<<<<08";
+        String mrz = line1 + "\n" + line2;
+        ParsedDocument document = text(mrz, List.of(
                 new ExtractedField("lastName", "TREMBLAY", null, "VISUAL_TEXT"),
-                new ExtractedField("mrz", TD3_LINE_1 + "\n" + TD3_LINE_2, null, "MRZ")));
+                new ExtractedField("firstName", "JOSEPH JUNIOR", null, "VISUAL_TEXT"),
+                new ExtractedField("documentNumber", "AB632826", null, "VISUAL_TEXT"),
+                new ExtractedField("dateOfBirth", "1992-04-09", null, "VISUAL_TEXT"),
+                new ExtractedField("expirationDate", "2031-11-03", null, "VISUAL_TEXT"),
+                new ExtractedField("sex", "M", null, "VISUAL_TEXT"),
+                new ExtractedField("mrz", mrz, null, "MRZ")));
         MrzEngine.Outcome outcome = MrzEngine.read(passport(), document, normalize(document), TODAY);
+        IdvDecisionEngine.VisionVerdict verdict = verdict(passport(), document, outcome);
+
+        assertEquals("MISMATCH", outcome.report().status());
+        assertEquals(0.4, outcome.report().mrzScore());
+        assertEquals("ONANA ONANA", field(outcome, "lastName").normalizedValue());
+        assertEquals("MISMATCH", field(outcome, "lastName").validationStatus());
+        assertTrue(outcome.validation().stream().anyMatch(issue -> gap(issue, "lastName")));
+        assertEquals("REJECT", verdict.issue());
+        assertEquals(VerificationDecision.DECLINED, verdict.result().decision());
+        assertEquals("MRZ_MISMATCH", verdict.result().reasons().get(0));
+    }
+
+    @Test
+    void aTd3CheckDigitFailureIsARefusal() {
+        String broken = "LBB8902C36UTO7408122F1204159ZE184226B<<<<<10";
+        String mrz = TD3_LINE_1 + "\n" + broken;
+        ParsedDocument document = text(mrz, holder("mrz", mrz));
+        MrzEngine.Outcome outcome = MrzEngine.read(passport(), document, normalize(document), TODAY);
+        IdvDecisionEngine.VisionVerdict verdict = verdict(passport(), document, outcome);
+
+        assertEquals("FAILED", outcome.report().status());
+        assertTrue(outcome.validation().stream().anyMatch(issue -> error(issue, "mrz_check_digit_failed")));
+        assertEquals("REJECT", verdict.issue());
+        assertEquals(VerificationDecision.DECLINED, verdict.result().decision());
+        assertEquals("MRZ_MISMATCH", verdict.result().reasons().get(0));
+    }
+
+    @Test
+    void aReadableTd3WithoutAnMrzIsARefusal() {
+        ParsedDocument document = text("no machine readable zone", holder(null, null));
+        MrzEngine.Outcome outcome = MrzEngine.read(passport(), document, normalize(document), TODAY);
+        IdvDecisionEngine.VisionVerdict verdict = verdict(passport(), document, outcome);
+
+        assertEquals("UNAVAILABLE", outcome.report().status());
+        assertTrue(outcome.validation().stream().anyMatch(issue -> error(issue, "mrz_unavailable")));
+        assertEquals("REJECT", verdict.issue());
+        assertEquals(VerificationDecision.DECLINED, verdict.result().decision());
+        assertEquals("MRZ_MISMATCH", verdict.result().reasons().get(0));
+    }
+
+    @Test
+    void aTd1NameGapKeepsTheMrzAndStaysValid() {
+        String mrz = """
+                CACANPD40779087<1113098892<<<5
+                9204096M3010219CMR<251021<01<3
+                ONANA<ONANA<<JOSEPH<JUNIOR<<<<""";
+        ParsedDocument document = text(mrz, List.of(
+                new ExtractedField("lastName", "TREMBLAY", null, "VISUAL_TEXT"),
+                new ExtractedField("mrz", mrz, null, "MRZ")));
+        MrzEngine.Outcome outcome = MrzEngine.read(prCard(), document, FieldNormalizer.normalize(prCard(), document, TODAY), TODAY);
 
         assertEquals("VALID", outcome.report().status());
-        assertEquals(1.0, outcome.report().mrzScore());
-        assertEquals("ERIKSSON", field(outcome, "lastName").normalizedValue());
-        assertEquals("MRZ", field(outcome, "lastName").source());
+        assertEquals("ONANA ONANA", field(outcome, "lastName").normalizedValue());
         assertTrue(outcome.validation().stream().noneMatch(issue -> "mrz_mismatch".equals(issue.code())));
     }
 
@@ -342,8 +401,8 @@ class MrzEngineTest {
 
     private static SchemaEdition passport() {
         return new SchemaEdition(
-                SchemaRegistry.PASSPORT_VERSION_ID,
-                SchemaRegistry.PASSPORT_CODE,
+                UUID.randomUUID(),
+                "ICAO_TD3",
                 "UT",
                 "PASSPORT",
                 "2024",
@@ -372,6 +431,20 @@ class MrzEngineTest {
                 new ExtractedField("mrz", TD3_LINE_1 + "\n" + TD3_LINE_2, null, "MRZ")));
     }
 
+    private static List<ExtractedField> holder(String extraField, String extraValue) {
+        List<ExtractedField> fields = new java.util.ArrayList<>();
+        fields.add(new ExtractedField("lastName", "ERIKSSON", null, "VISUAL_TEXT"));
+        fields.add(new ExtractedField("firstName", "ANNA MARIA", null, "VISUAL_TEXT"));
+        fields.add(new ExtractedField("documentNumber", "L898902C3", null, "VISUAL_TEXT"));
+        fields.add(new ExtractedField("dateOfBirth", "1974-08-12", null, "VISUAL_TEXT"));
+        fields.add(new ExtractedField("expirationDate", "2032-04-15", null, "VISUAL_TEXT"));
+        fields.add(new ExtractedField("sex", "F", null, "VISUAL_TEXT"));
+        if (extraField != null) {
+            fields.add(new ExtractedField(extraField, extraValue, null, "MRZ"));
+        }
+        return fields;
+    }
+
     private static ParsedDocument document(List<ExtractedField> fields) {
         return text(TD3_LINE_1 + "\n" + TD3_LINE_2, fields);
     }
@@ -381,7 +454,7 @@ class MrzEngineTest {
                 true,
                 "DOCUMENT_PRESENT",
                 null,
-                new Classification("PASSPORT_TD3", "UT", null, "PASSPORT", "2024", "FRONT", 0.9),
+                new Classification("ICAO_TD3", "UT", null, "PASSPORT", "2024", "FRONT", 0.9),
                 rawText,
                 List.of(),
                 fields,
@@ -394,6 +467,23 @@ class MrzEngineTest {
                 ? passport()
                 : passport();
         return FieldNormalizer.normalize(edition, document, TODAY);
+    }
+
+    private static IdvDecisionEngine.VisionVerdict verdict(
+            SchemaEdition edition, ParsedDocument document, MrzEngine.Outcome outcome) {
+        DocumentValidator.Prepared prepared = DocumentValidator.prepare(
+                edition, document, outcome.fields(), outcome.validation(), outcome.report(), true, null);
+        return new IdvDecisionEngine().decideVision(prepared.signals(), prepared.facts());
+    }
+
+    private static boolean gap(ValidationIssue issue, String field) {
+        return "mrz_mismatch".equals(issue.code())
+                && "ERROR".equals(issue.severity())
+                && field.equals(issue.field());
+    }
+
+    private static boolean error(ValidationIssue issue, String code) {
+        return code.equals(issue.code()) && "ERROR".equals(issue.severity());
     }
 
     private static NormalizedField field(MrzEngine.Outcome outcome, String name) {

@@ -1,6 +1,8 @@
 package com.kyc.entities;
 
 import com.kyc.enums.VerificationDecision;
+import com.kyc.services.DossierRetention;
+import com.kyc.services.IdvDecisionEngine;
 import com.kyc.enums.VerificationStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -85,6 +87,21 @@ public class Verification {
     @Column(name = "rules_version")
     private String rulesVersion;
 
+    @Column(name = "decided_at")
+    private Instant decidedAt;
+
+    @Column(name = "retained_until")
+    private Instant retainedUntil;
+
+    @Column(name = "verification_method", length = 32)
+    private String verificationMethod;
+
+    @Column(name = "vision_version", length = 32)
+    private String visionVersion;
+
+    @Column(name = "bio_version", length = 32)
+    private String bioVersion;
+
     @Column(name = "policy_id")
     private UUID policyId;
 
@@ -123,6 +140,12 @@ public class Verification {
     @Column(name = "authenticity_zone_count")
     private Integer authenticityZoneCount;
 
+    @Column(name = "face_confirmed_by")
+    private UUID faceConfirmedBy;
+
+    @Column(name = "face_confirmed_at")
+    private Instant faceConfirmedAt;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -156,6 +179,7 @@ public class Verification {
         this.sandboxScenario = sandboxScenario;
         this.createdAt = now;
         this.updatedAt = now;
+        this.retainedUntil = DossierRetention.until(now);
     }
 
     public boolean cancelable() {
@@ -220,8 +244,26 @@ public class Verification {
         this.decisionReasons = reasonsJson;
         this.rulesVersion = rulesVersion;
         this.extractedIdentity = extractedIdentity;
+        if (this.decidedAt == null) {
+            this.decidedAt = now;
+            this.retainedUntil = DossierRetention.until(now);
+        }
+        this.verificationMethod = IdvDecisionEngine.VERIFICATION_METHOD;
+        if (IdvDecisionEngine.VISION_RULES_VERSION.equals(rulesVersion)) {
+            this.visionVersion = rulesVersion;
+        } else if (IdvDecisionEngine.BIO_RULES_VERSION.equals(rulesVersion)) {
+            this.bioVersion = rulesVersion;
+            if (this.visionVersion == null) {
+                this.visionVersion = IdvDecisionEngine.VISION_RULES_VERSION;
+            }
+        }
         this.status = VerificationStatus.valueOf(decision.name());
         this.updatedAt = now;
+    }
+
+    /** Raccourcit l'horloge de conservation. La purge nocturne efface le dossier une fois cette date passée. */
+    public void retainUntil(Instant until) {
+        this.retainedUntil = until;
     }
 
     public void reviseDecision(VerificationDecision decision, String reasonsJson, Instant now) {
@@ -260,7 +302,7 @@ public class Verification {
         this.updatedAt = now;
     }
 
-    /** Fige le résultat de template-1. La version n'est écrite que pour un conforme. Le score est la moyenne des zones. */
+    /** Fige le résultat de template-1. La version est écrite dès qu'un verdict existe. */
     public void recordAuthenticity(String verdict, String documentId, Double score, int zones) {
         if (score != null && zones > 0) {
             int previous = authenticityZoneCount == null ? 0 : authenticityZoneCount;
@@ -271,18 +313,35 @@ public class Verification {
         }
         this.authenticityVerdict = verdict;
         this.authenticityDocumentId = documentId;
-        this.authenticityVersion = "conforme".equals(verdict) ? "template-1" : null;
+        if (verdict != null && !verdict.isBlank()) {
+            this.authenticityVersion = IdvDecisionEngine.AUTHENTICITY_RULES_VERSION;
+        }
     }
 
+    /** Vrai pour un verdict négatif. Un verdict absent n'est pas un échec : il n'est simplement pas accepté. */
     public boolean authenticityBlocksApproval() {
         return "suspect".equals(authenticityVerdict)
                 || "unsupported".equals(authenticityVerdict)
                 || "a_verifier".equals(authenticityVerdict);
     }
 
+    /** Seul un verdict {@code conforme} est une authenticité acceptée. */
+    public boolean authenticityAccepted() {
+        return "conforme".equals(authenticityVerdict);
+    }
+
     public void applyReview(VerificationDecision decision, Instant now) {
+        applyReview(decision, now, null);
+    }
+
+    /** {@code confirmedBy} est posé quand l'analyste confirme une similarité entre les deux seuils. */
+    public void applyReview(VerificationDecision decision, Instant now, UUID confirmedBy) {
         this.decision = decision;
         this.status = VerificationStatus.valueOf(decision.name());
+        if (decision == VerificationDecision.APPROVED && confirmedBy != null) {
+            this.faceConfirmedBy = confirmedBy;
+            this.faceConfirmedAt = now;
+        }
         this.updatedAt = now;
     }
 

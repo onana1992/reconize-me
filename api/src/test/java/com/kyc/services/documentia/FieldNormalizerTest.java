@@ -108,6 +108,46 @@ class FieldNormalizerTest {
         assertEquals("2020-01-01", result.fields().get(0).normalizedValue());
     }
 
+    @Test
+    void expirationOnTheVerificationDayIsAnError() {
+        FieldNormalizer.Result result = FieldNormalizer.normalize(
+                edition(List.of(date("expirationDate", true)), List.of()),
+                document(List.of(new ExtractedField("expirationDate", TODAY.toString(), null, "VISUAL_TEXT"))),
+                TODAY);
+
+        assertTrue(result.validation().stream().anyMatch(issue -> "document_expired".equals(issue.code())));
+    }
+
+    @Test
+    void aMissingExpirationIsAnError() {
+        FieldNormalizer.Result result = FieldNormalizer.normalize(
+                edition(List.of(date("expirationDate", true)), List.of()), document(List.of()), TODAY);
+
+        assertEquals("MISSING", result.fields().get(0).validationStatus());
+        assertTrue(result.validation().stream().anyMatch(issue -> "document_expired".equals(issue.code())));
+    }
+
+    @Test
+    void anUnreadableExpirationIsAnError() {
+        FieldNormalizer.Result result = FieldNormalizer.normalize(
+                edition(List.of(date("expirationDate", true)), List.of()),
+                document(List.of(new ExtractedField("expirationDate", "31/02/2030", null, "VISUAL_TEXT"))),
+                TODAY);
+
+        assertEquals("INVALID", result.fields().get(0).validationStatus());
+        assertTrue(result.validation().stream().anyMatch(issue -> "document_expired".equals(issue.code())));
+    }
+
+    @Test
+    void expirationAfterTheVerificationDayIsKept() {
+        FieldNormalizer.Result result = FieldNormalizer.normalize(
+                edition(List.of(date("expirationDate", true)), List.of()),
+                document(List.of(new ExtractedField("expirationDate", "2032-04-09", null, "VISUAL_TEXT"))),
+                TODAY);
+
+        assertTrue(result.validation().stream().noneMatch(issue -> "document_expired".equals(issue.code())));
+    }
+
     private static SchemaEdition edition(List<FieldDef> fields, List<RuleDef> rules) {
         return new SchemaEdition(
                 UUID.randomUUID(),

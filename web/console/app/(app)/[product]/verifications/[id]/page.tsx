@@ -71,7 +71,7 @@ export default async function VerificationDetailPage({
     displayName(applicant?.first_name, applicant?.last_name, applicant?.email ?? "") ||
     t("console.verifications.untitled");
   const reasons = verification.decision_reasons ?? [];
-  const checks = visibleChecks(t, verification);
+  const checks = visibleChecks(t, verification, locale);
   const passed = checks.filter((check) => check.outcome === "pass").length;
   const verdict = verdictFor(t, verification.status, verification.decision);
   const verdictLines = [
@@ -277,8 +277,11 @@ export default async function VerificationDetailPage({
             <Field label={t("console.verifications.decision")}>
               {verification.decision ? tDecision(t, verification.decision) : t("console.verifications.decisionPending")}
             </Field>
-            <Field label={t("console.verifications.rulesVersion")}>
-              {verification.rules_version?.trim() || t("console.verifications.rulesVersionNone")}
+            <Field label={t("console.verifications.decidedAt")}>
+              {verification.decided_at ? formatUtc(verification.decided_at, locale) : "—"}
+            </Field>
+            <Field label={t("console.verifications.retainedUntil")}>
+              {verification.retained_until ? formatUtc(verification.retained_until, locale) : "—"}
             </Field>
             <Field label={t("console.verifications.policyVersion")}>
               {verification.policy_version != null
@@ -404,13 +407,13 @@ const AUTHENTICITY_SIGNALS = new Set([
   "authenticity_unsupported",
 ]);
 
-function visibleChecks(t: Translate, verification: Verification) {
+function visibleChecks(t: Translate, verification: Verification, locale: string) {
   const signals = verification.signals ?? [];
   const authenticity =
     authenticityCheck(t, verification) ??
     signalCheck(t, signals, AUTHENTICITY_SIGNALS, t("console.verifications.checkNames.authenticity"));
   const liveness = signalCheck(t, signals, LIVENESS_SIGNALS, t("console.verifications.checkNames.liveness"));
-  const faceMatch = signalCheck(t, signals, FACE_MATCH_SIGNALS, t("console.verifications.checkNames.faceMatch"));
+  const faceMatch = faceMatchCheck(t, verification, signals, locale);
   const device = deviceQualification(t, signals);
   return [authenticity, liveness, faceMatch, device].filter((check) => check != null);
 }
@@ -460,6 +463,23 @@ function authenticityCheck(t: Translate, verification: Verification) {
     detail: score == null ? null : t("console.verifications.scoreLine").replace("{score}", formatScore(score)),
     outcome,
   };
+}
+
+function faceMatchCheck(
+  t: Translate,
+  verification: Verification,
+  signals: { code: string; outcome: string; score?: number | null }[],
+  locale: string,
+) {
+  const check = signalCheck(t, signals, FACE_MATCH_SIGNALS, t("console.verifications.checkNames.faceMatch"));
+  if (!check || !verification.face_confirmed_at) {
+    return check;
+  }
+  const note = t("console.verifications.faceConfirmed").replace(
+    "{when}",
+    formatUtc(verification.face_confirmed_at, locale),
+  );
+  return { ...check, detail: check.detail ? `${check.detail} · ${note}` : note };
 }
 
 function signalCheck(

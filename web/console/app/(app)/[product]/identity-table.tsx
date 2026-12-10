@@ -5,12 +5,14 @@ import { useMemo, useState } from "react";
 import { StatusBadge } from "@/brand";
 import { useLocale, useT } from "../../../i18n/client";
 import type { Verification } from "../../../lib/api";
+import { downloadDossierArchive } from "../../../lib/download-dossiers";
 import { integrationModeTone, tIntegrationMode } from "../../../lib/environment";
 import { displayName } from "../../../lib/labels";
 import { formatUtc, tVerificationStatus, verificationTone, VERIFICATION_STATUSES } from "../../../lib/status";
 import { listVerificationsAction } from "./verifications/actions";
 
 const PAGE_SIZES = [10, 25, 50] as const;
+const EXPORT_LIMIT = 10;
 
 export function IdentityTable({
   initialItems,
@@ -37,6 +39,8 @@ export function IdentityTable({
   const [whenFilter, setWhenFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [idFilter, setIdFilter] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [exporting, setExporting] = useState(false);
 
   const rows = useMemo(
     () =>
@@ -86,6 +90,8 @@ export function IdentityTable({
   const from = filtered.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const to = Math.min(currentPage * pageSize, filtered.length);
   const pageRows = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const pageIds = pageRows.map((row) => row.item.id);
+  const allPageSelected = pageIds.length > 0 && pageIds.every((id) => selected.has(id));
   const filtersActive = Boolean(applicantFilter || emailFilter || whenFilter || statusFilter || idFilter);
 
   function resetPage() {
@@ -107,7 +113,71 @@ export function IdentityTable({
     }
     setItems(result.data.items);
     setCursor(result.data.next_cursor ?? null);
+    setSelected(new Set());
     setPage(1);
+  }
+
+  function toggle(id: string) {
+    if (!selected.has(id) && selected.size >= EXPORT_LIMIT) {
+      setError(t("console.verifications.exportTooMany"));
+      return;
+    }
+    setError(null);
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) {
+        next.delete(id);
+      } else if (next.size < EXPORT_LIMIT) {
+        next.add(id);
+      }
+      return next;
+    });
+  }
+
+  function togglePage() {
+    if (allPageSelected) {
+      setSelected((current) => {
+        const next = new Set(current);
+        for (const id of pageIds) {
+          next.delete(id);
+        }
+        return next;
+      });
+      return;
+    }
+    const room = EXPORT_LIMIT - selected.size;
+    const incoming = pageIds.filter((id) => !selected.has(id)).length;
+    if (incoming > room) {
+      setError(t("console.verifications.exportTooMany"));
+    }
+    setSelected((current) => {
+      const next = new Set(current);
+      for (const id of pageIds) {
+        if (next.size >= EXPORT_LIMIT) {
+          break;
+        }
+        next.add(id);
+      }
+      return next;
+    });
+  }
+
+  async function exportDossiers() {
+    if (selected.size > EXPORT_LIMIT) {
+      setError(t("console.verifications.exportTooMany"));
+      return;
+    }
+    setExporting(true);
+    setError(null);
+    const result = await downloadDossierArchive({ ids: [...selected], integrationId });
+    setExporting(false);
+    if (!result.ok) {
+      setError(result.message || t("console.verifications.exportError"));
+      return;
+    }
+    if (result.absent > 0) {
+      setError(t("console.verifications.exportAbsent"));
+    }
   }
 
   async function loadMore() {
@@ -143,10 +213,30 @@ export function IdentityTable({
           {error}
         </p>
       ) : null}
+      <div className="rm-actions">
+        <button
+          type="button"
+          data-variant="secondary"
+          disabled={exporting || selected.size === 0 || selected.size > EXPORT_LIMIT}
+          onClick={() => void exportDossiers()}
+        >
+          {exporting
+            ? t("console.verifications.exportPending")
+            : t("console.verifications.exportSelection").replace("{n}", String(selected.size))}
+        </button>
+      </div>
       <div className="rm-table-wrap">
         <table className="rm-table">
           <thead>
             <tr>
+              <th>
+                <input
+                  type="checkbox"
+                  checked={allPageSelected}
+                  onChange={togglePage}
+                  aria-label={t("console.verifications.exportSelection").replace("{n}", String(pageIds.length))}
+                />
+              </th>
               <th>{t("console.verifications.applicant")}</th>
               <th>{t("console.verifications.email")}</th>
               <th>{t("console.verifications.integration")}</th>
@@ -155,6 +245,7 @@ export function IdentityTable({
               <th>{t("console.verifications.id")}</th>
             </tr>
             <tr className="rm-rich-table-filters">
+              <th></th>
               <th>
                 <input
                   type="search"
@@ -227,7 +318,7 @@ export function IdentityTable({
           <tbody>
             {pageRows.length === 0 ? (
               <tr>
-                <td colSpan={6} className="rm-rich-table-empty">
+                <td colSpan={7} className="rm-rich-table-empty">
                   {items.length === 0 ? t("console.verifications.empty") : t("console.verifications.emptyFiltered")}
                 </td>
               </tr>
@@ -246,6 +337,14 @@ export function IdentityTable({
                     }
                   }}
                 >
+                  <td onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      checked={selected.has(row.item.id)}
+                      onChange={() => toggle(row.item.id)}
+                      aria-label={row.applicant}
+                    />
+                  </td>
                   <td>{row.applicant}</td>
                   <td>{row.email}</td>
                   <td>

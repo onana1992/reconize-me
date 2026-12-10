@@ -3,6 +3,7 @@ package com.kyc.repositories;
 import com.kyc.entities.Verification;
 import com.kyc.enums.VerificationStatus;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -59,4 +60,17 @@ public interface VerificationRepository extends JpaRepository<Verification, UUID
             group by i.mode
             """)
     List<Object[]> countByIntegrationMode(@Param("org") UUID organizationId);
+
+    @Query(
+            """
+            select v from Verification v
+            where v.organizationId = :org
+              and (:integrationId is null or v.integrationId = :integrationId)
+              and v.id in :ids
+            order by v.createdAt asc, v.id asc
+            """)
+    List<Verification> findOwnedForExport(
+            @Param("org") UUID organizationId,
+            @Param("integrationId") UUID integrationId,
+            @Param("ids") Collection<UUID> ids);
 }

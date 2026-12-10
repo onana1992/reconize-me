@@ -130,10 +130,22 @@ public final class FieldNormalizer {
             validation.add(new ValidationIssue(
                     rule.level().name(), rule.code(), rule.severity().name(), matcher.group(1)));
         }
-        LocalDate expiration = dates.get("expirationDate");
-        if (expiration != null && expiration.isBefore(today)) {
-            validation.add(new ValidationIssue("L3", "document_expired", "ERROR", "expirationDate"));
+        if (expectsExpiration(edition)) {
+            LocalDate expiration = dates.get("expirationDate");
+            if (expiration == null || !expiration.isAfter(today)) {
+                validation.add(new ValidationIssue("L3", "document_expired", "ERROR", "expirationDate"));
+            }
         }
+    }
+
+    /** La date doit être postérieure au jour de la vérification. Absente ou illisible, elle est expirée. */
+    private static boolean expectsExpiration(SchemaEdition edition) {
+        for (FieldDef field : edition.fields()) {
+            if ("expirationDate".equals(field.name())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean compare(LocalDate left, String operator, LocalDate right) {

@@ -4,6 +4,7 @@ import com.kyc.dto.documentia.MrzReport;
 import com.kyc.dto.documentia.NormalizedField;
 import com.kyc.dto.documentia.ParsedDocument;
 import com.kyc.dto.documentia.ValidationIssue;
+import com.kyc.enums.MrzFormat;
 import com.kyc.ports.DocumentAiPort.DocumentSignals;
 import com.kyc.services.IdvDecisionEngine;
 import com.kyc.services.IdvDecisionEngine.VisionFacts;
@@ -73,6 +74,7 @@ public final class DocumentValidator {
         boolean wrongSide = contains(issues, "document_side_mismatch");
         boolean missing = missing(fields);
         boolean mrzFailed = mrzFailed(mrz);
+        boolean mrzRefusal = mrzFailed && edition != null && edition.mrzFormat() == MrzFormat.TD3;
         boolean lowOcr = lowOcr(edition, fields, ocrReviewAt);
         boolean suspicious = suspicious(issues);
         boolean hasError = issues.stream().anyMatch(issue -> "ERROR".equals(issue.severity()));
@@ -88,6 +90,7 @@ public final class DocumentValidator {
                 wrongSide,
                 missing,
                 mrzFailed,
+                mrzRefusal,
                 lowOcr,
                 suspicious,
                 null,

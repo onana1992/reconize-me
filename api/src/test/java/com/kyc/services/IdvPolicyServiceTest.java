@@ -98,6 +98,11 @@ class IdvPolicyServiceTest {
         ApiException sandbox = assertThrows(
                 ApiException.class, () -> policies.publish(organizationId, UUID.randomUUID(), sameAs(platform, test.getId())));
         assertEquals("invalid", sandbox.details().get(0).code());
+
+        ApiException reviewExpiry = assertThrows(
+                ApiException.class, () -> policies.publish(organizationId, UUID.randomUUID(), withExpiredReview(platform, live.getId())));
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, reviewExpiry.status());
+        assertTrue(reviewExpiry.details().stream().anyMatch(detail -> "expired_outcome".equals(detail.field()) && "not_allowed".equals(detail.code())));
     }
 
     private static PublishIdvPolicyRequest sameAs(IdvPolicyResponse policy, UUID integrationId) {
@@ -116,6 +121,23 @@ class IdvPolicyServiceTest {
                         policy.flow().maxLivenessAttempts()),
                 new PublishIdvPolicyRequest.Screening(policy.screening().enabled(), policy.screening().onMatch()),
                 new PublishIdvPolicyRequest.Enrollment(policy.enrollment().enabled()),
+                integrationId);
+    }
+
+    private static PublishIdvPolicyRequest withExpiredReview(IdvPolicyResponse policy, UUID integrationId) {
+        PublishIdvPolicyRequest base = sameAs(policy, integrationId);
+        return new PublishIdvPolicyRequest(
+                new PublishIdvPolicyRequest.Profile(
+                        "REVIEW",
+                        base.profile().attemptsOutcome(),
+                        base.profile().ocrReviewAt(),
+                        base.profile().livenessPassAt(),
+                        base.profile().faceMatchFailAt(),
+                        base.profile().faceMatchPassAt()),
+                base.documentCodes(),
+                base.flow(),
+                base.screening(),
+                base.enrollment(),
                 integrationId);
     }
 

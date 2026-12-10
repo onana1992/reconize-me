@@ -393,12 +393,19 @@ export type Verification = {
     }[] | null;
   } | null;
   rules_version?: string | null;
+  decided_at?: string | null;
+  retained_until?: string | null;
+  verification_method?: string | null;
+  vision_version?: string | null;
+  bio_version?: string | null;
   policy_version?: number | null;
   signals?: { code: string; outcome: string; score?: number | null }[] | null;
   authenticity_verdict?: string | null;
   authenticity_document_id?: string | null;
   authenticity_version?: string | null;
   authenticity_score?: number | null;
+  face_confirmed_by?: string | null;
+  face_confirmed_at?: string | null;
   extracted_identity?: {
     first_name?: string;
     last_name?: string;
@@ -407,6 +414,7 @@ export type Verification = {
     document_code?: string;
     document_country?: string;
     document_number?: string;
+    issuing_jurisdiction?: string;
   } | null;
   created_at: string;
   updated_at: string;

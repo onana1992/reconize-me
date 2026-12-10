@@ -1,6 +1,7 @@
 package com.kyc.controllers;
 
 import com.kyc.dto.idv.CreateVerificationRequest;
+import com.kyc.dto.idv.DossierExportRequest;
 import com.kyc.dto.idv.MediaUrlResponse;
 import com.kyc.dto.idv.ReviewRequest;
 import com.kyc.dto.idv.VerificationListResponse;
@@ -8,11 +9,15 @@ import com.kyc.dto.idv.VerificationResponse;
 import com.kyc.enums.ProductCode;
 import com.kyc.security.ApiPrincipal;
 import com.kyc.security.CurrentApiKey;
+import com.kyc.services.DossierExportService;
 import com.kyc.services.IntegrationService;
 import com.kyc.services.VerificationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.Instant;
 import java.util.UUID;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,10 +35,13 @@ public class VerificationsController {
 
     private final VerificationService verifications;
     private final IntegrationService integrations;
+    private final DossierExportService dossiers;
 
-    public VerificationsController(VerificationService verifications, IntegrationService integrations) {
+    public VerificationsController(
+            VerificationService verifications, IntegrationService integrations, DossierExportService dossiers) {
         this.verifications = verifications;
         this.integrations = integrations;
+        this.dossiers = dossiers;
     }
 
     @PostMapping
@@ -57,6 +65,21 @@ public class VerificationsController {
         ApiPrincipal principal = CurrentApiKey.require();
         integrations.requireProduct(principal.organizationId(), principal.integrationId(), ProductCode.IDENTITY);
         return verifications.list(principal.organizationId(), status, principal.integrationId(), cursor, limit);
+    }
+
+    @PostMapping("/export")
+    @Operation(summary = "Exporter les dossiers encore conservés, JSON et captures")
+    public ResponseEntity<byte[]> export(@RequestBody(required = false) DossierExportRequest body) {
+        ApiPrincipal principal = CurrentApiKey.require();
+        integrations.requireProduct(principal.organizationId(), principal.integrationId(), ProductCode.IDENTITY);
+        DossierExportService.Archive archive = dossiers.archive(
+                principal.organizationId(),
+                principal.integrationId(),
+                "api_key",
+                principal.apiKeyId(),
+                body,
+                Instant.now());
+        return zip(archive);
     }
 
     @GetMapping("/{id}")
@@ -90,5 +113,13 @@ public class VerificationsController {
         ApiPrincipal principal = CurrentApiKey.require();
         integrations.requireProduct(principal.organizationId(), principal.integrationId(), ProductCode.IDENTITY);
         return verifications.mediaUrl(principal.organizationId(), id, kind);
+    }
+
+    private static ResponseEntity<byte[]> zip(DossierExportService.Archive archive) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("application/zip"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + archive.filename() + "\"")
+                .header("X-Dossier-Absent-Count", String.valueOf(archive.absentCount()))
+                .body(archive.body());
     }
 }

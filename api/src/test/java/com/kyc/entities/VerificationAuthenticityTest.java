@@ -2,7 +2,6 @@ package com.kyc.entities;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -18,12 +17,22 @@ class VerificationAuthenticityTest {
         assertEquals("template-1", verification.getAuthenticityVersion());
         assertEquals("QUEBEC_DRIVER_LICENSE:2024:BACK", verification.getAuthenticityDocumentId());
         assertEquals(0.85, verification.getAuthenticityScore(), 0.0001);
+        assertTrue(verification.authenticityAccepted());
         assertFalse(verification.authenticityBlocksApproval());
 
         verification.recordAuthenticity("suspect", "QUEBEC_DRIVER_LICENSE:2024:FRONT", null, 0);
 
-        assertNull(verification.getAuthenticityVersion());
+        assertEquals("template-1", verification.getAuthenticityVersion());
         assertEquals(0.85, verification.getAuthenticityScore(), 0.0001);
+        assertFalse(verification.authenticityAccepted());
         assertTrue(verification.authenticityBlocksApproval());
+    }
+
+    @Test
+    void aMissingVerdictIsNotAcceptedAndDoesNotCountAsAFailure() {
+        Verification verification = new Verification();
+
+        assertFalse(verification.authenticityAccepted());
+        assertFalse(verification.authenticityBlocksApproval());
     }
 }

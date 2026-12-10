@@ -65,7 +65,7 @@ public final class QcAnalyzeIdMapper {
                     "unknown", "ZZ", null, false, false, false, null, null, null, null, null, PROVIDER);
         }
 
-        boolean expired = expirationDate != null && expirationDate.isBefore(LocalDate.now(clock));
+        boolean expired = expirationDate == null || !expirationDate.isAfter(LocalDate.now(clock));
         return new DocumentSignals(
                 "driving_license",
                 "CA",
