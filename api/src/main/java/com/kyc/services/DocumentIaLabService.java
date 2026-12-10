@@ -463,6 +463,7 @@ public class DocumentIaLabService {
                 facts.wrongSide(),
                 facts.missingRequired(),
                 facts.mrzFailed(),
+                facts.mrzRefusal(),
                 facts.lowOcr(),
                 facts.suspicious(),
                 band,

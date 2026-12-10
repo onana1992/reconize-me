@@ -102,7 +102,7 @@ class ExpiredLiveTest {
     }
 
     @Test
-    void expiredReviewAsksForTheBackThenStaysReview() throws Exception {
+    void aStoredReviewPolicyStillDeclinesAnExpiredPermit() throws Exception {
         UUID organizationId = IdvSupport.seedLive(
                 organizations, integrations, apiKeys, credits, passwordEncoder, REVIEW_KEY, "Exp Review Co", "exp-review");
         Integration integration = integrations.findByOrganizationIdOrderByCreatedAtAsc(organizationId).get(0);
@@ -134,22 +134,18 @@ class ExpiredLiveTest {
         IdvSupport.flow(mockMvc, token);
         IdvSupport.acceptConsent(mockMvc, token);
 
-        var front = IdvSupport.captureDocument(mockMvc, token, IdvSupport.sharpPng());
-        assertEquals(true, front.path("accepted").asBoolean());
-        assertEquals("capture_document_back", front.path("next").asText());
-
-        var back = IdvSupport.captureDocumentBack(mockMvc, token, IdvSupport.sharpPng());
-        assertEquals("liveness", back.path("next").asText());
-        var done = IdvSupport.completeLiveness(mockMvc, token);
-        assertEquals("review", done.path("status").asText());
+        var first = IdvSupport.captureDocument(mockMvc, token, IdvSupport.sharpPng());
+        assertEquals("recapture_requested", first.path("status").asText());
+        assertEquals("document_expired", first.path("reason").asText());
+        var done = IdvSupport.captureDocument(mockMvc, token, IdvSupport.sharpPng());
+        assertEquals("declined", done.path("status").asText());
         assertEquals("done", done.path("next").asText());
+        assertEquals("document_expired", done.path("reason").asText());
 
         mockMvc.perform(get("/v1/verifications/" + id).header("Authorization", "Bearer " + REVIEW_KEY))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.decision").value("review"))
-                .andExpect(jsonPath("$.decision_reasons[0]").value("document_expired"))
-                .andExpect(jsonPath("$.decision_reasons[1]").value("liveness_pass"))
-                .andExpect(jsonPath("$.decision_reasons[2]").value("face_match_pass"));
+                .andExpect(jsonPath("$.decision").value("declined"))
+                .andExpect(jsonPath("$.decision_reasons[0]").value("document_expired"));
     }
 
     @Test

@@ -15,11 +15,12 @@ class IdvDecisionProfileTest {
     private final IdvDecisionEngine engine = new IdvDecisionEngine();
 
     @Test
-    void expiredCanStayInReview() {
+    void expiredIsDeclinedEvenWhenThePolicySaysReview() {
         DecisionProfile profile = new DecisionProfile(VerificationDecision.REVIEW, 0.70, 0.80, 0.75, 0.90);
         var verdict = engine.decideVision(null, clean(true), profile, false);
-        assertEquals("REVIEW", verdict.issue());
-        assertEquals(VerificationDecision.REVIEW, verdict.result().decision());
+        assertEquals("REJECT", verdict.issue());
+        assertEquals(VerificationDecision.DECLINED, verdict.result().decision());
+        assertEquals("document_expired", verdict.result().reasons().get(0));
     }
 
     @Test
@@ -40,6 +41,6 @@ class IdvDecisionProfileTest {
     }
 
     private static VisionFacts clean(boolean expired) {
-        return new VisionFacts(true, null, expired, false, false, false, false, false, false, "HIGH_CONFIDENCE", false, false, Map.of());
+        return new VisionFacts(true, null, expired, false, false, false, false, false, false, false, "HIGH_CONFIDENCE", false, false, Map.of());
     }
 }

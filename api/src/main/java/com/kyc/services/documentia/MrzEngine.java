@@ -55,10 +55,12 @@ public final class MrzEngine {
                     normalization.validation(),
                     new MrzReport("NONE", "NOT_APPLICABLE", List.of(), List.of(), null));
         }
+        boolean td3 = edition.mrzFormat() == MrzFormat.TD3;
+        String severity = td3 ? "ERROR" : "WARNING";
         List<String> lines = find(document, edition, normalization.fields());
         if (lines == null) {
             List<ValidationIssue> validation = new ArrayList<>(normalization.validation());
-            validation.add(new ValidationIssue("L4", "mrz_unavailable", "WARNING", "mrz"));
+            validation.add(new ValidationIssue("L4", "mrz_unavailable", severity, "mrz"));
             return new Outcome(
                     normalization.fields(),
                     List.copyOf(validation),
@@ -67,6 +69,7 @@ public final class MrzEngine {
         Reading reading = accept(edition.mrzFormat(), lines);
         List<NormalizedField> fields = new ArrayList<>();
         List<ValidationIssue> validation = new ArrayList<>(normalization.validation());
+        boolean mismatch = false;
         if (reading.valid()) {
             for (NormalizedField field : normalization.fields()) {
                 String mrzKey = mrzKey(field.field(), reading, today);
@@ -93,19 +96,23 @@ public final class MrzEngine {
                             field.confidence(),
                             "MRZ".equals(field.source()) ? "MRZ" : "VISUAL_AND_MRZ",
                             field.validationStatus()));
+                } else if (td3) {
+                    mismatch = true;
+                    fields.add(fromMrz(field, mrzKey, "MISMATCH"));
+                    validation.add(new ValidationIssue("L4", "mrz_mismatch", "ERROR", field.field()));
                 } else {
                     fields.add(fromMrz(field, mrzKey));
                 }
             }
         } else {
             fields.addAll(normalization.fields());
-            validation.add(new ValidationIssue("L4", "mrz_check_digit_failed", "WARNING", "mrz"));
+            validation.add(new ValidationIssue("L4", "mrz_check_digit_failed", severity, "mrz"));
         }
         if (reading.valid()) {
             alignExpiry(fields, validation, reading, today);
         }
-        double score = reading.valid() ? 1.0 : 0.4;
-        String status = reading.valid() ? "VALID" : "FAILED";
+        String status = !reading.valid() ? "FAILED" : mismatch ? "MISMATCH" : "VALID";
+        double score = "VALID".equals(status) ? 1.0 : 0.4;
         return new Outcome(
                 List.copyOf(fields),
                 List.copyOf(validation),
@@ -346,13 +353,20 @@ public final class MrzEngine {
             return;
         }
         validation.removeIf(issue -> "document_expired".equals(issue.code()));
-        if (expiry.isBefore(today)) {
+        if (!expiry.isAfter(today)) {
             validation.add(new ValidationIssue("L3", "document_expired", "ERROR", "expirationDate"));
         }
     }
 
     /** La bande aux chiffres de contrôle valides remplace la lecture visuelle divergente. */
     private static NormalizedField fromMrz(NormalizedField field, String mrzKey) {
+        return fromMrz(field, mrzKey, "VALID");
+    }
+
+    /**
+     * Un TD3 garde la valeur MRZ et marque l'écart. Le statut VALID ne dit pas que la pièce est authentique.
+     */
+    private static NormalizedField fromMrz(NormalizedField field, String mrzKey, String validationStatus) {
         return new NormalizedField(
                 field.field(),
                 mrzKey,
@@ -360,7 +374,7 @@ public final class MrzEngine {
                 mrzKey,
                 field.confidence(),
                 "MRZ",
-                "VALID");
+                validationStatus);
     }
 
     private static boolean nameOrDate(String field) {

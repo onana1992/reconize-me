@@ -14,10 +14,12 @@ import com.kyc.entities.IdempotencyKey;
 import com.kyc.entities.Integration;
 import com.kyc.entities.Verification;
 import com.kyc.entities.VerificationMedia;
+import com.kyc.entities.VerificationSignal;
 import com.kyc.enums.Enums;
 import com.kyc.enums.IntegrationMode;
 import com.kyc.enums.MediaKind;
 import com.kyc.enums.MediaStatus;
+import com.kyc.enums.SignalOutcome;
 import com.kyc.enums.VerificationDecision;
 import com.kyc.enums.VerificationStatus;
 import com.kyc.ports.HostedTokenStore;
@@ -53,6 +55,14 @@ public class VerificationService {
 
     private static final TypeReference<Map<String, Object>> MAP = new TypeReference<>() {};
     private static final TypeReference<List<String>> STRINGS = new TypeReference<>() {};
+    /** Preuves qu'une revue ne peut pas remplacer. La zone grise de similarité n'en fait pas partie. */
+    private static final Set<String> UNWAIVABLE = Set.of(
+            "document_expired",
+            "SUSPICIOUS_INDICATOR",
+            "MRZ_MISMATCH",
+            "unsupported_document",
+            "DOCUMENT_UNKNOWN",
+            "document_identity_incomplete");
 
     private final VerificationRepository verifications;
     private final IdempotencyKeyRepository idempotencyKeys;
@@ -263,12 +273,65 @@ public class VerificationService {
         if (parsed == VerificationDecision.APPROVED && verification.authenticityBlocksApproval()) {
             throw ApiException.conflict("invalid_status", "Authenticity blocks approval");
         }
+        if (parsed == VerificationDecision.APPROVED) {
+            assertApprovable(verification);
+        }
         Instant now = Instant.now();
-        verification.applyReview(parsed, now);
+        UUID confirmedBy = parsed == VerificationDecision.APPROVED && faceNeedsConfirmation(verification) ? actorId : null;
+        verification.applyReview(parsed, now, confirmedBy);
         audit(organizationId, actorType, actorId, "verification.reviewed", "verification", id, "{\"decision\":\"" + Enums.json(parsed) + "\"}", now);
         webhookService.enqueueCompleted(verification, now);
         return toResponse(verification, true);
     }
+
+    /** Une approbation humaine ne comble pas une preuve absente. La similarité grise, elle, peut être confirmée. */
+    private void assertApprovable(Verification verification) {
+        if (!verification.authenticityAccepted()) {
+            throw ApiException.conflict("approval_blocked", "A missing proof cannot be approved");
+        }
+        if (!IdvDecisionEngine.dossierComplete(parseMap(verification.getExtractedIdentity()))) {
+            throw ApiException.conflict("approval_blocked", "A missing proof cannot be approved");
+        }
+        List<String> reasons = parseStrings(verification.getDecisionReasons());
+        if (reasons != null) {
+            for (String reason : reasons) {
+                if (UNWAIVABLE.contains(reason)) {
+                    throw ApiException.conflict("approval_blocked", "A missing proof cannot be approved");
+                }
+            }
+        }
+        FaceReading face = readFace(verification.getId());
+        double failAt = policies.applied(verification.getPolicyId()).profile().faceMatchFailAt();
+        if (!face.livenessPass() || face.score() == null || face.score() < failAt) {
+            throw ApiException.conflict("approval_blocked", "Presence and face match are required");
+        }
+    }
+
+    private boolean faceNeedsConfirmation(Verification verification) {
+        FaceReading face = readFace(verification.getId());
+        var profile = policies.applied(verification.getPolicyId()).profile();
+        return face.score() != null
+                && face.score() >= profile.faceMatchFailAt()
+                && face.score() < profile.faceMatchPassAt();
+    }
+
+    private FaceReading readFace(UUID verificationId) {
+        boolean liveness = false;
+        Double score = null;
+        for (VerificationSignal signal : signals.findByVerificationIdOrderByCreatedAtAsc(verificationId)) {
+            if ("liveness_pass".equals(signal.getCode()) && signal.getOutcome() == SignalOutcome.PASS) {
+                liveness = true;
+            } else if ("liveness_fail".equals(signal.getCode())) {
+                liveness = false;
+            }
+            if (signal.getCode() != null && signal.getCode().startsWith("face_match_")) {
+                score = signal.getScore();
+            }
+        }
+        return new FaceReading(liveness, score);
+    }
+
+    private record FaceReading(boolean livenessPass, Double score) {}
 
     @Transactional(readOnly = true)
     public MediaUrlResponse mediaUrl(UUID organizationId, UUID id, String kind) {
@@ -334,12 +397,19 @@ public class VerificationService {
                 Enums.json(verification.getDecision()),
                 parseStrings(verification.getDecisionReasons()),
                 verification.getRulesVersion(),
+                verification.getDecidedAt(),
+                verification.getRetainedUntil(),
+                verification.getVerificationMethod(),
+                verification.getVisionVersion(),
+                verification.getBioVersion(),
                 verification.getPolicyVersion(),
                 signalItems.isEmpty() ? null : signalItems,
                 detail ? verification.getAuthenticityVerdict() : null,
                 detail ? verification.getAuthenticityDocumentId() : null,
                 detail ? verification.getAuthenticityVersion() : null,
                 detail ? verification.getAuthenticityScore() : null,
+                detail ? verification.getFaceConfirmedBy() : null,
+                detail ? verification.getFaceConfirmedAt() : null,
                 extracted,
                 verification.getAmlScreeningId(),
                 screeningOf(verification),

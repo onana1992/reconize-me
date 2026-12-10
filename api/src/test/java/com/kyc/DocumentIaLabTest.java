@@ -370,13 +370,11 @@ class DocumentIaLabTest {
     }
 
     @Test
-    void passportTd3IsOutsideTheCatalog() throws Exception {
+    void passportTd3FixtureIsGone() throws Exception {
         mockMvc.perform(post("/v1/document-ia/fixtures/passport-td3")
                         .param("until", "parse")
                         .header("Authorization", "Bearer " + TEST))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.stoppedAt").value("parse"))
-                .andExpect(jsonPath("$.parsed.classification.code").value("UNKNOWN"));
+                .andExpect(status().isNotFound());
     }
 
     @Test

@@ -16,6 +16,9 @@ public class IdvDecisionEngine {
     public static final String LIVE_RULES_VERSION = "m5-1";
     public static final String VISION_RULES_VERSION = "vision-1";
     public static final String BIO_RULES_VERSION = "bio-1";
+    public static final String AUTHENTICITY_RULES_VERSION = "template-1";
+    /** Méthode CANAFE : pièce avec photo, personne non présente. */
+    public static final String VERIFICATION_METHOD = "photo_id_remote";
     public static final double LOW_OCR_CONFIDENCE = 0.70;
 
     public static final double FACE_MATCH_FAIL = 0.75;
@@ -240,7 +243,6 @@ public class IdvDecisionEngine {
 
     public VisionVerdict decideVision(
             DocumentSignals document, VisionFacts facts, DecisionProfile profile, boolean outsideCorridor) {
-        DecisionProfile bounds = profile == null ? DecisionProfile.platform() : profile;
         Map<String, Object> identity = facts.extractedIdentity() == null || facts.extractedIdentity().isEmpty()
                 ? (document == null ? Map.of() : extracted(document))
                 : facts.extractedIdentity();
@@ -257,8 +259,7 @@ public class IdvDecisionEngine {
             reasons.add("DOCUMENT_SIDE_MISMATCH");
         }
         if (facts.expired()) {
-            String expiredIssue = bounds.expiredOutcome() == VerificationDecision.REVIEW ? "REVIEW" : "REJECT";
-            issue = issue == null ? expiredIssue : issue;
+            issue = issue == null ? "REJECT" : issue;
             reasons.add("document_expired");
         }
         if (facts.unknown()) {
@@ -269,11 +270,17 @@ public class IdvDecisionEngine {
             issue = issue == null ? "REJECT" : issue;
             reasons.add("unsupported_document");
         }
+        if (facts.mrzFailed() && facts.mrzRefusal() && !"RECAPTURE".equals(issue)) {
+            if (issue == null || "REVIEW".equals(issue)) {
+                issue = "REJECT";
+            }
+            reasons.add("MRZ_MISMATCH");
+        }
         if (facts.missingRequired()) {
             issue = issue == null ? "REVIEW" : issue;
             reasons.add("MISSING_REQUIRED_FIELD");
         }
-        if (facts.mrzFailed()) {
+        if (facts.mrzFailed() && !facts.mrzRefusal()) {
             issue = issue == null ? "REVIEW" : issue;
             reasons.add("MRZ_MISMATCH");
         }
@@ -315,6 +322,7 @@ public class IdvDecisionEngine {
             boolean wrongSide,
             boolean missingRequired,
             boolean mrzFailed,
+            boolean mrzRefusal,
             boolean lowOcr,
             boolean suspicious,
             String band,
@@ -359,6 +367,21 @@ public class IdvDecisionEngine {
         return value == null || value.isBlank();
     }
 
+    /** Numéro, type et autorité de délivrance exigés pour approuver. */
+    public static boolean dossierComplete(Map<String, Object> identity) {
+        return present(identity, "document_number")
+                && present(identity, "document_type")
+                && present(identity, "issuing_jurisdiction");
+    }
+
+    private static boolean present(Map<String, Object> identity, String key) {
+        if (identity == null) {
+            return false;
+        }
+        Object value = identity.get(key);
+        return value instanceof String text && !text.isBlank();
+    }
+
     private static Result declined(String reason) {
         return new Result(
                 VerificationDecision.DECLINED,
@@ -380,7 +403,9 @@ public class IdvDecisionEngine {
                 "document_country",
                 "FR",
                 "document_number",
-                "XX0000000");
+                "XX0000000",
+                "issuing_jurisdiction",
+                "FR");
     }
 
     private static Map<String, Object> noraIdentity() {
@@ -396,6 +421,8 @@ public class IdvDecisionEngine {
                 "document_country",
                 "FR",
                 "document_number",
-                "FR000NORA");
+                "FR000NORA",
+                "issuing_jurisdiction",
+                "FR");
     }
 }

@@ -111,11 +111,14 @@ public class AuthenticitySession {
     }
 
     /**
-     * Le document IA a déjà approuvé la lecture. Le verdict visuel peut encore refuser,
-     * envoyer en revue, ou laisser passer.
+     * La lecture est approuvée ou déjà en revue. Le verdict visuel peut encore refuser,
+     * tenir en revue, ou laisser passer. Un refus d'authenticité ne devient pas une revue.
      */
     public Result apply(Result document, String verdict) {
-        if (document == null || document.decision() != VerificationDecision.APPROVED || verdict == null) {
+        if (document == null
+                || verdict == null
+                || (document.decision() != VerificationDecision.APPROVED
+                        && document.decision() != VerificationDecision.REVIEW)) {
             return document;
         }
         return switch (verdict) {

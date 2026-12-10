@@ -57,6 +57,7 @@ import com.kyc.web.ApiException;
 import com.kyc.web.ErrorDetail;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -589,15 +590,58 @@ public class HostedFlowService {
     private IdvDecisionEngine.Result storedDocument(Verification verification) {
         IdvPolicyService.Applied applied = applied(verification);
         IdvDecisionEngine.Result front = storedOrUnavailable(verification.getId(), "FRONT", applied);
-        if (front.decision() != VerificationDecision.APPROVED || !verification.isDocumentBackRequired()) {
+        if (!verification.isDocumentBackRequired()
+                || (front.decision() != VerificationDecision.APPROVED
+                        && front.decision() != VerificationDecision.REVIEW)) {
             return front;
         }
-        IdvDecisionEngine.Result back = storedBack(verification.getId(), applied);
+        return withBack(front, storedBack(verification.getId(), applied));
+    }
+
+    /** Le verso refusé arrête. Une revue du recto garde ses motifs si le verso n'est pas approuvé. */
+    private static IdvDecisionEngine.Result withBack(
+            IdvDecisionEngine.Result front, IdvDecisionEngine.Result back) {
+        if (back == null) {
+            return front;
+        }
+        Map<String, Object> identity = front.extractedIdentity() == null || front.extractedIdentity().isEmpty()
+                ? back.extractedIdentity()
+                : front.extractedIdentity();
+        if (back.decision() == VerificationDecision.DECLINED) {
+            return new IdvDecisionEngine.Result(
+                    VerificationDecision.DECLINED, back.reasons(), back.signals(), identity);
+        }
         if (back.decision() == VerificationDecision.APPROVED) {
             return front;
         }
-        VerificationDecision decision = back.decision() == null ? VerificationDecision.REVIEW : back.decision();
-        return new IdvDecisionEngine.Result(decision, back.reasons(), back.signals(), front.extractedIdentity());
+        IdvDecisionEngine.Result reviewBack = back.decision() == null
+                ? new IdvDecisionEngine.Result(
+                        VerificationDecision.REVIEW, back.reasons(), back.signals(), back.extractedIdentity())
+                : back;
+        if (front.decision() == VerificationDecision.REVIEW) {
+            List<String> reasons = new ArrayList<>();
+            if (front.reasons() != null) {
+                reasons.addAll(front.reasons());
+            }
+            if (reviewBack.reasons() != null) {
+                for (String reason : reviewBack.reasons()) {
+                    if (!reasons.contains(reason)) {
+                        reasons.add(reason);
+                    }
+                }
+            }
+            List<IdvDecisionEngine.Signal> signals = new ArrayList<>();
+            if (front.signals() != null) {
+                signals.addAll(front.signals());
+            }
+            if (reviewBack.signals() != null) {
+                signals.addAll(reviewBack.signals());
+            }
+            return new IdvDecisionEngine.Result(
+                    VerificationDecision.REVIEW, List.copyOf(reasons), List.copyOf(signals), identity);
+        }
+        return new IdvDecisionEngine.Result(
+                VerificationDecision.REVIEW, reviewBack.reasons(), reviewBack.signals(), identity);
     }
 
     private IdvDecisionEngine.Result storedBack(UUID verificationId, IdvPolicyService.Applied applied) {
@@ -621,6 +665,7 @@ public class HostedFlowService {
     }
 
     private void commit(Loaded loaded, IdvDecisionEngine.Result result, String rulesVersion, Instant now) {
+        result = holdIncomplete(result);
         Verification verification = loaded.verification();
         String reasons;
         String extracted;
@@ -653,6 +698,29 @@ public class HostedFlowService {
         webhookService.enqueueCompleted(verification, now);
     }
 
+    /** Une approbation sans numéro, type ou autorité reste une revue. */
+    private static IdvDecisionEngine.Result holdIncomplete(IdvDecisionEngine.Result result) {
+        if (result == null
+                || result.decision() != VerificationDecision.APPROVED
+                || IdvDecisionEngine.dossierComplete(result.extractedIdentity())) {
+            return result;
+        }
+        List<String> reasons = new ArrayList<>();
+        reasons.add("document_identity_incomplete");
+        if (result.reasons() != null) {
+            for (String reason : result.reasons()) {
+                if (!reasons.contains(reason)) {
+                    reasons.add(reason);
+                }
+            }
+        }
+        return new IdvDecisionEngine.Result(
+                VerificationDecision.REVIEW,
+                List.copyOf(reasons),
+                result.signals() == null ? List.of() : result.signals(),
+                result.extractedIdentity() == null ? Map.of() : result.extractedIdentity());
+    }
+
     private IdvDecisionEngine.Result decideLive(UUID verificationId, byte[] documentBytes, byte[] selfieBytes, Instant now) {
         try {
             Verification verification = verifications.findById(verificationId).orElse(null);
@@ -665,17 +733,10 @@ public class HostedFlowService {
             if (!faceFollows(document)) {
                 return document;
             }
-            if (verification != null
-                    && verification.isDocumentBackRequired()
-                    && document.decision() == VerificationDecision.APPROVED) {
-                IdvDecisionEngine.Result back = storedBack(verificationId, applied);
-                if (back.decision() == VerificationDecision.DECLINED) {
-                    return new IdvDecisionEngine.Result(
-                            VerificationDecision.DECLINED, back.reasons(), back.signals(), document.extractedIdentity());
-                }
-                if (back.decision() != VerificationDecision.APPROVED) {
-                    document = new IdvDecisionEngine.Result(
-                            VerificationDecision.REVIEW, back.reasons(), back.signals(), document.extractedIdentity());
+            if (verification != null && verification.isDocumentBackRequired() && faceFollows(document)) {
+                document = withBack(document, storedBack(verificationId, applied));
+                if (!faceFollows(document)) {
+                    return document;
                 }
             }
             BiometricAiPort.BiometricSignals bioSignals =
@@ -732,7 +793,8 @@ public class HostedFlowService {
         if (result == null || unknownFront(loaded)) {
             return false;
         }
-        boolean collectBack = result.decision() == VerificationDecision.APPROVED || expiredReview(result, applied);
+        boolean collectBack =
+                result.decision() == VerificationDecision.APPROVED || reviewContinuesToFace(result);
         if (!collectBack) {
             return false;
         }
@@ -740,18 +802,19 @@ public class HostedFlowService {
         return code instanceof String value && schemas.hasActiveSide(value, "BACK");
     }
 
-    /** Recto expiré tenu en revue : le verso est demandé, le recto n'est pas repris. */
-    private static boolean expiredReview(IdvDecisionEngine.Result result, IdvPolicyService.Applied applied) {
-        if (result == null
-                || result.decision() != VerificationDecision.REVIEW
-                || applied == null
-                || applied.profile() == null
-                || applied.profile().expiredOutcome() != VerificationDecision.REVIEW) {
+    /**
+     * Pièce déjà lue, du bon type. Un champ ou l'authenticité peuvent la tenir en revue :
+     * le visage suit quand même. Un fournisseur muet ou une pièce hors corridor ne compte pas.
+     */
+    private static boolean reviewContinuesToFace(IdvDecisionEngine.Result result) {
+        if (result == null || result.decision() != VerificationDecision.REVIEW) {
             return false;
         }
-        return result.reasons() != null
-                && !result.reasons().isEmpty()
-                && "document_expired".equals(result.reasons().get(0));
+        List<String> reasons = result.reasons();
+        if (reasons == null) {
+            return true;
+        }
+        return !reasons.contains("provider_unavailable") && !reasons.contains("unsupported_document");
     }
 
     /** Un recto non reconnu termine la vérification, refusé. Le verso n'est pas demandé. */
@@ -802,11 +865,10 @@ public class HostedFlowService {
                 if (first != null || unknownRead(loaded, result)) {
                     return first;
                 }
-                if (expiredReview(result, applied)) {
-                    return null;
-                }
             }
-            if (result != null && result.decision() != VerificationDecision.APPROVED) {
+            if (result != null
+                    && result.decision() != VerificationDecision.APPROVED
+                    && !reviewContinuesToFace(result)) {
                 String reason = result.reasons() == null || result.reasons().isEmpty()
                         ? "LOW_CONFIDENCE"
                         : result.reasons().get(0);
@@ -817,8 +879,9 @@ public class HostedFlowService {
                 noteRetake(loaded, now, side, reason);
                 return retrySide(loaded, item, attempt, now, side, reason);
             }
-            if (result != null && result.decision() == VerificationDecision.APPROVED
-                    && ("FRONT".equals(side) || "BACK".equals(side))) {
+            if (result != null
+                    && ("FRONT".equals(side) || "BACK".equals(side))
+                    && (result.decision() == VerificationDecision.APPROVED || reviewContinuesToFace(result))) {
                 CompleteCaptureResponse visual = authenticityGate(loaded, item, attempt, now, side, image);
                 if (visual != null) {
                     return visual;

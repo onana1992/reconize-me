@@ -631,6 +631,7 @@ Le seuil est appliqué dans `IdvDecisionEngine`, pas dans l’adaptateur AWS. Un
 | `suspect` | Bloque l’approbation |
 | `unsupported` | Bloque l’approbation |
 | `a_verifier` | Bloque l’approbation |
+| absent | `applyReview(APPROVED)` refuse : preuve manquante. Le moteur n’en fait pas un refus `authenticity_failed` |
 
 ### 6.5 Politique, catalogue, produits voisins
 

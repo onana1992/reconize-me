@@ -12,7 +12,6 @@ type Outcome = "DECLINED" | "REVIEW";
 type ScreeningEffect = "ignore" | "review" | "block";
 
 type Draft = {
-  expired: Outcome;
   attempts: Outcome;
   ocr: string;
   liveness: string;
@@ -87,7 +86,7 @@ export function PolicyForm({
     const result = await publishPolicyAction({
       integration_id: integrationId,
       profile: {
-        expired_outcome: draft.expired,
+        expired_outcome: "DECLINED",
         attempts_outcome: draft.attempts,
         ocr_review_at: Number(draft.ocr),
         liveness_pass_at: Number(draft.liveness),
@@ -154,14 +153,10 @@ export function PolicyForm({
             <p>{t("console.rules.fixedChain")}</p>
           </div>
           <div className="rm-rules-outcomes">
-            <OutcomeField
-              label={t("console.rules.expired")}
-              value={draft.expired}
-              disabled={!canWrite}
-              declined={t("console.rules.declined")}
-              review={t("console.rules.review")}
-              onChange={(value) => setField("expired", value)}
-            />
+            <div className="rm-rules-outcome">
+              <span>{t("console.rules.expired")}</span>
+              <p>{t("console.rules.expiredFixed")}</p>
+            </div>
             <OutcomeField
               label={t("console.rules.attemptsOutcome")}
               value={draft.attempts}
@@ -687,7 +682,6 @@ function screeningEffect(policy: IdvPolicy): ScreeningEffect {
 
 function draftOf(policy: IdvPolicy): Draft {
   return {
-    expired: policy.profile.expired_outcome,
     attempts: policy.profile.attempts_outcome,
     ocr: String(policy.profile.ocr_review_at),
     liveness: String(policy.profile.liveness_pass_at),

@@ -57,6 +57,7 @@ export async function IdentityOverview({
       {canWrite && integrationItems.length === 0 ? (
         <p className="rm-hint">{t("console.verifications.noIntegrations")}</p>
       ) : null}
+      {canRead ? <p className="rm-hint">{t("console.verifications.retentionHint")}</p> : null}
       {filterId ? (
         <p className="rm-hint">
           {t("console.verifications.filteredTo").replace("{name}", filterName ?? filterId)}{" "}

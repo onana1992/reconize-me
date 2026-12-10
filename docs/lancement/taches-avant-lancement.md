@@ -31,10 +31,10 @@ Le lancement est prêt quand une approbation exige les quatre preuves, que le do
 
 ## 2. Verrouiller ce qu’une approbation signifie
 
-Un analyste ne peut déjà pas approuver un verdict d’authenticité `suspect`, `unsupported` ou `a_verifier`. Le reste du contrat n’est pas fermé.
+Un analyste ne peut approuver que si le verdict d’authenticité est `conforme`. Un verdict absent bloque cette approbation, sans devenir un refus du moteur. `suspect`, `unsupported` et `a_verifier` restent bloqués. Le reste du contrat n’est pas fermé.
 
 - Retirer `expired_outcome = REVIEW`. Une date expirée, illisible ou absente finit en refus `document_expired`. Une publication qui rouvre la revue répond `422`.
-- Faire refuser `applyReview(APPROVED)` si l’une de ces preuves manque : authenticité `conforme`, pièce en vigueur, liveness au-dessus du seuil, similarité au moins égale au seuil de refus (0,75). La zone grise 0,75–0,90 reste confirmable, avec le nom de l’analyste et l’heure.
+- Faire refuser `applyReview(APPROVED)` si l’une de ces preuves manque : pièce en vigueur, liveness au-dessus du seuil, similarité au moins égale au seuil de refus (0,75). La zone grise 0,75–0,90 reste confirmable, avec le nom de l’analyste et l’heure. L’authenticité `conforme` est déjà exigée.
 - Empêcher l’approbation, y compris humaine, quand un indicateur `possible_alteration`, `suspicious_text`, `suspicious_layout` ou `unexpected_document_structure` est présent, ou quand le numéro, le type ou l’autorité de délivrance manquent.
 - Ajouter les tests de verrouillage : pièce expirée, indicateur suspect, échec MRZ, liveness absent, visage absent. Aucun de ces cas ne finit `APPROVED`.
 

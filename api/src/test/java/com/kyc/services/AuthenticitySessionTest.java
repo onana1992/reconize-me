@@ -70,6 +70,18 @@ class AuthenticitySessionTest {
     }
 
     @Test
+    void aSuspectReviewIsStillDeclined() {
+        Result review = new Result(
+                VerificationDecision.REVIEW, List.of("LOW_OCR_CONFIDENCE"), List.of(), Map.of());
+
+        Result folded = session.apply(review, "suspect");
+
+        assertEquals(VerificationDecision.DECLINED, folded.decision());
+        assertEquals("authenticity_failed", folded.reasons().get(0));
+        assertTrue(folded.reasons().contains("LOW_OCR_CONFIDENCE"));
+    }
+
+    @Test
     void aBackWithoutATemplateIsSkipped() {
         Classification passport = new Classification("PASSPORT_TD3", "CA", "CA", "PASSPORT", "2024", "BACK", 0.9);
 
