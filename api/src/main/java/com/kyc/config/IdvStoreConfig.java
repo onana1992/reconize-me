@@ -5,7 +5,6 @@ import com.kyc.adapters.AwsBiometricAi;
 import com.kyc.adapters.AwsClientCredentials;
 import com.kyc.adapters.FilesystemObjectStorage;
 import com.kyc.adapters.InMemoryHostedTokenStore;
-import com.kyc.adapters.QcAnalyzeIdMapper;
 import com.kyc.adapters.RedisHostedTokenStore;
 import com.kyc.adapters.RekognitionCompareFacesClient;
 import com.kyc.adapters.RekognitionFaceLivenessClient;
@@ -13,9 +12,7 @@ import com.kyc.adapters.StsLivenessCredentials;
 import com.kyc.adapters.S3ObjectStorage;
 import com.kyc.adapters.StubBiometricAi;
 import com.kyc.adapters.StubDocumentAi;
-import com.kyc.adapters.TextractAnalyzeIdClient;
 import com.kyc.adapters.VisionDocumentAi;
-import com.kyc.ports.AnalyzeIdClient;
 import com.kyc.ports.BiometricAiPort;
 import com.kyc.ports.CompareFacesClient;
 import com.kyc.ports.DocumentAiPort;
@@ -87,30 +84,10 @@ public class IdvStoreConfig {
     }
 
     @Bean
-    public QcAnalyzeIdMapper qcAnalyzeIdMapper() {
-        return new QcAnalyzeIdMapper();
-    }
-
-    @Bean
-    @ConditionalOnProperty(prefix = "kyc.aws", name = "enabled", havingValue = "true")
-    @ConditionalOnMissingBean(AnalyzeIdClient.class)
-    public AnalyzeIdClient textractAnalyzeIdClient(KycProperties properties, ObjectMapper objectMapper) {
-        return new TextractAnalyzeIdClient(properties, objectMapper);
-    }
-
-    @Bean
     @ConditionalOnProperty(prefix = "kyc.aws", name = "enabled", havingValue = "true")
     @ConditionalOnMissingBean(CompareFacesClient.class)
     public CompareFacesClient rekognitionCompareFacesClient(KycProperties properties) {
         return new RekognitionCompareFacesClient(properties);
-    }
-
-    @Bean
-    @ConditionalOnMissingBean(AnalyzeIdClient.class)
-    public AnalyzeIdClient disabledAnalyzeIdClient() {
-        return image -> {
-            throw new ProviderUnavailableException("AWS AnalyzeID disabled (kyc.aws.enabled=false)");
-        };
     }
 
     @Bean

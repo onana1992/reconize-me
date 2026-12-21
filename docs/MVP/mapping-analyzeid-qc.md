@@ -1,5 +1,7 @@
 # Freeze mapping AnalyzeID — permis QC (D1)
 
+**Archive.** Ce mapping n’est plus utilisé. La fixture CI a été retirée avec l’ancien chemin de lecture.
+
 **Date :** 21 septembre 2026  
 **Décision :** **go AnalyzeID** (mapping figé sur clés ci-dessous ; pas de DetectText).  
 **Région AWS :** `ca-central-1` (propriété `kyc.aws.region`).  

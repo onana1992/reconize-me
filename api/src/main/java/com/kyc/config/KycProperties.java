@@ -68,18 +68,12 @@ public record KycProperties(
             @DefaultValue("false") boolean enabled,
             @DefaultValue("us-east-1") String region,
             @DefaultValue S3 s3,
-            @DefaultValue Textract textract,
             @DefaultValue Rekognition rekognition) {
 
         public record S3(
                 @DefaultValue("false") boolean enabled,
                 @DefaultValue("") String bucket,
                 @DefaultValue("") String keyPrefix,
-                @DefaultValue("") String accessKeyId,
-                @DefaultValue("") String secretAccessKey,
-                @DefaultValue("") String region) {}
-
-        public record Textract(
                 @DefaultValue("") String accessKeyId,
                 @DefaultValue("") String secretAccessKey,
                 @DefaultValue("") String region) {}

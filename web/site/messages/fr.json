@@ -103,7 +103,7 @@
       "title": "Nos traitements sous-traités, nommés",
       "note": "D’autres mettent ici les logos de leurs clients. Nous mettons la liste de ce que nous ne faisons pas nous-mêmes — c’est plus utile, et c’est vérifiable dans notre accord de traitement.",
       "items": [
-        { "role": "Lecture du document", "service": "AWS Textract AnalyzeID" },
+        { "role": "Lecture du document", "service": "OpenAI, vision documentaire" },
         { "role": "Présence réelle", "service": "AWS Rekognition Face Liveness" },
         { "role": "Comparaison au visage", "service": "AWS Rekognition CompareFaces" },
         { "role": "Stockage des images", "service": "AWS S3, Virginie (us-east-1)" },
@@ -857,7 +857,7 @@
       {
         "country": "Canada",
         "document": "Permis de conduire du Québec (recto)",
-        "reading": "Nom, naissance, numéro, expiration (AnalyzeID)"
+        "reading": "Nom, naissance, numéro, expiration"
       }
     ],
     "corridorNote": "Un document hors de cette liste est refusé, avec la raison correspondante. Pas de MRZ exigée sur ce corridor. Le sandbox utilise une fixture stub (passeport FR fictif) qui n’est pas la liste publiée.",

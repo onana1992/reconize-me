@@ -73,7 +73,6 @@ class AuthRateLimiterTest {
                         false,
                         "ca-central-1",
                         new KycProperties.Aws.S3(false, "", "", "", "", ""),
-                        new KycProperties.Aws.Textract("", "", ""),
                         new KycProperties.Aws.Rekognition("", "", "")),
                 new KycProperties.DocumentIa(false),
                 new KycProperties.Authenticity(false),

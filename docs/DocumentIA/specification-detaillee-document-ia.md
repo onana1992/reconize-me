@@ -68,7 +68,7 @@ Le modèle ne produit **jamais** : de valeur normalisée, de chiffre de contrôl
 
 | Domaine | Statut |
 |---|---|
-| Amazon Textract / `ocr_analyze_id` | Classes présentes dans le dépôt pour l’ancien chemin M5 ; **non utilisées** par `vision-1` |
+| Amazon Textract / `ocr_analyze_id` | Ancien chemin M5 retiré du dépôt ; **non utilisé** par `vision-1` |
 | Catalogue CM / FR (CNI, passeports réels, titres de séjour) | Roadmap V9, non livré |
 | Revue humaine d’une analyse (console opérateur Document IA) | Non livrée ; aucune route de lecture d’une analyse persistée |
 | API REST d’administration du registre (création / activation / retrait de version) | Non livrée ; l’activation est un appel de service (`SchemaRegistry.activate`) |
@@ -1237,7 +1237,7 @@ Constantes de code (versionnées `vision-1`) :
 | E-04 | §8 / §18 : table `document_definitions` unique par `code` ; analyse 1 par vérification | `UNIQUE (code, side)` ; analyses par `(verification_id, side)` | Conforme au besoin recto/verso (V29) |
 | E-05 | §12 : conformité ICAO | Le chiffre de contrôle de la **donnée optionnelle TD3** est exigé égal au calcul ; un `<` imprimé quand la donnée est vide serait rejeté | Risque de faux `FAILED` sur passeports réels sans donnée optionnelle |
 | E-06 | §7 : catalogue FR/CM, passeports par pays | Seuls QC, résident permanent CA et un passeport TD3 **spécimen `UT`** sont livrés ; un schéma passeport est lié à **un** pays | La V9 reste à faire ; un passeport réel d’un autre pays est `UNKNOWN` ⇒ `REVIEW` |
-| E-07 | §9 : `ocr_analyze_id` | Non utilisé ; Textract subsiste dans le dépôt | Code mort à retirer ou isoler |
+| E-07 | §9 : `ocr_analyze_id` | Non utilisé ; classes Textract retirées du dépôt | Clos |
 | E-08 | §14 : indicateurs « suspicion » | Les indicateurs modèle sont toujours `WARNING` ; l’énumération `RuleSeverity` ne comporte que `ERROR` et `WARNING` | Granularité limitée (pas de niveau informatif) |
 | E-09 | Source unique du registre | Schémas dupliqués : migrations Flyway et `SchemaRegistry.ensure*` / constantes JSON | Risque de dérive entre prod et tests |
 | E-10 | Roadmap : V0–V2 livrés | Le code couvre V0–V8 (banc, vision, normalisation, MRZ, scores, décision, intégration live, verso) | Mettre à jour la roadmap |
@@ -1257,7 +1257,7 @@ Constantes de code (versionnées `vision-1`) :
 | Q3 | API d’administration du registre | Routes console protégées (création `DRAFT`, activation, retrait) avec audit |
 | Q4 | Tolérance `<` du chiffre optionnel TD3 (E-05) | Accepter `<` ou `0` quand la donnée optionnelle est vide |
 | Q5 | Garde production contre `provider=fake` (E-11) | Échec au démarrage si profil `prod` |
-| Q6 | Retrait des classes Textract inutilisées (E-07) | Suppression après confirmation |
+| Q6 | Retrait des classes Textract inutilisées (E-07) | Fait |
 | Q7 | Journalisation d’audit des appels vision (coût) | Compteur agrégé sans contenu |
 
 ---

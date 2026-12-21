@@ -6,7 +6,7 @@
 **Documents liés :**
 
 - [`../MVP/cahier-des-charges-mvp.md`](../MVP/cahier-des-charges-mvp.md) — contrat public, sandbox, qualité avant analyse
-- [`../MVP/specification-m5-aws-live-webhook.md`](../MVP/specification-m5-aws-live-webhook.md) — chemin live actuel (Textract AnalyzeID)
+- [`../MVP/specification-m5-aws-live-webhook.md`](../MVP/specification-m5-aws-live-webhook.md) — ancien chemin live, retiré (lecture AWS)
 - [`../specs/roadmap-implementation-idv.md`](../specs/roadmap-implementation-idv.md) — décision par règles, MRZ déterministe
 
 ---

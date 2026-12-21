@@ -27,7 +27,7 @@ class VisionDecisionTest {
 
     @Test
     void expiredDocumentIsDeclinedBeforeTheBand() {
-        DocumentSignals textract = new DocumentSignals(
+        DocumentSignals document = new DocumentSignals(
                 "driving_license",
                 "CA",
                 "QC",

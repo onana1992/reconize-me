@@ -10,7 +10,7 @@
 **Documents liés**
 
 - [`specification-fonctionnelle-idv.md`](./specification-fonctionnelle-idv.md) — *quoi* métier (cycles, UC, règles). Ce fichier ne le remplace pas.
-- [`../MVP/cahier-des-charges-mvp.md`](../MVP/cahier-des-charges-mvp.md) — premier livrable vendable : Textract / Rekognition (ou stubs), pas SageMaker.
+- [`../MVP/cahier-des-charges-mvp.md`](../MVP/cahier-des-charges-mvp.md) — premier livrable vendable : vision documentaire / Rekognition (ou stubs), pas SageMaker.
 - [`../MVP/charte-visuelle.md`](../MVP/charte-visuelle.md) — tokens, console vs flow.
 - [`../MVP/specification-m2-compte-client.md`](../MVP/specification-m2-compte-client.md) — comptes, session `rm_session`, clés API. **Déjà livré, à réutiliser.**
 - [`roadmap-implementation-idv.md`](./roadmap-implementation-idv.md) — ordre vision (SageMaker). Ne pas démarrer S3–S9 avant M6.

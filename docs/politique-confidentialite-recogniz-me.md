@@ -321,7 +321,6 @@ Liste à la date de cette version. Toute addition est notifiée aux Clients avec
 | **Amazon Web Services — S3** | Stockage privé des images | Photos de pièce et de visage | Virginie (`us-east-1`), États-Unis |
 | **Amazon Web Services — Rekognition** | Présence réelle (*Face Liveness*), comparaison de visages (*CompareFaces*), et, pour l’authentification, collection de références faciales | Images de visage, portrait du document, vecteurs faciaux | Virginie (`us-east-1`), États-Unis |
 | **OpenAI** | Lecture et analyse de l’image du document (moteur de vision), lorsque ce fournisseur est activé | Image de la pièce, texte lu | États-Unis, selon le contrat du fournisseur |
-| **Amazon Web Services — Textract** | Lecture documentaire, si ce chemin est activé pour un environnement | Image de la pièce | Selon la région configurée |
 | **Stripe** | Paiement par carte et confirmation de recharge | Données de facturation du Client ; Stripe traite la carte en son nom propre | Selon Stripe |
 | **OpenSanctions** | Correspondance avec les listes, lorsque le criblage AML live est activé | Nom et attributs du sujet criblé | Selon OpenSanctions |
 | **Prestataire d’envoi d’e-mails** | Messages de compte (vérification d’adresse, invitation, réinitialisation) | Adresse e-mail, nom du destinataire | Selon le prestataire configuré |
@@ -570,12 +569,11 @@ Ces éléments manquent encore pour que le texte fasse foi. Ils sont listés pou
 2. Nom et titre de la personne responsable de la protection des renseignements personnels (exigence Québec).
 3. Représentant UE / Royaume-Uni, si le volume ou le ciblage le rend obligatoire.
 4. Confirmation contractuelle de chaque sous-traitant : OpenAI (non-réutilisation des images, région), AWS Rekognition (rétention des collections), Neon, Render, Stripe, OpenSanctions, prestataire d’e-mail.
-5. Alignement de la liste marketing des sous-traitants (la vitrine cite encore Textract comme lecture documentaire) avec le fournisseur réellement appelé en production.
-6. Durée de conservation par défaut : le produit tient 36 mois, réglable jusqu’à 60 mois ; le dossier CANAFE vise cinq ans. Trancher ce que la politique promet, et ce que le Client doit exporter.
-7. Sort des dossiers après suppression de l’organisation : purge, ou export préalable au Client.
-8. Activation commerciale réelle de l’authentification biométrique et du criblage AML : tant qu’ils ne sont pas vendus, le dire dans la politique publiée, ou retirer les sections 7.4 et 7.5.
-9. Relecture par un conseil, puis retrait du bandeau « brouillon ».
-10. Traduction anglaise à parité, le site servant déjà le français et l’anglais.
+5. Durée de conservation par défaut : le produit tient 36 mois, réglable jusqu’à 60 mois ; le dossier CANAFE vise cinq ans. Trancher ce que la politique promet, et ce que le Client doit exporter.
+6. Sort des dossiers après suppression de l’organisation : purge, ou export préalable au Client.
+7. Activation commerciale réelle de l’authentification biométrique et du criblage AML : tant qu’ils ne sont pas vendus, le dire dans la politique publiée, ou retirer les sections 7.4 et 7.5.
+8. Relecture par un conseil, puis retrait du bandeau « brouillon ».
+9. Traduction anglaise à parité, le site servant déjà le français et l’anglais.
 
 ---
 

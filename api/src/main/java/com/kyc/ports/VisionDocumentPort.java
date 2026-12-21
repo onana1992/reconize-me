@@ -1,7 +1,7 @@
 package com.kyc.ports;
 
 /**
- * Image plus catalogue actif vers le JSON brut du modèle. Le banc n'utilise pas Textract.
+ * Image plus catalogue actif vers le JSON brut du modèle.
  */
 public interface VisionDocumentPort {
 

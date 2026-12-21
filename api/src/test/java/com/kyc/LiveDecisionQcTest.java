@@ -1,5 +1,6 @@
 package com.kyc;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -7,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.kyc.ports.AnalyzeIdClient;
 import com.kyc.ports.CompareFacesClient;
 import com.kyc.ports.VisionDocumentPort;
 import com.kyc.repositories.ApiKeyRepository;
@@ -45,7 +45,6 @@ import org.springframework.util.StreamUtils;
 class LiveDecisionQcTest {
 
     private static final String KEY = "ky_live_livedec01";
-    private static final AtomicInteger ANALYZE_CALLS = new AtomicInteger();
     private static final AtomicInteger LIVENESS_CALLS = new AtomicInteger();
     private static final byte[] REFERENCE = new byte[] {9, 8, 7, 6};
     private static final AtomicReference<byte[]> COMPARE_SOURCE = new AtomicReference<>();
@@ -73,7 +72,6 @@ class LiveDecisionQcTest {
 
     @Test
     void liveMatchesTheLabAndStoresTheAnalysis() throws Exception {
-        ANALYZE_CALLS.set(0);
         LIVENESS_CALLS.set(0);
         byte[] document = IdvSupport.sharpPng();
         IdvSupport.seedLive(organizations, integrations, apiKeys, credits, passwordEncoder, KEY, "Live QC Co", "live-qc-co");
@@ -97,13 +95,15 @@ class LiveDecisionQcTest {
         assertEquals("liveness", backStep.path("next").asText());
         var done = IdvSupport.completeLiveness(mockMvc, token);
         assertEquals("approved", done.path("status").asText());
-        assertEquals(0, ANALYZE_CALLS.get());
         assertEquals(2, LIVENESS_CALLS.get());
         assertTrue(Arrays.equals(REFERENCE, COMPARE_SOURCE.get()));
 
         mockMvc.perform(get("/v1/verifications/" + id).header("Authorization", "Bearer " + KEY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.decision").value("approved"))
+                .andExpect(jsonPath("$.decision_reasons[0]").value("liveness_pass"))
+                .andExpect(jsonPath("$.rules_version").value("bio-1"))
+                .andExpect(jsonPath("$.signals[?(@.code=='liveness_pass')].score", hasItem(0.91)))
                 .andExpect(jsonPath("$.decision_reasons[0]").value("liveness_pass"))
                 .andExpect(jsonPath("$.rules_version").value("bio-1"))
                 .andExpect(jsonPath("$.signals[0].score").value(0.91))

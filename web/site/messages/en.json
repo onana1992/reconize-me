@@ -103,7 +103,7 @@
       "title": "The processing we subcontract, named",
       "note": "Others put their customer logos here. We put the list of what we do not do ourselves — it is more useful, and you can check it against our data processing agreement.",
       "items": [
-        { "role": "Document reading", "service": "AWS Textract AnalyzeID" },
+        { "role": "Document reading", "service": "OpenAI, document vision" },
         { "role": "Real presence", "service": "AWS Rekognition Face Liveness" },
         { "role": "Face comparison", "service": "AWS Rekognition CompareFaces" },
         { "role": "Image storage", "service": "AWS S3, N. Virginia (us-east-1)" },
@@ -857,7 +857,7 @@
       {
         "country": "Canada",
         "document": "Quebec driver's licence (front)",
-        "reading": "Name, birth date, number, expiry (AnalyzeID)"
+        "reading": "Name, birth date, number, expiry"
       }
     ],
     "corridorNote": "A document outside this list is rejected, with the matching reason. No MRZ is required on this corridor. The sandbox uses a stub fixture (fictional FR passport) that is not the published list.",
