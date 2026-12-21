@@ -84,6 +84,9 @@ public class AuthenticationSession {
     @Column(name = "decided_at")
     private Instant decidedAt;
 
+    @Column(name = "retained_until")
+    private Instant retainedUntil;
+
     public AuthenticationSession(
             UUID id,
             UUID organizationId,
@@ -111,6 +114,10 @@ public class AuthenticationSession {
         this.expiresAt = expiresAt;
         this.attempts = 0;
         this.createdAt = createdAt;
+    }
+
+    public void retainUntil(Instant until) {
+        this.retainedUntil = until;
     }
 
     public boolean terminal() {

@@ -10,6 +10,7 @@ import { publishAuthPolicyAction } from "./auth-policy-actions";
 type Draft = {
   approval: string;
   attempts: string;
+  retention: string;
 };
 
 export function AuthPolicyForm({
@@ -69,6 +70,7 @@ export function AuthPolicyForm({
     body.set("approval_threshold", draft.approval);
     body.set("on_borderline", "decline");
     body.set("max_capture_attempts", draft.attempts);
+    body.set("retention_months", draft.retention);
     const result = await publishAuthPolicyAction(body);
     setPending(false);
     if (!result.ok) {
@@ -129,6 +131,16 @@ export function AuthPolicyForm({
               <h2>{t("console.rules.flow")}</h2>
             </div>
             <div className="rm-rules-metrics">
+              <NumberField
+                label={t("console.rules.retention")}
+                hint={t("console.rules.retentionHint").replace("{min}", "1").replace("{max}", "60")}
+                value={draft.retention}
+                min={1}
+                max={60}
+                step="1"
+                disabled={!canWrite}
+                onChange={(value) => setField("retention", value)}
+              />
               <NumberField
                 label={t("console.authentications.attempts")}
                 hint={t("console.rules.range").replace("{min}", "1").replace("{max}", "3")}
@@ -232,6 +244,7 @@ function draftOf(policy: AuthPolicy): Draft {
   return {
     approval: String(policy.approval_threshold),
     attempts: String(policy.max_capture_attempts),
+    retention: String(policy.retention_months ?? 36),
   };
 }
 

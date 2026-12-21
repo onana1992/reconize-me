@@ -284,7 +284,9 @@ export type IdvPolicy = {
     velocity_device_max: number[];
     velocity_ip_max: number[];
     velocity_account_max: number[];
+    retention_months: number[];
   };
+  retention_months: number;
 };
 
 export type IdvPolicyVersions = {
@@ -328,6 +330,7 @@ export type Screening = {
   created_at: string;
   updated_at?: string | null;
   provider_response?: string | null;
+  retained_until?: string | null;
 };
 
 export type ScreeningList = {
@@ -348,6 +351,7 @@ export type AmlPolicy = {
   active?: boolean;
   published_at?: string | null;
   published_by_name?: string | null;
+  retention_months?: number;
 };
 
 export type AmlPolicyVersions = {
@@ -436,6 +440,7 @@ export type AuthPolicy = {
   active?: boolean;
   published_at?: string | null;
   published_by_name?: string | null;
+  retention_months?: number;
 };
 
 export type AuthPolicyVersions = {
@@ -468,6 +473,7 @@ export type AuthenticationSession = {
   expires_at?: string | null;
   created_at: string;
   decided_at?: string | null;
+  retained_until?: string | null;
 };
 
 export type AuthenticationList = {

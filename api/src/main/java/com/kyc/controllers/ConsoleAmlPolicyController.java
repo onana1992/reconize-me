@@ -74,7 +74,8 @@ public class ConsoleAmlPolicyController {
                         body.attachToIdentity(),
                         onMatch,
                         body.testIntegrationId(),
-                        body.liveIntegrationId()));
+                        body.liveIntegrationId(),
+                        body.retentionMonths()));
         return ResponseEntity.status(201).body(response(AmlPolicyService.toPolicy(saved), true, saved));
     }
 
@@ -91,6 +92,7 @@ public class ConsoleAmlPolicyController {
                 published,
                 row != null && row.isActive(),
                 row == null ? null : row.getPublishedAt(),
-                row == null ? null : policies.publisherName(row.getPublishedBy()));
+                row == null ? null : policies.publisherName(row.getPublishedBy()),
+                policy.retentionMonths());
     }
 }

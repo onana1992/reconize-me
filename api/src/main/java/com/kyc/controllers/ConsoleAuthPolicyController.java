@@ -75,7 +75,8 @@ public class ConsoleAuthPolicyController {
                 body.approvalThreshold(),
                 body.reviewThreshold(),
                 onBorderline,
-                body.maxCaptureAttempts() == null ? 3 : body.maxCaptureAttempts());
+                body.maxCaptureAttempts() == null ? 3 : body.maxCaptureAttempts(),
+                body.retentionMonths());
         return ResponseEntity.status(201).body(response(AuthPolicyService.toPolicy(saved), true, saved));
     }
 
@@ -91,6 +92,7 @@ public class ConsoleAuthPolicyController {
                 published,
                 active && published,
                 row == null ? null : row.getPublishedAt(),
-                row == null ? null : policies.publisherName(row.getPublishedBy()));
+                row == null ? null : policies.publisherName(row.getPublishedBy()),
+                policy.retentionMonths());
     }
 }

@@ -180,6 +180,7 @@ public class VerificationService {
                 now.plus(ttl),
                 scenario,
                 now);
+        verification.retainUntil(DossierRetention.until(now, policy.retentionMonths()));
         if (policy.policyId() != null && policy.policyVersion() != null) {
             verification.attachPolicy(policy.policyId(), policy.policyVersion());
         }

@@ -10,6 +10,7 @@ import com.kyc.security.ConsoleAuth;
 import com.kyc.security.ConsolePrincipal;
 import com.kyc.security.CurrentConsole;
 import com.kyc.security.Permission;
+import com.kyc.services.DossierDeletionService;
 import com.kyc.services.IntegrationService;
 import com.kyc.services.ScreeningService;
 import com.kyc.web.ApiException;
@@ -17,6 +18,7 @@ import com.kyc.web.ErrorDetail;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,10 +33,13 @@ public class ConsoleScreeningController {
 
     private final ScreeningService screenings;
     private final IntegrationService integrations;
+    private final DossierDeletionService deletion;
 
-    public ConsoleScreeningController(ScreeningService screenings, IntegrationService integrations) {
+    public ConsoleScreeningController(
+            ScreeningService screenings, IntegrationService integrations, DossierDeletionService deletion) {
         this.screenings = screenings;
         this.integrations = integrations;
+        this.deletion = deletion;
     }
 
     @PostMapping
@@ -80,6 +85,14 @@ public class ConsoleScreeningController {
         var principal = CurrentConsole.require();
         requireRead(principal);
         return screenings.getInOrg(principal.organizationId(), id);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        var principal = CurrentConsole.require();
+        ConsoleAuth.require(principal, Permission.VERIFICATION_WRITE);
+        deletion.deleteScreening(principal.organizationId(), principal.userId(), id);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/hits/{hitId}/disposition")

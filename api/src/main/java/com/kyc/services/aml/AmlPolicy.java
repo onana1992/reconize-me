@@ -15,7 +15,21 @@ public record AmlPolicy(
         boolean attachToIdentity,
         AmlOnMatch onMatch,
         UUID testIntegrationId,
-        UUID liveIntegrationId) {
+        UUID liveIntegrationId,
+        int retentionMonths) {
+
+    public AmlPolicy(
+            String version,
+            BigDecimal reviewThreshold,
+            BigDecimal confirmThreshold,
+            Set<AmlCategory> categories,
+            boolean attachToIdentity,
+            AmlOnMatch onMatch,
+            UUID testIntegrationId,
+            UUID liveIntegrationId) {
+        this(version, reviewThreshold, confirmThreshold, categories, attachToIdentity, onMatch, testIntegrationId,
+                liveIntegrationId, com.kyc.services.DossierRetention.MONTHS_DEFAULT);
+    }
 
     public static AmlPolicy factory() {
         return new AmlPolicy(

@@ -100,7 +100,8 @@ public class DossierExportService {
                 dossiers.add(dossier(row, writeMedia(zip, row.getId())));
             }
             DossierExportResponse manifest =
-                    new DossierExportResponse(now, DossierRetention.YEARS, scope, dossiers.size(), absent, List.copyOf(dossiers));
+                    new DossierExportResponse(
+                            now, DossierRetention.MONTHS_DEFAULT, scope, dossiers.size(), absent, List.copyOf(dossiers));
             zip.putNextEntry(new ZipEntry("dossiers.json"));
             zip.write(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(manifest));
             zip.closeEntry();

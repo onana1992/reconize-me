@@ -91,7 +91,7 @@ class DossierRetentionTest {
         JsonNode manifest = IdvSupport.JSON.readTree(entries.get("dossiers.json"));
         assertEquals("partial", manifest.path("scope").asText());
         assertEquals(1, manifest.path("count").asInt());
-        assertEquals(5, manifest.path("retention_years").asInt());
+        assertEquals(DossierRetention.MONTHS_DEFAULT, manifest.path("retention_months").asInt());
         assertEquals(id, manifest.path("dossiers").get(0).path("id").asText());
         assertEquals("photo_id_remote", manifest.path("dossiers").get(0).path("verification_method").asText());
         assertTrue(entries.containsKey(id + "/document-1.jpg"));

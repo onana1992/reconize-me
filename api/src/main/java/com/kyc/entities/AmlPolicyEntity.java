@@ -71,6 +71,9 @@ public class AmlPolicyEntity {
     @Column(name = "published_by", nullable = false)
     private UUID publishedBy;
 
+    @Column(name = "retention_months", nullable = false)
+    private int retentionMonths;
+
     protected AmlPolicyEntity() {}
 
     public AmlPolicyEntity(
@@ -87,6 +90,26 @@ public class AmlPolicyEntity {
             UUID liveIntegrationId,
             UUID publishedBy,
             Instant publishedAt) {
+        this(id, organizationId, integrationId, version, reviewThreshold, confirmThreshold, categories,
+                attachToIdentity, onMatch, testIntegrationId, liveIntegrationId, publishedBy, publishedAt,
+                com.kyc.services.DossierRetention.MONTHS_DEFAULT);
+    }
+
+    public AmlPolicyEntity(
+            UUID id,
+            UUID organizationId,
+            UUID integrationId,
+            int version,
+            BigDecimal reviewThreshold,
+            BigDecimal confirmThreshold,
+            String categories,
+            boolean attachToIdentity,
+            AmlOnMatch onMatch,
+            UUID testIntegrationId,
+            UUID liveIntegrationId,
+            UUID publishedBy,
+            Instant publishedAt,
+            int retentionMonths) {
         this.id = id;
         this.organizationId = organizationId;
         this.integrationId = integrationId;
@@ -102,6 +125,7 @@ public class AmlPolicyEntity {
         this.liveIntegrationId = liveIntegrationId;
         this.publishedBy = publishedBy;
         this.publishedAt = publishedAt;
+        this.retentionMonths = retentionMonths;
     }
 
     public void retire() {

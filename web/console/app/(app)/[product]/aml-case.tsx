@@ -18,6 +18,7 @@ import {
   reasonLabel,
 } from "./aml-labels";
 import { AmlQualifyForm } from "./aml-qualify";
+import { DeleteDossierButton } from "./delete-dossier-button";
 
 export async function AmlCase({ id }: { id: string }) {
   const cookie = await sessionCookieHeader();
@@ -56,6 +57,13 @@ export async function AmlCase({ id }: { id: string }) {
             {screening.policy_version ? <span>{screening.policy_version}</span> : null}
           </p>
         </div>
+        {canWrite ? (
+          <div className="rm-idv-toolbar">
+            <div className="rm-actions">
+              <DeleteDossierButton id={screening.id} kind="screening" redirectTo="/aml" />
+            </div>
+          </div>
+        ) : null}
       </header>
 
       <section className="rm-vcase-verdict" data-tone={verdict.tone}>
@@ -74,6 +82,9 @@ export async function AmlCase({ id }: { id: string }) {
             {birth ? <Field label={t("console.product.amlBirth")}>{birth}</Field> : null}
             <Field label={t("console.product.amlNationality")}>
               {countryLabel(locale, screening.subject?.nationality) || "—"}
+            </Field>
+            <Field label={t("console.verifications.retainedUntil")}>
+              {screening.retained_until ? formatUtc(screening.retained_until, locale) : "—"}
             </Field>
           </dl>
         </section>

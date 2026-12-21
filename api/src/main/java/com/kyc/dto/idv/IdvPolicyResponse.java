@@ -15,6 +15,7 @@ public record IdvPolicyResponse(
         Screening screening,
         Enrollment enrollment,
         Device device,
+        @JsonProperty("retention_months") int retentionMonths,
         Bounds bounds) {
 
     public record Device(
@@ -59,5 +60,6 @@ public record IdvPolicyResponse(
             @JsonProperty("velocity_window_seconds") int[] velocityWindowSeconds,
             @JsonProperty("velocity_device_max") int[] velocityDeviceMax,
             @JsonProperty("velocity_ip_max") int[] velocityIpMax,
-            @JsonProperty("velocity_account_max") int[] velocityAccountMax) {}
+            @JsonProperty("velocity_account_max") int[] velocityAccountMax,
+            @JsonProperty("retention_months") int[] retentionMonths) {}
 }

@@ -26,7 +26,8 @@ public record ScreeningResponse(
         @JsonProperty("hit_count") int hitCount,
         @JsonProperty("created_at") Instant createdAt,
         @JsonProperty("updated_at") Instant updatedAt,
-        @JsonProperty("provider_response") String providerResponse) {
+        @JsonProperty("provider_response") String providerResponse,
+        @JsonProperty("retained_until") Instant retainedUntil) {
 
     public record Subject(
             String type,

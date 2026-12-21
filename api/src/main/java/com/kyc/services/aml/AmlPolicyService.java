@@ -158,7 +158,8 @@ public class AmlPolicyService {
                 testIntegration,
                 liveIntegration,
                 actorId,
-                now));
+                now,
+                retentionMonths(command.retentionMonths())));
         auditEvents.save(new AuditEvent(
                 organizationId,
                 "user",
@@ -180,7 +181,8 @@ public class AmlPolicyService {
                 row.isAttachToIdentity(),
                 row.getOnMatch(),
                 row.getTestIntegrationId(),
-                row.getLiveIntegrationId());
+                row.getLiveIntegrationId(),
+                row.getRetentionMonths());
     }
 
     private Integration requireLive(UUID organizationId, UUID integrationId) {
@@ -264,5 +266,18 @@ public class AmlPolicyService {
             boolean attachToIdentity,
             AmlOnMatch onMatch,
             UUID testIntegrationId,
-            UUID liveIntegrationId) {}
+            UUID liveIntegrationId,
+            Integer retentionMonths) {}
+
+    private static int retentionMonths(Integer raw) {
+        if (raw == null) {
+            return com.kyc.services.DossierRetention.MONTHS_DEFAULT;
+        }
+        if (raw < com.kyc.services.DossierRetention.MONTHS_MIN || raw > com.kyc.services.DossierRetention.MONTHS_MAX) {
+            throw ApiException.validation(
+                    "Retention must be between 1 and 60 months",
+                    List.of(new ErrorDetail("retention_months", "invalid")));
+        }
+        return raw;
+    }
 }

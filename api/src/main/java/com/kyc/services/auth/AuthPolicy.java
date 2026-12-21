@@ -10,7 +10,19 @@ public record AuthPolicy(
         BigDecimal reviewThreshold,
         AuthOnBorderline onBorderline,
         int maxCaptureAttempts,
-        boolean livenessRequired) {
+        boolean livenessRequired,
+        int retentionMonths) {
+
+    public AuthPolicy(
+            String version,
+            BigDecimal approvalThreshold,
+            BigDecimal reviewThreshold,
+            AuthOnBorderline onBorderline,
+            int maxCaptureAttempts,
+            boolean livenessRequired) {
+        this(version, approvalThreshold, reviewThreshold, onBorderline, maxCaptureAttempts, livenessRequired,
+                com.kyc.services.DossierRetention.MONTHS_DEFAULT);
+    }
 
     public static final BigDecimal FLOOR_APPROVAL = new BigDecimal("0.900");
     public static final BigDecimal CEILING_APPROVAL = new BigDecimal("1.000");

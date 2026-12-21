@@ -6,6 +6,7 @@ import { CopyButton } from "../../../../../components/copy-button";
 import { useT } from "../../../../../i18n/client";
 import type { ApiResult, Verification } from "../../../../../lib/api";
 import { downloadDossierArchive } from "../../../../../lib/download-dossiers";
+import { DeleteDossierButton } from "../../delete-dossier-button";
 import { cancelVerificationAction, reviewVerificationAction } from "../actions";
 
 export function VerificationActions({
@@ -77,6 +78,7 @@ export function VerificationActions({
             {t("console.verifications.cancel")}
           </button>
         ) : null}
+        {canWrite ? <DeleteDossierButton id={id} kind="verification" redirectTo="/identity" /> : null}
         {canWrite && canReview ? (
           <>
             <button type="button" disabled={pending} onClick={() => run(() => reviewVerificationAction(id, "approved"))}>

@@ -15,6 +15,7 @@ export async function publishPolicyAction(body: {
   screening: IdvPolicy["screening"];
   enrollment: IdvPolicy["enrollment"];
   device: IdvPolicy["device"];
+  retention_months: number;
 }) {
   return consoleApi<IdvPolicy>("/v1/console/identity/policy", await sessionCookieHeader(), {
     method: "POST",

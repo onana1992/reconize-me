@@ -65,7 +65,8 @@ public class IdvPolicyService {
             new int[] {DeviceRiskService.WINDOW_MIN, DeviceRiskService.WINDOW_MAX},
             new int[] {DeviceRiskService.DEVICE_MIN, DeviceRiskService.DEVICE_MAX},
             new int[] {DeviceRiskService.IP_MIN, DeviceRiskService.IP_MAX},
-            new int[] {DeviceRiskService.ACCOUNT_MIN, DeviceRiskService.ACCOUNT_MAX});
+            new int[] {DeviceRiskService.ACCOUNT_MIN, DeviceRiskService.ACCOUNT_MAX},
+            new int[] {DossierRetention.MONTHS_MIN, DossierRetention.MONTHS_MAX});
 
     private final IdvPolicyRepository policies;
     private final IdvPolicyDocumentRepository documents;
@@ -95,7 +96,7 @@ public class IdvPolicyService {
         this.floors = floors;
     }
 
-    public record Creation(int linkTtlSeconds, UUID policyId, Integer policyVersion) {}
+    public record Creation(int linkTtlSeconds, UUID policyId, Integer policyVersion, int retentionMonths) {}
 
     public record Applied(
             DecisionProfile profile,
@@ -109,7 +110,8 @@ public class IdvPolicyService {
             int velocityWindowSeconds,
             int velocityDeviceMax,
             int velocityIpMax,
-            int velocityAccountMax) {}
+            int velocityAccountMax,
+            int retentionMonths) {}
 
     @Transactional(readOnly = true)
     public IdvPolicyResponse effective(UUID organizationId, UUID integrationId) {
@@ -132,12 +134,18 @@ public class IdvPolicyService {
     @Transactional(readOnly = true)
     public Creation creation(Integration integration) {
         if (integration == null || !integration.isLive() || integration.getProduct() != ProductCode.IDENTITY) {
-            return new Creation(floors.current().identity().ttl(), null, null);
+            return new Creation(
+                    floors.current().identity().ttl(), null, null, DossierRetention.MONTHS_DEFAULT);
         }
         return policies
                 .findByIntegrationIdAndActiveTrue(integration.getId())
-                .map(policy -> new Creation(policy.getLinkTtlSeconds(), policy.getId(), policy.getVersion()))
-                .orElseGet(() -> new Creation(floors.current().identity().ttl(), null, null));
+                .map(policy -> new Creation(
+                        policy.getLinkTtlSeconds(),
+                        policy.getId(),
+                        policy.getVersion(),
+                        policy.getRetentionMonths()))
+                .orElseGet(() -> new Creation(
+                        floors.current().identity().ttl(), null, null, DossierRetention.MONTHS_DEFAULT));
     }
 
     @Transactional(readOnly = true)
@@ -186,7 +194,8 @@ public class IdvPolicyService {
                 checked.accountMax(),
                 new BigDecimal("0.900"),
                 userId,
-                now);
+                now,
+                checked.retention());
         policies.save(policy);
         for (String code : checked.codes()) {
             documents.save(new IdvPolicyDocument(policy.getId(), code));
@@ -221,7 +230,8 @@ public class IdvPolicyService {
                 policy.getVelocityWindowSeconds(),
                 policy.getVelocityDeviceMax(),
                 policy.getVelocityIpMax(),
-                policy.getVelocityAccountMax());
+                policy.getVelocityAccountMax(),
+                policy.getRetentionMonths());
     }
 
     private Applied platformApplied() {
@@ -243,7 +253,8 @@ public class IdvPolicyService {
                 DeviceRiskService.WINDOW_DEFAULT,
                 DeviceRiskService.DEVICE_DEFAULT,
                 DeviceRiskService.IP_DEFAULT,
-                DeviceRiskService.ACCOUNT_DEFAULT);
+                DeviceRiskService.ACCOUNT_DEFAULT,
+                DossierRetention.MONTHS_DEFAULT);
     }
 
     private IdvPolicyResponse platformResponse() {
@@ -275,6 +286,7 @@ public class IdvPolicyService {
                 new IdvPolicyResponse.Screening(false, IdentityScreeningEffect.REVIEW.json()),
                 new IdvPolicyResponse.Enrollment(false),
                 platformDevice(),
+                DossierRetention.MONTHS_DEFAULT,
                 BOUNDS);
     }
 
@@ -305,6 +317,7 @@ public class IdvPolicyService {
                         policy.getVelocityDeviceMax(),
                         policy.getVelocityIpMax(),
                         policy.getVelocityAccountMax()),
+                policy.getRetentionMonths(),
                 BOUNDS);
     }
 
@@ -449,6 +462,7 @@ public class IdvPolicyService {
                         DeviceRiskService.ACCOUNT_MIN,
                         DeviceRiskService.ACCOUNT_MAX,
                         errors);
+        int retention = retentionMonths(request == null ? null : request.retentionMonths(), errors);
         if (!errors.isEmpty()) {
             throw ApiException.unprocessable("validation_error", "Policy validation failed", errors);
         }
@@ -469,7 +483,8 @@ public class IdvPolicyService {
                 window,
                 deviceMax,
                 ipMax,
-                accountMax);
+                accountMax,
+                retention);
     }
 
     private static IdvPolicyResponse.Device platformDevice() {
@@ -599,5 +614,18 @@ public class IdvPolicyService {
             int window,
             int deviceMax,
             int ipMax,
-            int accountMax) {}
+            int accountMax,
+            int retention) {}
+
+    private static int retentionMonths(Integer raw, List<ErrorDetail> errors) {
+        if (raw == null) {
+            return DossierRetention.MONTHS_DEFAULT;
+        }
+        if (raw < DossierRetention.MONTHS_MIN) {
+            errors.add(new ErrorDetail("retention_months", "below_minimum"));
+        } else if (raw > DossierRetention.MONTHS_MAX) {
+            errors.add(new ErrorDetail("retention_months", "above_maximum"));
+        }
+        return raw;
+    }
 }

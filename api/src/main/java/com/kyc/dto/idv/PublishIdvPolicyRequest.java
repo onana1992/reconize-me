@@ -11,7 +11,8 @@ public record PublishIdvPolicyRequest(
         Screening screening,
         Enrollment enrollment,
         Device device,
-        @JsonProperty("integration_id") UUID integrationId) {
+        @JsonProperty("integration_id") UUID integrationId,
+        @JsonProperty("retention_months") Integer retentionMonths) {
 
     public record Device(
             @JsonProperty("velocity_window_seconds") Integer velocityWindowSeconds,
@@ -26,7 +27,18 @@ public record PublishIdvPolicyRequest(
             Screening screening,
             Enrollment enrollment,
             UUID integrationId) {
-        this(profile, documentCodes, flow, screening, enrollment, null, integrationId);
+        this(profile, documentCodes, flow, screening, enrollment, null, integrationId, null);
+    }
+
+    public PublishIdvPolicyRequest(
+            Profile profile,
+            List<String> documentCodes,
+            Flow flow,
+            Screening screening,
+            Enrollment enrollment,
+            Device device,
+            UUID integrationId) {
+        this(profile, documentCodes, flow, screening, enrollment, device, integrationId, null);
     }
 
     public record Profile(
