@@ -9,7 +9,7 @@ import java.util.UUID;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record DossierExportResponse(
         @JsonProperty("exported_at") Instant exportedAt,
-        @JsonProperty("retention_years") int retentionYears,
+        @JsonProperty("retention_months") int retentionMonths,
         String scope,
         int count,
         @JsonInclude(JsonInclude.Include.NON_EMPTY) List<UUID> absent,

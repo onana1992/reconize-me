@@ -58,6 +58,7 @@ export async function publishAmlPolicyAction(formData: FormData): Promise<ApiRes
       integration_id: optionalId(formData.get("integration_id")),
       test_integration_id: optionalId(formData.get("test_integration_id")),
       live_integration_id: optionalId(formData.get("live_integration_id")),
+      retention_months: Number(formData.get("retention_months") ?? 36),
     }),
   });
 }

@@ -28,6 +28,7 @@ type Draft = {
   velocityDevice: string;
   velocityIp: string;
   velocityAccount: string;
+  retention: string;
 };
 
 export function PolicyForm({
@@ -112,6 +113,7 @@ export function PolicyForm({
         velocity_ip_max: Number(draft.velocityIp),
         velocity_account_max: Number(draft.velocityAccount),
       },
+      retention_months: Number(draft.retention),
     });
     setPending(false);
     if (!result.ok) {
@@ -291,6 +293,18 @@ export function PolicyForm({
               <h2>{t("console.rules.flow")}</h2>
             </div>
             <div className="rm-rules-metrics rm-rules-metrics-flow">
+              <NumberField
+                label={t("console.rules.retention")}
+                hint={t("console.rules.retentionHint")
+                  .replace("{min}", String(policy.bounds.retention_months[0]))
+                  .replace("{max}", String(policy.bounds.retention_months[1]))}
+                value={draft.retention}
+                min={policy.bounds.retention_months[0]}
+                max={policy.bounds.retention_months[1]}
+                step="1"
+                disabled={!canWrite}
+                onChange={(value) => setField("retention", value)}
+              />
               <NumberField
                 label={t("console.rules.ttl")}
                 hint={ttlCaption(t, draft.ttl)}
@@ -698,6 +712,7 @@ function draftOf(policy: IdvPolicy): Draft {
     velocityDevice: String(policy.device.velocity_device_max),
     velocityIp: String(policy.device.velocity_ip_max),
     velocityAccount: String(policy.device.velocity_account_max),
+    retention: String(policy.retention_months ?? 36),
   };
 }
 

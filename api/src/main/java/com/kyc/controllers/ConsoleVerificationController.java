@@ -10,6 +10,7 @@ import com.kyc.security.ConsoleAuth;
 import com.kyc.security.ConsolePrincipal;
 import com.kyc.security.CurrentConsole;
 import com.kyc.security.Permission;
+import com.kyc.services.DossierDeletionService;
 import com.kyc.services.DossierExportService;
 import com.kyc.services.IntegrationService;
 import com.kyc.services.VerificationService;
@@ -20,6 +21,7 @@ import java.util.UUID;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,12 +39,17 @@ public class ConsoleVerificationController {
     private final VerificationService verifications;
     private final IntegrationService integrations;
     private final DossierExportService dossiers;
+    private final DossierDeletionService deletion;
 
     public ConsoleVerificationController(
-            VerificationService verifications, IntegrationService integrations, DossierExportService dossiers) {
+            VerificationService verifications,
+            IntegrationService integrations,
+            DossierExportService dossiers,
+            DossierDeletionService deletion) {
         this.verifications = verifications;
         this.integrations = integrations;
         this.dossiers = dossiers;
+        this.deletion = deletion;
     }
 
     @GetMapping
@@ -93,6 +100,15 @@ public class ConsoleVerificationController {
                 principal.organizationId(), body == null ? null : body.integrationId());
         return verifications.create(
                 principal.organizationId(), integration, "user", principal.userId(), body, idempotencyKey);
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Supprimer un dossier et ses photos")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        ConsolePrincipal principal = CurrentConsole.require();
+        ConsoleAuth.require(principal, Permission.VERIFICATION_WRITE);
+        deletion.deleteVerification(principal.organizationId(), principal.userId(), id);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/cancel")

@@ -6,7 +6,7 @@ import { href } from "../../lib/routes";
 /*
  * Le middleware préfixe toute URL sans langue : une adresse inconnue arrive
  * donc déjà sous une langue, et ce 404 est rendu dans la bonne coquille.
- * `params` n'est pas transmis aux pages 404 — on retombe sur le français.
+ * `params` n'est pas transmis aux pages 404 — on retombe sur la langue par défaut.
  */
 export default function NotFound() {
   const messages = getMessages(DEFAULT_LOCALE);

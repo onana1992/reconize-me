@@ -20,4 +20,5 @@ public record AmlPolicyResponse(
         boolean published,
         boolean active,
         @JsonProperty("published_at") Instant publishedAt,
-        @JsonProperty("published_by_name") String publishedByName) {}
+        @JsonProperty("published_by_name") String publishedByName,
+        @JsonProperty("retention_months") int retentionMonths) {}

@@ -65,6 +65,9 @@ public class AuthenticationPolicyEntity {
     @Column(name = "published_by", nullable = false)
     private UUID publishedBy;
 
+    @Column(name = "retention_months", nullable = false)
+    private int retentionMonths;
+
     public AuthenticationPolicyEntity(
             UUID id,
             UUID organizationId,
@@ -76,6 +79,22 @@ public class AuthenticationPolicyEntity {
             int maxCaptureAttempts,
             UUID publishedBy,
             Instant publishedAt) {
+        this(id, organizationId, integrationId, version, approvalThreshold, reviewThreshold, onBorderline,
+                maxCaptureAttempts, publishedBy, publishedAt, com.kyc.services.DossierRetention.MONTHS_DEFAULT);
+    }
+
+    public AuthenticationPolicyEntity(
+            UUID id,
+            UUID organizationId,
+            UUID integrationId,
+            int version,
+            BigDecimal approvalThreshold,
+            BigDecimal reviewThreshold,
+            AuthOnBorderline onBorderline,
+            int maxCaptureAttempts,
+            UUID publishedBy,
+            Instant publishedAt,
+            int retentionMonths) {
         this.id = id;
         this.organizationId = organizationId;
         this.integrationId = integrationId;
@@ -88,6 +107,7 @@ public class AuthenticationPolicyEntity {
         this.maxCaptureAttempts = maxCaptureAttempts;
         this.publishedBy = publishedBy;
         this.publishedAt = publishedAt;
+        this.retentionMonths = retentionMonths;
     }
 
     public void retire() {

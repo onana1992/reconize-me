@@ -12,6 +12,7 @@ import com.kyc.security.ConsolePrincipal;
 import com.kyc.security.CurrentConsole;
 import com.kyc.security.Permission;
 import com.kyc.services.AuthenticationService;
+import com.kyc.services.DossierDeletionService;
 import com.kyc.services.IntegrationService;
 import com.kyc.web.ApiException;
 import com.kyc.web.ErrorDetail;
@@ -20,6 +21,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,10 +38,13 @@ public class ConsoleAuthenticationsController {
 
     private final AuthenticationService authentications;
     private final IntegrationService integrations;
+    private final DossierDeletionService deletion;
 
-    public ConsoleAuthenticationsController(AuthenticationService authentications, IntegrationService integrations) {
+    public ConsoleAuthenticationsController(
+            AuthenticationService authentications, IntegrationService integrations, DossierDeletionService deletion) {
         this.authentications = authentications;
         this.integrations = integrations;
+        this.deletion = deletion;
     }
 
     @GetMapping
@@ -81,6 +86,15 @@ public class ConsoleAuthenticationsController {
                 principal.userId(),
                 new CreateAuthenticationRequest(body == null ? null : body.externalId(), null, null),
                 idempotencyKey);
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Supprimer un dossier et ses photos")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        ConsolePrincipal principal = CurrentConsole.require();
+        ConsoleAuth.require(principal, Permission.VERIFICATION_WRITE);
+        deletion.deleteAuthentication(principal.organizationId(), principal.userId(), id);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/review")

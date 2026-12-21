@@ -26,4 +26,5 @@ public record AuthenticationResponse(
         @JsonProperty("hosted_url") String hostedUrl,
         @JsonProperty("expires_at") Instant expiresAt,
         @JsonProperty("created_at") Instant createdAt,
-        @JsonProperty("decided_at") Instant decidedAt) {}
+        @JsonProperty("decided_at") Instant decidedAt,
+        @JsonProperty("retained_until") Instant retainedUntil) {}

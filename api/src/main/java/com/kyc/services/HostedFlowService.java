@@ -678,7 +678,8 @@ public class HostedFlowService {
             reasons = "[]";
             extracted = null;
         }
-        verification.decide(result.decision(), reasons, rulesVersion, extracted, now);
+        verification.decide(
+                result.decision(), reasons, rulesVersion, extracted, now, applied(verification).retentionMonths());
         deviceRisk.fold(verification, now);
         for (IdvDecisionEngine.Signal signal : result.signals()) {
             signals.save(new VerificationSignal(

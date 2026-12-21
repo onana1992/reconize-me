@@ -92,6 +92,12 @@ export function tAuditAction(t: Translate, action: string): string {
       return t("console.activity.actionVerificationCreated");
     case "verification.cancelled":
       return t("console.activity.actionVerificationCancelled");
+    case "verification.deleted":
+      return t("console.activity.actionVerificationDeleted");
+    case "authentication.deleted":
+      return t("console.activity.actionAuthenticationDeleted");
+    case "screening.deleted":
+      return t("console.activity.actionScreeningDeleted");
     case "verification.reviewed":
       return t("console.activity.actionVerificationReviewed");
     case "verification.completed":
@@ -155,6 +161,8 @@ export function tResourceType(t: Translate, type: string): string {
       return t("console.activity.resourceOrg");
     case "verification":
       return t("console.activity.resourceVerification");
+    case "authentication":
+      return t("console.activity.resourceAuthentication");
     case "idv_policy":
       return t("console.activity.resourceIdvPolicy");
     case "aml_policy":
@@ -186,6 +194,9 @@ export const AUDIT_FILTERS = [
   "user.email_verified",
   "verification.created",
   "verification.cancelled",
+  "verification.deleted",
+  "authentication.deleted",
+  "screening.deleted",
   "verification.reviewed",
   "verification.completed",
   "verification.declined",

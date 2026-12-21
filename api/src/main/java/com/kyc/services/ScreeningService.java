@@ -300,6 +300,7 @@ public class ScreeningService {
                 parsed.input().idNumber(),
                 parsed.idType(),
                 now);
+        screening.retainUntil(DossierRetention.until(now, policy.retentionMonths()));
         screening.useEngine(Aml2.ENGINE, Aml2.CORPUS, Aml2.ALGORITHM, match instanceof SanctionsMatchPort.MatchResult.Ok ? now : null);
         screening.rememberProviderResponse(match.providerResponse());
         if (decided.status() == ScreeningStatus.FAILED) {
@@ -367,6 +368,7 @@ public class ScreeningService {
                 parsed.input().idNumber(),
                 parsed.idType(),
                 now);
+        screening.retainUntil(DossierRetention.until(now, policy.retentionMonths()));
         screenings.save(screening);
         for (var scored : result.hits()) {
             ScreeningHit hit = new ScreeningHit(
@@ -476,7 +478,8 @@ public class ScreeningService {
                 stored.size(),
                 screening.getCreatedAt(),
                 screening.getUpdatedAt(),
-                detail ? screening.getProviderResponse() : null);
+                detail ? screening.getProviderResponse() : null,
+                screening.getRetainedUntil());
     }
 
     private ScreeningResponse.Hit hit(ScreeningHit row) {

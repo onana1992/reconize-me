@@ -1,13 +1,15 @@
 /*
- * Négociation de langue.
+ * Préfixe de langue.
  *
- * Toutes les pages vivent sous un préfixe de langue (`/fr/...`, `/en/...`) :
- * une URL est donc toujours explicite, et le SSG produit les deux versions.
- * Le middleware ne sert qu'à envoyer une URL sans préfixe vers la bonne langue.
+ * Toutes les pages vivent sous un préfixe (`/en/...`, `/fr/...`) : une URL est
+ * donc toujours explicite, et le SSG produit les deux versions. Une adresse
+ * sans préfixe part vers la langue par défaut, sans lire `Accept-Language` —
+ * sinon un navigateur en français atterrit sur `/fr` alors que l'anglais est
+ * le défaut.
  */
 
 import { NextResponse, type NextRequest } from "next/server";
-import { isLocale, negotiateLocale } from "./lib/locales";
+import { DEFAULT_LOCALE, isLocale } from "./lib/locales";
 
 /*
  * Fichiers servis à la racine : ils n'ont pas de langue.
@@ -31,9 +33,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const locale = negotiateLocale(request.headers.get("accept-language"));
   const target = request.nextUrl.clone();
-  target.pathname = pathname === "/" ? `/${locale}` : `/${locale}${pathname}`;
+  target.pathname = pathname === "/" ? `/${DEFAULT_LOCALE}` : `/${DEFAULT_LOCALE}${pathname}`;
   return NextResponse.redirect(target);
 }
 

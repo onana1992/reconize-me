@@ -12,6 +12,7 @@ export async function publishAuthPolicyAction(formData: FormData): Promise<ApiRe
       review_threshold: formData.get("review_threshold"),
       on_borderline: "decline",
       max_capture_attempts: Number(formData.get("max_capture_attempts") ?? 3),
+      retention_months: Number(formData.get("retention_months") ?? 36),
     }),
   });
 }

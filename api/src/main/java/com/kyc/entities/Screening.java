@@ -104,6 +104,9 @@ public class Screening {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "retained_until")
+    private Instant retainedUntil;
+
     public Screening(
             UUID id,
             UUID organizationId,
@@ -144,6 +147,10 @@ public class Screening {
         this.idType = idType;
         this.createdAt = now;
         this.updatedAt = now;
+    }
+
+    public void retainUntil(Instant until) {
+        this.retainedUntil = until;
     }
 
     public void rememberProviderResponse(String body) {

@@ -14,6 +14,7 @@ type Draft = {
   review: string;
   confirm: string;
   categories: string[];
+  retention: string;
 };
 
 export function AmlPolicyForm({
@@ -87,6 +88,7 @@ export function AmlPolicyForm({
     if (policy.attach_to_identity) {
       body.set("attach_to_identity", "on");
     }
+    body.set("retention_months", draft.retention);
     for (const category of draft.categories) {
       body.append("categories", category);
     }
@@ -148,6 +150,16 @@ export function AmlPolicyForm({
               step="0.001"
               disabled={!canWrite}
               onChange={(value) => setDraft((current) => ({ ...current, confirm: value }))}
+            />
+            <NumberField
+              label={t("console.rules.retention")}
+              hint={t("console.rules.retentionHint").replace("{min}", "1").replace("{max}", "60")}
+              value={draft.retention}
+              min={1}
+              max={60}
+              step="1"
+              disabled={!canWrite}
+              onChange={(value) => setDraft((current) => ({ ...current, retention: value }))}
             />
           </div>
         </section>
@@ -259,6 +271,7 @@ function draftOf(policy: AmlPolicy): Draft {
         ? policy.categories
         : ["sanction", ...policy.categories]
       : [...CATEGORIES],
+    retention: String(policy.retention_months ?? 36),
   };
 }
 

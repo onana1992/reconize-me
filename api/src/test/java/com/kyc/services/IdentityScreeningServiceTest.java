@@ -103,7 +103,8 @@ class IdentityScreeningServiceTest {
                 86_400,
                 3,
                 5,
-                3);
+                3,
+                DossierRetention.MONTHS_DEFAULT);
     }
 
     private static Integration integration(Verification verification, IntegrationMode mode) {

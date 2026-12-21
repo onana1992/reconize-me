@@ -95,6 +95,27 @@ public class AuthPolicyService {
             BigDecimal reviewThreshold,
             AuthOnBorderline onBorderline,
             int maxCaptureAttempts) {
+        return publish(
+                organizationId,
+                userId,
+                integrationId,
+                approvalThreshold,
+                reviewThreshold,
+                onBorderline,
+                maxCaptureAttempts,
+                null);
+    }
+
+    @Transactional
+    public AuthenticationPolicyEntity publish(
+            UUID organizationId,
+            UUID userId,
+            UUID integrationId,
+            BigDecimal approvalThreshold,
+            BigDecimal reviewThreshold,
+            AuthOnBorderline onBorderline,
+            int maxCaptureAttempts,
+            Integer retentionMonths) {
         Integration integration = requireLive(organizationId, integrationId);
         BigDecimal approval = scale(approvalThreshold, "approval_threshold");
         AuthPolicy platform = platformPolicy();
@@ -114,6 +135,7 @@ public class AuthPolicyService {
             throw ApiException.validation(
                     "Authentication has no review", List.of(new ErrorDetail("on_borderline", "invalid")));
         }
+        int retention = retentionMonths(retentionMonths);
         int next = policies.findByIntegrationIdOrderByVersionDesc(integration.getId()).stream()
                 .mapToInt(AuthenticationPolicyEntity::getVersion)
                 .max()
@@ -134,7 +156,8 @@ public class AuthPolicyService {
                 onBorderline,
                 maxCaptureAttempts,
                 userId,
-                now));
+                now,
+                retention));
         auditEvents.save(new AuditEvent(
                 organizationId,
                 "user",
@@ -162,7 +185,8 @@ public class AuthPolicyService {
                 row.getReviewThreshold(),
                 row.getOnBorderline(),
                 row.getMaxCaptureAttempts(),
-                true);
+                true,
+                row.getRetentionMonths());
     }
 
     private Integration requireLive(UUID organizationId, UUID integrationId) {
@@ -189,6 +213,18 @@ public class AuthPolicyService {
                     field + " must have at most 3 decimal places", List.of(new ErrorDetail(field, "invalid")));
         }
         return value.setScale(3, RoundingMode.HALF_UP);
+    }
+
+    private static int retentionMonths(Integer raw) {
+        if (raw == null) {
+            return com.kyc.services.DossierRetention.MONTHS_DEFAULT;
+        }
+        if (raw < com.kyc.services.DossierRetention.MONTHS_MIN || raw > com.kyc.services.DossierRetention.MONTHS_MAX) {
+            throw ApiException.validation(
+                    "Retention must be between 1 and 60 months",
+                    List.of(new ErrorDetail("retention_months", "invalid")));
+        }
+        return raw;
     }
 
     static int parseVersion(String policyVersion) {

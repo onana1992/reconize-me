@@ -9,4 +9,5 @@ public record PublishAuthPolicyRequest(
         @JsonProperty("approval_threshold") BigDecimal approvalThreshold,
         @JsonProperty("review_threshold") BigDecimal reviewThreshold,
         @JsonProperty("on_borderline") String onBorderline,
-        @JsonProperty("max_capture_attempts") Integer maxCaptureAttempts) {}
+        @JsonProperty("max_capture_attempts") Integer maxCaptureAttempts,
+        @JsonProperty("retention_months") Integer retentionMonths) {}

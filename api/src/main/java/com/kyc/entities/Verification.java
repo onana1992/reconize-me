@@ -240,13 +240,23 @@ public class Verification {
 
     public void decide(
             VerificationDecision decision, String reasonsJson, String rulesVersion, String extractedIdentity, Instant now) {
+        decide(decision, reasonsJson, rulesVersion, extractedIdentity, now, DossierRetention.MONTHS_DEFAULT);
+    }
+
+    public void decide(
+            VerificationDecision decision,
+            String reasonsJson,
+            String rulesVersion,
+            String extractedIdentity,
+            Instant now,
+            int retentionMonths) {
         this.decision = decision;
         this.decisionReasons = reasonsJson;
         this.rulesVersion = rulesVersion;
         this.extractedIdentity = extractedIdentity;
         if (this.decidedAt == null) {
             this.decidedAt = now;
-            this.retainedUntil = DossierRetention.until(now);
+            this.retainedUntil = DossierRetention.until(now, retentionMonths);
         }
         this.verificationMethod = IdvDecisionEngine.VERIFICATION_METHOD;
         if (IdvDecisionEngine.VISION_RULES_VERSION.equals(rulesVersion)) {

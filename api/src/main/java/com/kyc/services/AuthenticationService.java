@@ -172,6 +172,7 @@ public class AuthenticationService {
                 CryptoTokens.sha256Hex(token),
                 now.plus(ttl),
                 now);
+        session.retainUntil(DossierRetention.until(now, policy.retentionMonths()));
         try {
             hostedTokens.put(token, integration.getOrganizationId(), id, ProductCode.AUTHENTICATION, ttl);
         } catch (RuntimeException e) {
@@ -447,7 +448,8 @@ public class AuthenticationService {
                 hostedUrl,
                 session.getExpiresAt(),
                 session.getCreatedAt(),
-                session.getDecidedAt());
+                session.getDecidedAt(),
+                session.getRetainedUntil());
     }
 
     private Map<UUID, Integration> loadIntegrations(List<AuthenticationSession> page) {

@@ -6,7 +6,8 @@ import { CopyButton } from "../../../../../components/copy-button";
 import { getLocale, getT } from "../../../../../i18n";
 import { consoleApi, type AuthenticationSession } from "../../../../../lib/api";
 import { tIntegrationMode } from "../../../../../lib/environment";
-import { sessionCookieHeader } from "../../../../../lib/session";
+import { requireMe, sessionCookieHeader } from "../../../../../lib/session";
+import { DeleteDossierButton } from "../../delete-dossier-button";
 import {
   authenticationTone,
   formatUtc,
@@ -39,11 +40,13 @@ const FOLDED_REASONS = new Set([
 
 export async function AuthenticationCase({ id }: { id: string }) {
   const cookie = await sessionCookieHeader();
-  const [t, locale, result] = await Promise.all([
+  const [me, t, locale, result] = await Promise.all([
+    requireMe(),
     getT(),
     getLocale(),
     consoleApi<AuthenticationSession>(`/v1/console/authentications/${encodeURIComponent(id)}`, cookie),
   ]);
+  const canWrite = me.permissions.includes("VERIFICATION_WRITE");
   if (!result.ok) {
     notFound();
   }
@@ -71,7 +74,7 @@ export async function AuthenticationCase({ id }: { id: string }) {
   ].filter((row) => row.value);
   const duration = session.decided_at ? formatDuration(session.created_at, session.decided_at, t) : "—";
   const linkState = linkStateLabel(session.hosted_url, session.expires_at, t);
-  const hasActions = Boolean(session.hosted_url);
+  const hasActions = Boolean(session.hosted_url) || canWrite;
 
   return (
     <main className="rm-idv rm-vcase">
@@ -100,6 +103,7 @@ export async function AuthenticationCase({ id }: { id: string }) {
                   <CopyButton value={session.hosted_url} label={t("console.authentications.copyLink")} />
                 </>
               ) : null}
+              {canWrite ? <DeleteDossierButton id={session.id} kind="authentication" redirectTo="/authentication" /> : null}
             </div>
           </div>
         ) : null}
@@ -173,6 +177,9 @@ export async function AuthenticationCase({ id }: { id: string }) {
             <Field label={t("console.authentications.linkState")}>{linkState}</Field>
             <Field label={t("console.authentications.expires")}>
               {session.expires_at ? formatUtc(session.expires_at, locale) : "—"}
+            </Field>
+            <Field label={t("console.verifications.retainedUntil")}>
+              {session.retained_until ? formatUtc(session.retained_until, locale) : "—"}
             </Field>
           </dl>
         </div>

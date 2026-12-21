@@ -108,6 +108,9 @@ public class IdvPolicy {
     @Column(name = "published_by", nullable = false)
     private UUID publishedBy;
 
+    @Column(name = "retention_months", nullable = false)
+    private int retentionMonths;
+
     protected IdvPolicy() {}
 
     public IdvPolicy(
@@ -153,7 +156,8 @@ public class IdvPolicy {
                 3,
                 new BigDecimal("0.900"),
                 publishedBy,
-                publishedAt);
+                publishedAt,
+                com.kyc.services.DossierRetention.MONTHS_DEFAULT);
     }
 
     public IdvPolicy(
@@ -180,7 +184,8 @@ public class IdvPolicy {
             int velocityAccountMax,
             BigDecimal ipReputationAt,
             UUID publishedBy,
-            Instant publishedAt) {
+            Instant publishedAt,
+            int retentionMonths) {
         this.id = id;
         this.organizationId = organizationId;
         this.integrationId = integrationId;
@@ -207,6 +212,7 @@ public class IdvPolicy {
         this.ipReputationAt = ipReputationAt;
         this.publishedBy = publishedBy;
         this.publishedAt = publishedAt;
+        this.retentionMonths = retentionMonths;
     }
 
     public void retire() {

@@ -106,7 +106,8 @@
         { "role": "Lecture du document", "service": "AWS Textract AnalyzeID" },
         { "role": "Présence réelle", "service": "AWS Rekognition Face Liveness" },
         { "role": "Comparaison au visage", "service": "AWS Rekognition CompareFaces" },
-        { "role": "Hébergement et stockage", "service": "AWS, région européenne" }
+        { "role": "Stockage des images", "service": "AWS S3, Virginie (us-east-1)" },
+        { "role": "Hébergement de l’application", "service": "Render, Ohio (États-Unis)" }
       ]
     },
     "numerals": {
