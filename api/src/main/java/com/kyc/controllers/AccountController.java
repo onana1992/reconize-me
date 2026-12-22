@@ -5,9 +5,13 @@ import com.kyc.dto.account.EmailRequest;
 import com.kyc.dto.account.InvitePreviewResponse;
 import com.kyc.dto.account.IssuedApiKeyResponse;
 import com.kyc.dto.account.LoginRequest;
+import com.kyc.dto.account.LoginResult;
 import com.kyc.dto.account.PasswordResetRequest;
 import com.kyc.dto.account.SignupRequest;
 import com.kyc.dto.account.SignupResponse;
+import com.kyc.dto.account.TwoFactorChallengeResponse;
+import com.kyc.dto.account.TwoFactorLoginRequest;
+import com.kyc.dto.account.TwoFactorResendRequest;
 import com.kyc.services.AccountService;
 import com.kyc.services.AuthRateLimiter;
 import com.kyc.services.SessionService;
@@ -73,18 +77,50 @@ public class AccountController {
 
     @PostMapping("/login")
     @Operation(summary = "Ouvrir une session console")
-    public ResponseEntity<Void> login(
+    public ResponseEntity<?> login(
             @Valid @RequestBody LoginRequest body, HttpServletRequest request, HttpServletResponse response) {
         String ip = ClientIps.from(request);
         authRateLimiter.checkAllowed("login", ip);
         try {
-            String session = accountService.login(body.email(), body.password());
+            LoginResult result = accountService.login(body.email(), body.password());
+            if (result instanceof LoginResult.Challenge challenge) {
+                return ResponseEntity.ok(new TwoFactorChallengeResponse(
+                        true, challenge.challengeToken(), challenge.expiresAt()));
+            }
+            LoginResult.Session session = (LoginResult.Session) result;
+            SessionService.write(response, sessionService.cookie(session.raw()));
+            return ResponseEntity.noContent().build();
+        } catch (ApiException e) {
+            if (!"mail_unavailable".equals(e.code())) {
+                authRateLimiter.recordFailure("login", ip);
+            }
+            throw e;
+        }
+    }
+
+    @PostMapping("/login/2fa")
+    @Operation(summary = "Valider le code de double authentification")
+    public ResponseEntity<Void> loginTwoFactor(
+            @Valid @RequestBody TwoFactorLoginRequest body, HttpServletRequest request, HttpServletResponse response) {
+        String ip = ClientIps.from(request);
+        authRateLimiter.checkAllowed("login_2fa", ip);
+        try {
+            String session = accountService.completeTwoFactorLogin(body.challengeToken(), body.code());
             SessionService.write(response, sessionService.cookie(session));
             return ResponseEntity.noContent().build();
         } catch (ApiException e) {
-            authRateLimiter.recordFailure("login", ip);
+            authRateLimiter.recordFailure("login_2fa", ip);
             throw e;
         }
+    }
+
+    @PostMapping("/login/2fa/resend")
+    @Operation(summary = "Renvoyer le code de double authentification")
+    public ResponseEntity<Void> resendLoginTwoFactor(
+            @Valid @RequestBody TwoFactorResendRequest body, HttpServletRequest request) {
+        authRateLimiter.check("login_2fa_resend", ClientIps.from(request));
+        accountService.resendLoginTwoFactor(body.challengeToken());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/logout")

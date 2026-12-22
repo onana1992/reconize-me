@@ -34,7 +34,6 @@ import org.springframework.transaction.annotation.Transactional;
 class SandboxNoAwsTest {
 
     private static final String KEY = "ky_test_noaws01";
-    private static final AtomicInteger ANALYZE_CALLS = new AtomicInteger();
     private static final AtomicInteger COMPARE_CALLS = new AtomicInteger();
     private static final AtomicInteger VISION_CALLS = new AtomicInteger();
 
@@ -63,7 +62,6 @@ class SandboxNoAwsTest {
 
     @Test
     void sandboxUsesStubsAndNeverCallsAwsClients() throws Exception {
-        ANALYZE_CALLS.set(0);
         COMPARE_CALLS.set(0);
         VISION_CALLS.set(0);
         assertInstanceOf(StubDocumentAi.class, stubDocumentAi);
@@ -78,7 +76,6 @@ class SandboxNoAwsTest {
         IdvSupport.captureDocument(mockMvc, token, IdvSupport.goodJpeg());
         var done = IdvSupport.captureSelfie(mockMvc, token, IdvSupport.goodJpeg());
         assertEquals("approved", done.path("status").asText());
-        assertEquals(0, ANALYZE_CALLS.get());
         assertEquals(0, COMPARE_CALLS.get());
         assertEquals(0, VISION_CALLS.get());
         mockMvc.perform(get("/v1/verifications/" + id).header("Authorization", "Bearer " + KEY))
@@ -88,15 +85,6 @@ class SandboxNoAwsTest {
 
     @TestConfiguration
     static class CountingAwsConfig {
-        @Bean
-        @Primary
-        com.kyc.ports.AnalyzeIdClient countingAnalyzeIdClient() {
-            return image -> {
-                ANALYZE_CALLS.incrementAndGet();
-                throw new com.kyc.ports.ProviderUnavailableException("should not be called");
-            };
-        }
-
         @Bean
         @Primary
         com.kyc.ports.VisionDocumentPort countingVision() {

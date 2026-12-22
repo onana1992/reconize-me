@@ -23,8 +23,8 @@ class AwsClientCredentialsTest {
     @Test
     void requireRejectsBlankKeys() {
         IllegalStateException missing = assertThrows(
-                IllegalStateException.class, () -> AwsClientCredentials.require("", "secret", "kyc.aws.textract"));
-        assertTrue(missing.getMessage().contains("kyc.aws.textract.access-key-id"));
+                IllegalStateException.class, () -> AwsClientCredentials.require("", "secret", "kyc.aws.s3"));
+        assertTrue(missing.getMessage().contains("kyc.aws.s3.access-key-id"));
         assertThrows(
                 IllegalStateException.class, () -> AwsClientCredentials.require("AKIA", "  ", "kyc.aws.rekognition"));
     }

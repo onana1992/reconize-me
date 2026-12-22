@@ -238,7 +238,7 @@ La première condition vraie fixe l’issue. Chaque condition suivante ajoute sa
 | `REJECT` | `DECLINED` |
 | `RECAPTURE` | `null` |
 
-Chaque raison devient un signal de code égal à la raison, issue `FAIL`, score absent. Cette chaîne n’écrit pas `ocr_analyze_id`.
+Chaque raison devient un signal de code égal à la raison, issue `FAIL`, score absent.
 
 Une issue `RECAPTURE` qui atteint la clôture de session (rejeu d’une ligne dont la décision est nulle) est enregistrée `REVIEW`, avec les mêmes raisons. À la capture, le parcours redemande la photo tant qu’il reste un essai, et ne clôt pas.
 

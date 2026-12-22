@@ -1,5 +1,7 @@
 # Coût unitaire d’une vérification
 
+**Archive de chiffrage.** Les montants de lecture ci-dessous comptent l’ancien appel documentaire AWS. Ce chemin n’est plus dans le produit : la lecture live est le moteur de vision. Rekognition (liveness, comparaison) et S3 restent.
+
 **Produit :** Recogniz-Me  
 **Date :** 28 août 2026  
 **Statut :** estimation COGS (pas un devis AWS)  

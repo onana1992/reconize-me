@@ -45,4 +45,25 @@ class MailTemplateRendererTest {
         assertThat(html).contains("http://localhost:3000/signup?invite=abc");
         assertThat(html).doesNotContain("{{organization_name}}");
     }
+
+    @Test
+    void rendersTwoFactorCodeWithoutPuttingItInTheUrl() {
+        String html = renderer.render(
+                "two_factor_code",
+                "http://localhost:3000/login",
+                null,
+                java.util.Map.of(
+                        "code", "042891",
+                        "purpose_label", "vous connecter à la console",
+                        "ttl_minutes", "10"));
+
+        assertThat(html).contains("042891");
+        assertThat(html).contains("10");
+        assertThat(html).contains("#0f7a4d");
+        assertThat(html).contains("vous connecter");
+        assertThat(html).contains("console");
+        assertThat(html).doesNotContain("042891http");
+        assertThat(html).doesNotContain("token=042891");
+        assertThat(html).doesNotContain("{{code}}");
+    }
 }

@@ -98,11 +98,6 @@ public class IdvDecisionEngine {
 
     public Result decideLive(DocumentSignals document, BiometricSignals biometric) {
         List<Signal> signals = new ArrayList<>();
-        if ("textract_analyze_id".equals(document.provider())) {
-            signals.add(new Signal("ocr_analyze_id", SignalOutcome.PASS, null));
-        } else if ("textract_detect_text".equals(document.provider())) {
-            signals.add(new Signal("ocr_detect_text", SignalOutcome.PASS, null));
-        }
         signals.add(new Signal("mrz_unavailable", SignalOutcome.UNAVAILABLE, null));
 
         if (!document.supported()) {

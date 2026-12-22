@@ -62,7 +62,7 @@ API Spring :8080
 Applicant : web/flow, jeton opaque, jamais de clé d’API
 ```
 
-Le navigateur envoie la vidéo de liveness directement à AWS, avec un rôle STS limité à quelques minutes. L’API ne reçoit pas le flux. Le bac à sable n’appelle ni Rekognition, ni Textract, ni le modèle de vision live : un scénario nommé produit la décision.
+Le navigateur envoie la vidéo de liveness directement à AWS, avec un rôle STS limité à quelques minutes. L’API ne reçoit pas le flux. Le bac à sable n’appelle ni Rekognition, ni le modèle de vision live : un scénario nommé produit la décision.
 
 Isolation : toute lecture et toute écriture filtre `organization_id`. Une session appartient à l’intégration qui l’a créée. Une clé d’un autre produit reçoit un refus. Une ressource d’une autre organisation répond `404`.
 
@@ -157,7 +157,7 @@ Un essai de capture. L’URL permanente n’existe pas. La lecture passe par une
 
 #### `verification_signals`
 
-Un signal n’est pas une décision. Codes du moteur : `liveness_pass`, `liveness_fail`, `face_match_pass`, `face_match_borderline`, `face_match_fail`, `document_expired`, `unsupported_document`, `document_fields_incomplete`, `mrz_unavailable`, `ocr_analyze_id`, `ocr_detect_text`, `provider_unavailable`, `consent_declined`, `capture_attempts_exceeded`, et les raisons `vision-1` (`IMAGE_TOO_BLURRY`, `DOCUMENT_SIDE_MISMATCH`, `DOCUMENT_UNKNOWN`, `MISSING_REQUIRED_FIELD`, `MRZ_MISMATCH`, `LOW_OCR_CONFIDENCE`, `SUSPICIOUS_INDICATOR`, `LOW_CONFIDENCE`).
+Un signal n’est pas une décision. Codes du moteur : `liveness_pass`, `liveness_fail`, `face_match_pass`, `face_match_borderline`, `face_match_fail`, `document_expired`, `unsupported_document`, `document_fields_incomplete`, `mrz_unavailable`, `provider_unavailable`, `consent_declined`, `capture_attempts_exceeded`, et les raisons `vision-1` (`IMAGE_TOO_BLURRY`, `DOCUMENT_SIDE_MISMATCH`, `DOCUMENT_UNKNOWN`, `MISSING_REQUIRED_FIELD`, `MRZ_MISMATCH`, `LOW_OCR_CONFIDENCE`, `SUSPICIOUS_INDICATOR`, `LOW_CONFIDENCE`).
 
 | Colonne | Type | Contraintes |
 |---|---|---|

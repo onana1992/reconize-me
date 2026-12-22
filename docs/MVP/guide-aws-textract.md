@@ -1,5 +1,7 @@
 # Guide — mesure AnalyzeID (D1)
 
+**Archive.** Ce chemin n’est plus dans le produit. La lecture live passe par le moteur de vision. Ne pas provisionner de clés ni d’utilisateur IAM pour ce service.
+
 Runbook local pour le palier **D1** de M5. Objectif : un JSON AnalyzeID sur un **recto permis QC**, freeze du mapping, région notée. **Pas** encore de `AwsDocumentAi` en prod.
 
 **Documents liés :**

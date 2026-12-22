@@ -1,6 +1,6 @@
 package com.kyc.ports;
 
-/** Raised when Textract / Rekognition is unavailable (timeout, 5xx). Maps to review + provider_unavailable. */
+/** Raised when a document or biometric provider is unavailable (timeout, 5xx). Maps to review + provider_unavailable. */
 public class ProviderUnavailableException extends RuntimeException {
 
     public ProviderUnavailableException(String message) {

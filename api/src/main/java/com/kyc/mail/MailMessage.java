@@ -4,7 +4,8 @@ public enum MailMessage {
     EMAIL_VERIFY("email_verify", "Vérifiez votre e-mail — Recogniz-Me"),
     PASSWORD_RESET("password_reset", "Réinitialisez votre mot de passe — Recogniz-Me"),
     TEAM_INVITE("team_invite", "Invitation à rejoindre une équipe — Recogniz-Me"),
-    STAFF_INVITE("staff_invite", "Invitation à l’administration — Recogniz-Me");
+    STAFF_INVITE("staff_invite", "Invitation à l’administration — Recogniz-Me"),
+    TWO_FACTOR_CODE("two_factor_code", "Votre code de connexion — Recogniz-Me");
 
     private final String template;
     private final String subject;

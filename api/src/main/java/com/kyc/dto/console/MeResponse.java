@@ -18,7 +18,8 @@ public record MeResponse(
         @JsonProperty("live_unlocked") boolean liveUnlocked,
         @JsonProperty("identity_amount_minor") long identityAmountMinor,
         @JsonProperty("aml_amount_minor") long amlAmountMinor,
-        @JsonProperty("authentication_amount_minor") long authenticationAmountMinor) {
+        @JsonProperty("authentication_amount_minor") long authenticationAmountMinor,
+        @JsonProperty("two_factor_enabled") boolean twoFactorEnabled) {
 
     public record OrganizationMe(UUID id, String name, String slug) {}
 }

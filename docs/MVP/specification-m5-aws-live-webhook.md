@@ -1,7 +1,9 @@
 # Spécification — M5 AWS live + webhooks
 
 **Plateforme :** Recogniz-Me  
-**Sprint :** M5 — analyse live (Textract + Rekognition) + livraison webhook **par intégration**  
+**Archive.** La lecture documentaire décrite ici n’est plus dans le produit. Le live lit le document par le moteur de vision. Rekognition et le webhook restent.
+
+**Sprint :** M5 — analyse live (lecture documentaire AWS + Rekognition) + livraison webhook **par intégration**  
 **Version du document :** 1.0  
 **Date :** 20 septembre 2026  
 **Statut :** spécification de contrat (à implémenter) ; M4 / M3 / I livrés  

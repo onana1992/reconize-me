@@ -1,4 +1,4 @@
-# Guide — compte AWS local (IAM + Textract + Rekognition + S3)
+# Guide — compte AWS local (IAM + Rekognition + S3)
 
 **Plateforme :** Recogniz-Me  
 **Objectif :** brancher l’API live sur AWS **sans AWS CLI**. Chaque service a ses propres clés dans l’application.  
@@ -13,25 +13,22 @@ Le mapping permis QC et la mesure AnalyzeID restent dans [`guide-aws-textract.md
 
 Tu ne dois **pas** coller les clés du compte **root** (e-mail de connexion au compte). Root = facturation, IAM, tout le compte.
 
-Les clients Java (**S3**, **Textract**, **Rekognition**) n’utilisent **pas** `~/.aws/credentials`, **pas** `aws configure`, **pas** `AWS_ACCESS_KEY_ID` d’environnement. Chaque client lit **uniquement** les propriétés du service dans `api/application-secrets.properties` (gitignored).
+Les clients Java (**S3**, **Rekognition**) n’utilisent **pas** `~/.aws/credentials`, **pas** `aws configure`, **pas** `AWS_ACCESS_KEY_ID` d’environnement. Chaque client lit **uniquement** les propriétés du service dans `api/application-secrets.properties` (gitignored).
 
-Les JPEG passent **en bytes** dans AnalyzeID et CompareFaces. Le **stockage** des captures (recto, verso, selfie) va dans **S3** si `kyc.aws.s3.enabled=true` — le navigateur continue de PUT/GET sur `/v1/objects` (HMAC) ; l’API écrit le bucket en privé.
+Les JPEG passent **en bytes** dans CompareFaces. Le **stockage** des captures (recto, verso, selfie) va dans **S3** si `kyc.aws.s3.enabled=true` — le navigateur continue de PUT/GET sur `/v1/objects` (HMAC) ; l’API écrit le bucket en privé.
 
 ---
 
 ## 2. Ce que Recogniz-Me utilise
 
-| Service | Politique AWS (nom exact) | Propriétés d’accès (secrets) | Maintenant (M5) |
+| Service | Politique AWS (nom exact) | Propriétés d’accès (secrets) | Usage |
 |---|---|---|---|
-| **Textract** | `AmazonTextractFullAccess` | `kyc.aws.textract.access-key-id` / `secret-access-key` | **AnalyzeID** (recto permis QC) |
-| **Rekognition** | `AmazonRekognitionFullAccess` | `kyc.aws.rekognition.access-key-id` / `secret-access-key` | **CompareFaces** (selfie ↔ pièce de **cette** session) |
+| **Rekognition** | `AmazonRekognitionFullAccess` | `kyc.aws.rekognition.access-key-id` / `secret-access-key` | **CompareFaces**, Face Liveness, collections faciales |
 | **S3** | `AmazonS3FullAccess` | `kyc.aws.s3.access-key-id` / `secret-access-key` | Médias si `kyc.aws.s3.enabled=true` (Put/Get/Head, SSE-S3) |
 
-**Face Liveness** n’est **pas** branché. `AmazonRekognitionFullAccess` l’autorise déjà : ça ne l’active pas tout seul.
+Les politiques **Full Access** sont plus larges que le code (qui n’a besoin que de `rekognition:CompareFaces`, Face Liveness, et Put/Get/Head sur le bucket médias). C’est un choix **dev / staging**. En **production**, on resserrera.
 
-Les politiques **Full Access** sont plus larges que le code (qui n’a besoin que de `textract:AnalyzeID` + `rekognition:CompareFaces` + Put/Get/Head sur le bucket médias). C’est un choix **dev / staging**. En **production**, on resserrera.
-
-En local tu peux coller **la même paire de clés** dans les trois blocs (un seul utilisateur IAM). Tu peux aussi créer **trois utilisateurs** et trois paires distinctes — l’app les traite déjà comme des identités séparées.
+En local tu peux coller **la même paire de clés** dans les deux blocs (un seul utilisateur IAM). Tu peux aussi créer **deux utilisateurs** et deux paires distinctes — l’app les traite déjà comme des identités séparées.
 
 ---
 
@@ -40,9 +37,9 @@ En local tu peux coller **la même paire de clés** dans les trois blocs (un seu
 - Un compte AWS (idéalement **staging**, pas le compte facturation client).
 - Tu es connecté en **administrateur** (root ou IAM admin) pour créer l’utilisateur et le bucket.
 - **Pas besoin d’AWS CLI.**
-- Budget : AnalyzeID ≈ **0,025 $** par page. Pose une alerte **AWS Budgets** (ex. 5–10 $/mois).
+- Pose une alerte **AWS Budgets** (ex. 5–10 $/mois).
 
-Textract, Rekognition et S3 utilisent **`us-east-1`** (`kyc.aws.region`). Un `kyc.aws.<service>.region` vide reprend cette région. Le bucket S3 doit être créé dans `us-east-1`.
+Rekognition et S3 utilisent **`us-east-1`** (`kyc.aws.region`). Un `kyc.aws.<service>.region` vide reprend cette région. Le bucket S3 doit être créé dans `us-east-1`. Face Liveness n’existe pas en `ca-central-1`.
 
 ---
 
@@ -54,7 +51,7 @@ Textract, Rekognition et S3 utilisent **`us-east-1`** (`kyc.aws.region`). Un `ky
 4. **Provide user access to the AWS Management Console** : **laisser décoché**. Cet utilisateur sert à l’**API** (clés d’accès).
 5. **Next**.
 
-### 4.1 Attacher les trois politiques
+### 4.1 Attacher les deux politiques
 
 1. **Attach policies directly**.
 2. Coche **exactement** :
@@ -63,13 +60,12 @@ Textract, Rekognition et S3 utilisent **`us-east-1`** (`kyc.aws.region`). Un `ky
    |---|---|
    | S3 | `AmazonS3FullAccess` |
    | Rekognition | `AmazonRekognitionFullAccess` |
-   | Textract | `AmazonTextractFullAccess` |
 
 3. **Next**, **Create user**.
 
-Pas besoin de `AdministratorAccess`, ni de Bedrock, ni de SageMaker pour M5.
+Pas besoin de `AdministratorAccess`, ni de Bedrock, ni de SageMaker.
 
-Pour **trois utilisateurs** (une identité par service) : répète cette étape avec un nom du type `recognizme-textract-dev`, `recognizme-rekognition-dev`, `recognizme-s3-dev`, et n’attache **que** la politique du service.
+Pour **deux utilisateurs** (une identité par service) : répète cette étape avec un nom du type `recognizme-rekognition-dev`, `recognizme-s3-dev`, et n’attache **que** la politique du service.
 
 ---
 
@@ -106,11 +102,6 @@ Ne colle **jamais** ces valeurs dans un fichier suivi par git (`application.prop
 kyc.aws.enabled=true
 kyc.aws.region=us-east-1
 
-# Textract — AnalyzeID
-kyc.aws.textract.access-key-id=AKIA...
-kyc.aws.textract.secret-access-key=...
-# kyc.aws.textract.region=us-east-1
-
 # Rekognition — CompareFaces
 kyc.aws.rekognition.access-key-id=AKIA...
 kyc.aws.rekognition.secret-access-key=...
@@ -131,12 +122,12 @@ Règles :
 
 | Flag | Clés exigées au démarrage |
 |---|---|
-| `kyc.aws.enabled=true` | Textract **et** Rekognition (`access-key-id` + `secret-access-key`) |
+| `kyc.aws.enabled=true` | Rekognition (`access-key-id` + `secret-access-key`) |
 | `kyc.aws.s3.enabled=true` | S3 : `bucket` + `access-key-id` + `secret-access-key` |
 
 Région d’un service : si `kyc.aws.<service>.region` est vide, l’app utilise `kyc.aws.region`.
 
-Sans `kyc.aws.enabled=true`, le live reste en `provider_unavailable` (pas d’appel Textract/Rekognition).  
+Sans `kyc.aws.enabled=true`, le live reste en `provider_unavailable` (pas d’appel Rekognition).  
 Sans `kyc.aws.s3.enabled=true`, les images restent sur le disque `kyc.object-storage-root`.
 
 ---
@@ -163,11 +154,11 @@ Le flow et la console **ne changent pas** : PUT/GET restent `/v1/objects?key=…
 
 1. Console Recogniz-Me : org avec **solde ≥ 0,90 $**, intégration **`live`**, clé `ky_live_`.
 2. Crée une vérification, ouvre le flow, consentement, **recto permis QC**, selfie de la **même** personne.
-3. Logs API : `AnalyzeID completed` puis `CompareFaces completed` (durée, **pas** de nom ni numéro de permis).
-4. Fiche console : extraits réels, `rules_version` = `m5-1`.
-5. Une vérif **`test`** (`ky_test_`) du **même** JAR ne doit **pas** appeler Textract ni Rekognition.
+3. Logs API : `CompareFaces completed` (durée, **pas** de nom ni numéro de permis).
+4. Fiche console : extraits réels, `rules_version` = `vision-1`.
+5. Une vérif **`test`** (`ky_test_`) du **même** JAR ne doit **pas** appeler Rekognition.
 
-Si AnalyzeID / CompareFaces / S3 **AccessDenied** : la politique n’est pas sur **l’utilisateur de ce bloc** de clés, ou tu as collé la mauvaise paire dans Textract / Rekognition / S3.
+Si CompareFaces / S3 **AccessDenied** : la politique n’est pas sur **l’utilisateur de ce bloc** de clés, ou tu as collé la mauvaise paire dans Rekognition / S3.
 
 Si `provider_unavailable` sans appel réseau : `kyc.aws.enabled` n’est pas pris en compte (mauvais fichier secrets, API pas relancée).
 
@@ -182,20 +173,18 @@ Si l’API **refuse de démarrer** : une clé ou le bucket manque alors que le f
 | Committer `application-secrets.properties`, le CSV, ou `AKIA` | Fuite = facture + lecture de tes buckets |
 | Utiliser le compte **root** comme clé d’app | Impossible à limiter |
 | `aws configure` / `~/.aws/credentials` pour cette API | L’app **ignore** la chaîne SDK ; les clés doivent être dans les secrets |
-| Activer Face Liveness « pour tester » dans le flow | Hors M5 ; il faut du code Amplify |
 | Bucket S3 public / ACL public-read | Les médias IDV ne doivent jamais être listables sans HMAC API |
-| Laisser `kyc.aws.enabled=true` sans Budget | Un bug de recapture peut multiplier AnalyzeID |
+| Laisser `kyc.aws.enabled=true` sans Budget | Un bug de recapture peut multiplier CompareFaces et Face Liveness |
 
 Pour révoquer : IAM → utilisateur → Access keys → **Deactivate** / **Delete**. L’app cessera d’authentifier immédiatement.
 
 ---
 
-## 10. Rappel des trois politiques (recherche IAM)
+## 10. Rappel des deux politiques (recherche IAM)
 
 ```
 AmazonS3FullAccess
 AmazonRekognitionFullAccess
-AmazonTextractFullAccess
 ```
 
 (`AmazonRekognitionFullAccess` : une lettre `s` à « Access ».)
@@ -204,6 +193,5 @@ AmazonTextractFullAccess
 
 ## 11. Suite
 
-- Mesure AnalyzeID / freeze QC : [`guide-aws-textract.md`](./guide-aws-textract.md).
 - Ordre M5 (dont palier D5) : [`roadmap-implementation-m5.md`](./roadmap-implementation-m5.md).
 - En prod : rôle IAM sur l’instance / ECS, politiques **resserrées**, secrets hors git (pas Full Access).

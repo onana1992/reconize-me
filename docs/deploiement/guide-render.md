@@ -13,6 +13,7 @@ Ce guide met l’API, la console, le parcours de capture et le site public sur R
 - [`render.yaml`](../../render.yaml) — description des services Render
 - [`.github/workflows/ci-cd.yml`](../../.github/workflows/ci-cd.yml) — CI sur chaque pull request, déploiement sur `master`
 - [`api/application-secrets.properties.example`](../../api/application-secrets.properties.example) — liste des secrets, sans les valeurs
+- [`guide-domaine-sous-domaines.md`](./guide-domaine-sous-domaines.md) — domaine acheté et sous-domaines
 
 ---
 

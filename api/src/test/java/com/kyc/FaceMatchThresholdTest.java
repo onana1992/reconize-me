@@ -29,7 +29,7 @@ class FaceMatchThresholdTest {
     @Test
     void unsupportedSkipsBiometricsMeaning() {
         DocumentSignals unsupported =
-                new DocumentSignals("unknown", "ZZ", null, false, false, false, null, null, null, null, null, "textract_analyze_id");
+                new DocumentSignals("unknown", "ZZ", null, false, false, false, null, null, null, null, null, "vision_llm");
         var result = engine.decideLive(unsupported, null);
         assertEquals(VerificationDecision.DECLINED, result.decision());
         assertEquals("unsupported_document", result.reasons().get(0));

@@ -31,6 +31,8 @@ public class SmtpMailAdapter implements MailPort {
     private final MailTemplateRenderer renderer;
     private final Map<String, String> lastUrls = new ConcurrentHashMap<>();
     private final Map<String, String> lastByTemplate = new ConcurrentHashMap<>();
+    private final Map<String, String> lastCodes = new ConcurrentHashMap<>();
+    private final Map<String, String> lastCodesByTemplate = new ConcurrentHashMap<>();
 
     public SmtpMailAdapter(JavaMailSender mailSender, KycProperties properties, MailTemplateRenderer renderer) {
         this.mailSender = mailSender;
@@ -47,11 +49,19 @@ public class SmtpMailAdapter implements MailPort {
     public void send(String to, String correlationId, String template, String url, Map<String, String> extras) {
         lastUrls.put(correlationId, url);
         lastByTemplate.put(template, url);
+        String code = extras == null ? null : extras.get("code");
+        if (code != null && !code.isBlank()) {
+            lastCodes.put(correlationId, code);
+            lastCodesByTemplate.put(template, code);
+        }
         MailMessage message = MailMessage.of(template);
         String intendedTo = to == null ? "" : to.trim();
         String html = renderer.render(template, url, redirectNotice(intendedTo), extras);
         sendHtml(intendedTo, message.subject(), html);
-        log.info("mail sent to={} intended={} template={}", resolveTo(intendedTo), intendedTo, template);
+        log.info(
+                "mail sent correlation_id={} template={}",
+                correlationId,
+                template);
     }
 
     @Override
@@ -62,6 +72,16 @@ public class SmtpMailAdapter implements MailPort {
     @Override
     public Optional<String> lastUrlForTemplate(String template) {
         return Optional.ofNullable(lastByTemplate.get(template));
+    }
+
+    @Override
+    public Optional<String> lastCode(String correlationId) {
+        return Optional.ofNullable(lastCodes.get(correlationId));
+    }
+
+    @Override
+    public Optional<String> lastCodeForTemplate(String template) {
+        return Optional.ofNullable(lastCodesByTemplate.get(template));
     }
 
     private void sendHtml(String intendedTo, String subject, String html) {

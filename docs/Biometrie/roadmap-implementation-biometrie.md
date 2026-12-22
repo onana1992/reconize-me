@@ -27,7 +27,7 @@ Le bac à sable (`ky_test_` → `StubBiometricAi`) ne bouge pas. Document IA ne 
 | Décision | `IdvDecisionEngine.applyFace` : liveness KO → `DECLINED` `liveness_fail` ; score &lt; 0,75 → `face_match_fail` ; [0,75 ; 0,90[ → `REVIEW` `face_match_borderline` ; ≥ 0,90 → `APPROVED` |
 | Ordre actuel | L’analyse document et CompareFaces partent **ensemble** dans `HostedFlowService.decide`, **après** l’upload du selfie |
 | Sandbox | `StubBiometricAi` : `liveness_fail`, `mismatch`, `review`, `approved`. Zéro Rekognition |
-| Région AWS | **`us-east-1`** pour Textract, Rekognition (CompareFaces et Face Liveness) et S3. Défaut `kyc.aws.region` |
+| Région AWS | **`us-east-1`** pour Rekognition (CompareFaces et Face Liveness) et S3. Défaut `kyc.aws.region` |
 
 Face Liveness n’est pas un second `CompareFaces`. Le navigateur streame une vidéo vers Rekognition (`StartFaceLivenessSession`, composant Amplify). L’API ne reçoit pas la vidéo : elle crée la session, puis lit le résultat.
 
@@ -54,7 +54,7 @@ Sans ces choix, le palier suivant mélange région, stockage et seuil.
 
 | Sujet | Décision |
 |---|---|
-| Région | **`us-east-1` pour tous les services AWS** (Textract, Rekognition, S3). Une seule clé : `kyc.aws.region`. Face Liveness n’existe pas en `ca-central-1` ; le quota `us-east-1` est 25 TPS / 75 sessions. Un `kyc.aws.<service>.region` vide reprend ce défaut. |
+| Région | **`us-east-1` pour tous les services AWS** (Rekognition, S3). Une seule clé : `kyc.aws.region`. Face Liveness n’existe pas en `ca-central-1` ; le quota `us-east-1` est 25 TPS / 75 sessions. Un `kyc.aws.<service>.region` vide reprend ce défaut. |
 | Images | **Bytes bruts** (`GetFaceLivenessSessionResults`). Pas d’`OutputConfig` S3 : le bucket médias est au Canada, et le bucket liveness devrait être **dans la région du check**. Les bytes repartent dans le stockage objet déjà utilisé pour `SELFIE`. |
 | Source du face match | L’image de **référence** renvoyée par GetResults. Le navigateur n’uploade plus un JPEG après un liveness réussi : une autre photo casserait la preuve. |
 | Credentials navigateur | **STS** `AssumeRole`, politique de session limitée à `rekognition:StartFaceLivenessSession`, TTL ≤ durée de session (3 min), délivrées seulement au détenteur du token de flow. Pas de pool Cognito non authentifié : il permettrait de brûler le quota à 0,015 $ le check sans session KYC. |
@@ -106,7 +106,7 @@ B6 runbook IAM + 1 permis QC réel
 
 | Palier | Livrable démontrable | Réseau Rekognition |
 |---|---|---|
-| **B0** | Région `us-east-1` sur Textract, Rekognition et S3. Décisions du §3 | non |
+| **B0** | Région `us-east-1` sur Rekognition et S3. Décisions du §3 | non |
 | **B1** | Test : confidence 0,50 → `DECLINED` `liveness_fail`, CompareFaces non appelé. Confidence 0,90 → CompareFaces sur le selfie | mock — **livré** |
 | **B2** | Pièce non `APPROVED` → décision immédiate, 0 session liveness. Pièce `APPROVED` → `capture_selfie` | mock — **livré** |
 | **B3** | `POST` session + `POST` complete. Token test → **403**. Session expirée non facturée | mock — **livré** |
@@ -211,7 +211,7 @@ Rôle **assumé par le navigateur**, rien d’autre :
 
 `AmazonRekognitionFullAccess` peut rester le choix local déjà documenté dans le guide IAM. Le resserrement ci-dessus est le critère B6, pas un prérequis de B1.
 
-Région : Textract, Rekognition et S3 utilisent `kyc.aws.region` (`us-east-1`). Les bytes de référence n’ont pas besoin d’un second bucket.
+Région : Rekognition et S3 utilisent `kyc.aws.region` (`us-east-1`). Les bytes de référence n’ont pas besoin d’un second bucket.
 
 **Livrable :** un recto de permis du Québec, sur une intégration `live`, produit une décision `bio-1` avec un score liveness ≠ 1,0 et un score de similarité CompareFaces. Une intégration `test` lancée juste après montre zéro ligne Rekognition dans les logs. Coût attendu de cet essai : 0,015 $ (liveness) + 0,001 $ (CompareFaces), plus un second 0,015 $ si le premier challenge échoue.
 
@@ -221,7 +221,7 @@ Région : Textract, Rekognition et S3 utilisent `kyc.aws.region` (`us-east-1`). 
 
 - `StubBiometricAi` et les scénarios console `liveness_fail`, `mismatch`, `review`.
 - Seuils face match 0,75 / 0,90.
-- Document IA, Textract, MRZ, webhook `verification.completed` (pas de média dans le payload).
+- Document IA, MRZ, webhook `verification.completed` (pas de média dans le payload).
 - CompareFaces : selfie source, pièce cible, similarité / 100, seuil d’appel AWS à 0 pour laisser le moteur zoner.
 - Le visage ne rattrape pas un document non `APPROVED` (`applyFace` n’est atteint qu’après cette garde, déjà le cas dans `decideLive`).
 

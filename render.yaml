@@ -77,12 +77,6 @@ services:
         sync: false
       - key: KYC_AWS_S3_REGION
         value: us-east-1
-      - key: KYC_AWS_TEXTRACT_ACCESS_KEY_ID
-        sync: false
-      - key: KYC_AWS_TEXTRACT_SECRET_ACCESS_KEY
-        sync: false
-      - key: KYC_AWS_TEXTRACT_REGION
-        value: us-east-1
       - key: KYC_AWS_REKOGNITION_ACCESS_KEY_ID
         sync: false
       - key: KYC_AWS_REKOGNITION_SECRET_ACCESS_KEY
