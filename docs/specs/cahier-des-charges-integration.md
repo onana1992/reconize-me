@@ -218,7 +218,7 @@ Le seul mode d’installation est le parcours hébergé. La session est créée 
 | `last_name` | Optionnel. |
 | `email` | Optionnel. |
 
-Dans l’application du client, l’intégrateur crée son propre bouton. Il charge le plugin Recogniz-Me (`https://js.recogniz.me/v1/plugin.js`) et, au clic, appelle `RecognizMe.open`. Le plugin demande la session au serveur du client, puis ouvre `hosted_url` : redirection, ou cadre InContext. L’interface du parcours est celle de Recogniz-Me. Aucun des deux modes n’embarque la clé secrète. L’onglet Installation de la console montre l’extrait à copier.
+Dans l’application du client, l’intégrateur crée son propre bouton. Il charge le plugin Recogniz-Me (`https://api.recogniz-me.com/v1/plugin.js`) et, au clic, appelle `RecognizMe.open`. Le plugin demande la session au serveur du client, puis ouvre `hosted_url` : redirection, ou cadre InContext. L’interface du parcours est celle de Recogniz-Me. Aucun des deux modes n’embarque la clé secrète. L’onglet Installation de la console montre l’extrait à copier.
 
 ### 9.1 Redirection
 

@@ -64,19 +64,19 @@ Le service de production fonctionne sur crédit prépayé de l’organisation, s
 
 Pour la vérification d’identité en production, le solde suffisant est contrôlé à la création du dossier. Le crédit est débité lorsque le service enregistre un résultat facturable, y compris un refus ou une revue lorsqu’ils clôturent le parcours facturable. Un débit n’implique pas que la vérification ait été approuvée. Le journal de crédit permet de consulter les opérations enregistrées.
 
-Pour contester une opération, le Client contacte [contact@recogniz.me](mailto:contact@recogniz.me) en précisant sa date et son identifiant, sans transmettre de document d’identité par e-mail. Les conditions de remboursement, d’expiration éventuelle du crédit et de traitement du solde à la clôture sont : `[RÈGLES COMMERCIALES À COMPLÉTER]`, sous réserve des règles impératives applicables.
+Pour contester une opération, le Client contacte [contact@recogniz-me.com](mailto:contact@recogniz-me.com) en précisant sa date et son identifiant, sans transmettre de document d’identité par e-mail. Les conditions de remboursement, d’expiration éventuelle du crédit et de traitement du solde à la clôture sont : `[RÈGLES COMMERCIALES À COMPLÉTER]`, sous réserve des règles impératives applicables.
 
 ## Article 11 — Disponibilité, support et maintenance
 
 Le service peut être affecté par des opérations de maintenance, des incidents, une défaillance de réseau ou l’indisponibilité d’un prestataire. Recogniz-Me annonce les interruptions planifiées lorsqu’elles sont prévisibles et s’efforce de rétablir le service dans un délai raisonnable. Aucun taux de disponibilité ni délai d’intervention garanti ne s’applique sans engagement écrit distinct.
 
-Le support est joignable à [contact@recogniz.me](mailto:contact@recogniz.me). Le Client utilise les identifiants techniques nécessaires au diagnostic et ne communique des pièces ou des images que par un canal sécurisé convenu.
+Le support est joignable à [contact@recogniz-me.com](mailto:contact@recogniz-me.com). Le Client utilise les identifiants techniques nécessaires au diagnostic et ne communique des pièces ou des images que par un canal sécurisé convenu.
 
 ## Article 12 — Données personnelles et sous-traitance
 
 Pour les données des Personnes vérifiées traitées sur instruction du Client, le Client agit comme responsable du traitement et Recogniz-Me comme sous-traitant, sauf répartition différente et documentée pour une opération déterminée. Recogniz-Me agit comme responsable du traitement pour ses propres finalités, notamment la gestion des comptes, du support et de la facturation.
 
-Le DPA encadre les instructions, les mesures de sécurité, les sous-traitants ultérieurs, les transferts internationaux, l’assistance en matière de droits et les notifications d’incident. La [politique de confidentialité](./politique-confidentialite-recogniz-me.md) présente les traitements aux personnes concernées. Les questions relatives aux données personnelles peuvent être envoyées à [privacy@recogniz.me](mailto:privacy@recogniz.me).
+Le DPA encadre les instructions, les mesures de sécurité, les sous-traitants ultérieurs, les transferts internationaux, l’assistance en matière de droits et les notifications d’incident. La [politique de confidentialité](./politique-confidentialite-recogniz-me.md) présente les traitements aux personnes concernées. Les questions relatives aux données personnelles peuvent être envoyées à [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com).
 
 ## Article 13 — Conservation, export et suppression
 
@@ -114,7 +114,7 @@ Toute modification substantielle est notifiée au moins `[DÉLAI DE NOTIFICATION
 
 Le contrat est régi par le droit de `[JURIDICTION À COMPLÉTER]`, sous réserve des dispositions impératives applicables. Les parties cherchent d’abord à résoudre amiablement le différend. À défaut d’accord, le litige est porté devant `[TRIBUNAUX COMPÉTENTS OU MODE DE RÈGLEMENT À COMPLÉTER]`, dans les limites permises par la loi.
 
-Les notifications contractuelles sont envoyées aux coordonnées de l’administrateur désigné par le Client et, pour Recogniz-Me, à `[ADRESSE DE NOTIFICATION CONTRACTUELLE]`. Pour les échanges courants : [contact@recogniz.me](mailto:contact@recogniz.me).
+Les notifications contractuelles sont envoyées aux coordonnées de l’administrateur désigné par le Client et, pour Recogniz-Me, à `[ADRESSE DE NOTIFICATION CONTRACTUELLE]`. Pour les échanges courants : [contact@recogniz-me.com](mailto:contact@recogniz-me.com).
 
 ---
 

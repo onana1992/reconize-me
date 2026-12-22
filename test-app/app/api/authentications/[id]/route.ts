@@ -1,4 +1,4 @@
-const DEPLOYED_API_URL = "https://recogniz-me-api.onrender.com";
+const DEPLOYED_API_URL = "https://api.recogniz-me.com";
 
 type ApiFailure = {
   error?: {

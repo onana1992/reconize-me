@@ -38,13 +38,13 @@ services:
       - key: KYC_SESSION_COOKIE_SECURE
         value: "true"
       - key: KYC_PUBLIC_API_BASE_URL
-        value: https://recogniz-me-api.onrender.com
+        value: https://api.recogniz-me.com
       - key: KYC_PUBLIC_CONSOLE_BASE_URL
-        value: https://recogniz-me-console.onrender.com
+        value: https://console.recogniz-me.com
       - key: KYC_PUBLIC_FLOW_BASE_URL
-        value: https://recogniz-me-flow.onrender.com
+        value: https://flow.recogniz-me.com
       - key: KYC_CORS_ALLOWED_ORIGIN_PATTERNS
-        value: https://recogniz-me-console.onrender.com,https://recogniz-me-flow.onrender.com,https://recogniz-me-site.onrender.com
+        value: https://console.recogniz-me.com,https://flow.recogniz-me.com,https://recogniz-me.com,https://www.recogniz-me.com
       - key: KYC_SMTP_HOST
         sync: false
       - key: KYC_SMTP_PORT
@@ -109,7 +109,9 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: API_BASE_URL
-        value: https://recogniz-me-api.onrender.com
+        value: https://api.recogniz-me.com
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://recogniz-me.com
 
   - type: web
     name: recogniz-me-flow
@@ -124,7 +126,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: API_BASE_URL
-        value: https://recogniz-me-api.onrender.com
+        value: https://api.recogniz-me.com
 
   - type: web
     name: recogniz-me-site
@@ -139,13 +141,13 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: NEXT_PUBLIC_SITE_URL
-        value: https://recogniz-me-site.onrender.com
+        value: https://recogniz-me.com
       - key: NEXT_PUBLIC_SITE_INDEXABLE
         value: "false"
       - key: NEXT_PUBLIC_CONSOLE_URL
-        value: https://recogniz-me-console.onrender.com
+        value: https://console.recogniz-me.com
       - key: NEXT_PUBLIC_API_URL
-        value: https://recogniz-me-api.onrender.com
+        value: https://api.recogniz-me.com
       - key: NEXT_PUBLIC_CONTACT_EMAIL
         sync: false
       - key: NEXT_PUBLIC_PRIVACY_EMAIL

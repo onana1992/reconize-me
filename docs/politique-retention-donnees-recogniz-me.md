@@ -2,7 +2,7 @@
 
 **Version :** 0.1 · **Date :** 21 décembre 2026  
 **Statut :** projet à valider avant publication  
-**Éditeur :** `[DÉNOMINATION SOCIALE]` · **Contact :** [privacy@recogniz.me](mailto:privacy@recogniz.me)
+**Éditeur :** `[DÉNOMINATION SOCIALE]` · **Contact :** [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com)
 
 Cette politique complète la [politique de confidentialité de Recogniz-Me](./politique-confidentialite-recogniz-me.md). Elle décrit combien de temps les données sont conservées sur la plateforme, à partir de quelle date et comment demander leur suppression. L’accord de traitement des données encadre les instructions du Client et le sort des données en fin de contrat.
 
@@ -45,7 +45,7 @@ La suppression en production ne signifie pas que les données disparaissent simu
 
 Le Client peut exporter les dossiers d’identité sélectionnés encore conservés, ainsi que les captures disponibles, avant leur échéance. Il lui appartient de vérifier le contenu de l’export et de conserver sa copie pendant la durée requise. Par exemple, si une règle applicable au Client exige cinq ans de conservation, le réglage par défaut de 36 mois ne suffit pas : le Client doit configurer une durée appropriée lorsque possible ou exporter les éléments requis avant la purge.
 
-En fin de contrat, les modalités de restitution ou de suppression sont définies dans l’accord de traitement des données. La fermeture d’un compte ne doit pas être interprétée comme une purge immédiate de tous les dossiers. Pour un export, une suppression anticipée ou une exception de conservation, contactez [privacy@recogniz.me](mailto:privacy@recogniz.me) avant l’échéance. Si une entreprise vous a demandé de vérifier votre identité, adressez-vous en priorité à cette entreprise ; Recogniz-Me l’assiste dans le traitement de votre demande.
+En fin de contrat, les modalités de restitution ou de suppression sont définies dans l’accord de traitement des données. La fermeture d’un compte ne doit pas être interprétée comme une purge immédiate de tous les dossiers. Pour un export, une suppression anticipée ou une exception de conservation, contactez [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com) avant l’échéance. Si une entreprise vous a demandé de vérifier votre identité, adressez-vous en priorité à cette entreprise ; Recogniz-Me l’assiste dans le traitement de votre demande.
 
 ## À valider avant publication — notes internes
 

@@ -1,6 +1,6 @@
 "use client";
 
-// https://recogniz-me-api.onrender.com/v1/plugin.js
+// https://api.recogniz-me.com/v1/plugin.js
 // Chargé dans layout.tsx. Le libellé et le style restent dans cette application.
 
 declare global {

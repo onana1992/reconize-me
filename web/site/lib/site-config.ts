@@ -29,5 +29,5 @@ export const API_URL = fromEnv("NEXT_PUBLIC_API_URL", "http://localhost:8080");
 export const OPENAPI_URL = `${API_URL}/v3/api-docs`;
 export const SWAGGER_URL = `${API_URL}/swagger-ui.html`;
 
-export const CONTACT_EMAIL = fromEnv("NEXT_PUBLIC_CONTACT_EMAIL", "contact@recogniz.me");
-export const PRIVACY_EMAIL = fromEnv("NEXT_PUBLIC_PRIVACY_EMAIL", "privacy@recogniz.me");
+export const CONTACT_EMAIL = fromEnv("NEXT_PUBLIC_CONTACT_EMAIL", "contact@recogniz-me.com");
+export const PRIVACY_EMAIL = fromEnv("NEXT_PUBLIC_PRIVACY_EMAIL", "privacy@recogniz-me.com");

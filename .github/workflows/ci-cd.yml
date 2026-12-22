@@ -54,10 +54,10 @@ jobs:
       - name: Builder
         run: npm run build
         env:
-          API_BASE_URL: https://recogniz-me-api.onrender.com
-          NEXT_PUBLIC_SITE_URL: https://recogniz-me-site.onrender.com
-          NEXT_PUBLIC_CONSOLE_URL: https://recogniz-me-console.onrender.com
-          NEXT_PUBLIC_API_URL: https://recogniz-me-api.onrender.com
+          API_BASE_URL: https://api.recogniz-me.com
+          NEXT_PUBLIC_SITE_URL: https://recogniz-me.com
+          NEXT_PUBLIC_CONSOLE_URL: https://console.recogniz-me.com
+          NEXT_PUBLIC_API_URL: https://api.recogniz-me.com
           NEXT_PUBLIC_SITE_INDEXABLE: "false"
 
   deploy:

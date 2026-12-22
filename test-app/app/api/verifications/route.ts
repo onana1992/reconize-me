@@ -1,6 +1,6 @@
 import { rewriteHostedUrl } from "@/lib/hosted-url";
 
-const DEPLOYED_API_URL = "https://recogniz-me-api.onrender.com";
+const DEPLOYED_API_URL = "https://api.recogniz-me.com";
 
 type ClientBody = {
   externalId?: string;
