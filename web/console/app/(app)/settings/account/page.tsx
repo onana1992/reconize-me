@@ -60,7 +60,7 @@ export default async function AccountPage() {
       </section>
       <section className="rm-section">
         <h2>{t("console.account.security")}</h2>
-        <SecurityList />
+        <SecurityList twoFactorEnabled={Boolean(me.two_factor_enabled)} owner={me.role === "owner"} />
       </section>
       <section className="rm-section">
         <h2>{t("console.account.organization")}</h2>

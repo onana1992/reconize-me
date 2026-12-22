@@ -34,6 +34,10 @@ export function LoginForm({ next }: { next: string }) {
           setError(t("login.rateLimited"));
           return;
         }
+        if (result.code === "mail_unavailable") {
+          setError(t("login.mailUnavailable"));
+          return;
+        }
         setError(result.message);
       }
     } finally {

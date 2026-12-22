@@ -48,4 +48,18 @@ public interface MailPort {
      * @return an Optional containing the last URL sent for the specified template, if any
      */
     Optional<String> lastUrlForTemplate(String template);
+
+    /**
+     * Retrieves the last one-time code sent for a given correlation ID, if the adapter kept one.
+     */
+    default Optional<String> lastCode(String correlationId) {
+        return Optional.empty();
+    }
+
+    /**
+     * Retrieves the last one-time code sent for a template, if the adapter kept one.
+     */
+    default Optional<String> lastCodeForTemplate(String template) {
+        return Optional.empty();
+    }
 }

@@ -119,6 +119,32 @@ export async function changePasswordAction(formData: FormData): Promise<ApiResul
   });
 }
 
+export async function startTwoFactorAction(
+  purpose: "enable" | "disable",
+  formData: FormData,
+): Promise<ApiResult<void>> {
+  return consoleApi(`/v1/console/account/2fa/${purpose}/start`, await sessionCookieHeader(), {
+    method: "POST",
+    body: JSON.stringify({ password: String(formData.get("password") ?? "") }),
+  });
+}
+
+export async function confirmTwoFactorAction(
+  purpose: "enable" | "disable",
+  formData: FormData,
+): Promise<ApiResult<void>> {
+  return consoleApi(`/v1/console/account/2fa/${purpose}/confirm`, await sessionCookieHeader(), {
+    method: "POST",
+    body: JSON.stringify({ code: String(formData.get("code") ?? "").trim() }),
+  });
+}
+
+export async function resendTwoFactorAction(purpose: "enable" | "disable"): Promise<ApiResult<void>> {
+  return consoleApi(`/v1/console/account/2fa/${purpose}/resend`, await sessionCookieHeader(), {
+    method: "POST",
+  });
+}
+
 export async function listLedgerAction(cursor?: string, limit = 100): Promise<ApiResult<Billing>> {
   const query = new URLSearchParams();
   if (cursor) {

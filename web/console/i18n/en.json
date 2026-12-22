@@ -84,7 +84,20 @@
     "emailUnverified": "Verify your email before signing in.",
     "membershipDisabled": "This account has been disabled for this organization.",
     "invalidCredentials": "Invalid credentials.",
-    "rateLimited": "Too many attempts. Try again in a few minutes."
+    "rateLimited": "Too many attempts. Try again in a few minutes.",
+    "mailUnavailable": "The code could not be sent. Try again in a moment.",
+    "codeTitle": "Verification code",
+    "codeLead": "A code was sent to your account email address.",
+    "code": "Six-digit code",
+    "codeSubmit": "Confirm code",
+    "codeInvalid": "Incorrect code.",
+    "codeLocked": "Too many attempts. Sign in again.",
+    "codeExpired": "This code is no longer valid. Sign in again.",
+    "codeWait": "Wait before requesting another code.",
+    "codeResend": "Resend code",
+    "codeResendWait": "Resend code ({seconds} s)",
+    "codeResent": "A new code has been sent.",
+    "codeBack": "Back to sign in"
   },
   "forgot": {
     "title": "Forgot password",
@@ -183,7 +196,7 @@
     "home": {
       "signedIn": "Signed in as {email} · {role}",
       "roleLabel": "Role",
-      "twoFactor": "Two-factor authentication will be required later.",
+      "twoFactor": "Turn on two-factor authentication to protect this account.",
       "orgTitle": "Organization",
       "keysLead": "The secret stays available to copy from the Keys page. Sandbox and live are distinct keys.",
       "teamLead": "Organization members and pending invites.",
@@ -1044,7 +1057,20 @@
       "passwordSubmit": "Change password",
       "passwordPending": "Saving…",
       "passwordDone": "Password updated.",
-      "passwordWrong": "Current password is incorrect."
+      "passwordWrong": "Current password is incorrect.",
+      "twoFactor": "Two-factor authentication",
+      "twoFactorOn": "On",
+      "twoFactorOff": "Off",
+      "twoFactorOwnerHint": "Turn on two-factor authentication to protect this account.",
+      "twoFactorEnableLead": "Enter your password. A code will be sent to your account email.",
+      "twoFactorDisableLead": "Enter your password to turn off two-factor authentication.",
+      "twoFactorEnable": "Turn on",
+      "twoFactorDisable": "Turn off",
+      "twoFactorConfirm": "Confirm",
+      "twoFactorPending": "Sending…",
+      "twoFactorCodeLead": "Enter the code sent by email.",
+      "twoFactorSent": "A code was sent to your account email.",
+      "twoFactorResent": "A new code has been sent."
     },
     "activity": {
       "lead": "A history of actions taken in this organization.",

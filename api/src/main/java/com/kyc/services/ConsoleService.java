@@ -58,6 +58,7 @@ public class ConsoleService {
     private final CreditService creditService;
     private final ApiKeyIssuer apiKeyIssuer;
     private final ObjectMapper objectMapper;
+    private final TwoFactorService twoFactorService;
 
     public ConsoleService(
             UserRepository userRepository,
@@ -71,7 +72,8 @@ public class ConsoleService {
             SessionService sessionService,
             CreditService creditService,
             ApiKeyIssuer apiKeyIssuer,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            TwoFactorService twoFactorService) {
         this.userRepository = userRepository;
         this.organizationRepository = organizationRepository;
         this.membershipRepository = membershipRepository;
@@ -84,6 +86,7 @@ public class ConsoleService {
         this.creditService = creditService;
         this.apiKeyIssuer = apiKeyIssuer;
         this.objectMapper = objectMapper;
+        this.twoFactorService = twoFactorService;
     }
 
     @Transactional(readOnly = true)
@@ -110,7 +113,8 @@ public class ConsoleService {
                 billing.liveUnlocked(),
                 billing.identityAmountMinor(),
                 billing.amlAmountMinor(),
-                billing.authenticationAmountMinor());
+                billing.authenticationAmountMinor(),
+                user.isTwoFactorEnabled());
     }
 
     @Transactional(readOnly = true)
@@ -209,6 +213,7 @@ public class ConsoleService {
         guardLastActiveOwner(membership);
         membershipRepository.delete(membership);
         sessionService.invalidateUser(userId);
+        twoFactorService.consumeOpen(userId);
         audit(principal, "membership.removed", "user", userId, "{}", Instant.now());
     }
 
@@ -291,6 +296,7 @@ public class ConsoleService {
         Instant now = Instant.now();
         membership.disable(now, principal.userId());
         sessionService.invalidateUser(userId);
+        twoFactorService.consumeOpen(userId);
         audit(principal, "membership.disabled", "user", userId, "{}", now);
     }
 

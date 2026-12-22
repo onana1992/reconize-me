@@ -12,6 +12,7 @@
 - [`../device-risk/cahier-des-charges-risque-appareil.md`](../device-risk/cahier-des-charges-risque-appareil.md) — risque appareil, livraisons 1 à 3
 - [`../MVP/cahier-des-charges-mvp.md`](../MVP/cahier-des-charges-mvp.md) — critères d’acceptation et vérité commerciale
 - [`../deploiement/guide-render.md`](../deploiement/guide-render.md) — mise en ligne
+- [`../deploiement/guide-domaine-sous-domaines.md`](../deploiement/guide-domaine-sous-domaines.md) — domaine et sous-domaines
 
 ---
 

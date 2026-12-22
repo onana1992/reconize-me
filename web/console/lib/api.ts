@@ -18,6 +18,13 @@ export type Me = {
   identity_amount_minor?: number;
   aml_amount_minor?: number;
   authentication_amount_minor?: number;
+  two_factor_enabled?: boolean;
+};
+
+export type TwoFactorChallenge = {
+  two_factor_required: boolean;
+  challenge_token: string;
+  expires_at: string;
 };
 
 export type ApiKeyItem = {
@@ -216,11 +223,8 @@ export async function consoleApi<T>(path: string, cookieHeader: string, init?: R
   }
   try {
     const response = await consoleFetch(path, cookieHeader, init);
-    if (response.status === 401) {
-      return errorBody(401, "unauthorized", "Session expirée");
-    }
-    if (response.status === 404) {
-      return errorBody(404, "not_found", "Ressource introuvable");
+    if (response.status === 401 || response.status === 404) {
+      return parseError(response);
     }
     if (!response.ok) {
       return parseError(response);

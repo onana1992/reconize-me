@@ -9,12 +9,19 @@ import com.kyc.dto.console.MeResponse;
 import com.kyc.dto.console.PatchMemberRoleRequest;
 import com.kyc.dto.console.TeamResponse;
 import com.kyc.dto.console.TransferOwnershipRequest;
+import com.kyc.dto.console.TwoFactorCodeRequest;
+import com.kyc.dto.console.TwoFactorPasswordRequest;
 import com.kyc.security.ConsolePrincipal;
 import com.kyc.security.CurrentConsole;
 import com.kyc.services.AccountService;
+import com.kyc.services.AuthRateLimiter;
 import com.kyc.services.ConsoleService;
+import com.kyc.services.TwoFactorService;
+import com.kyc.web.ApiException;
+import com.kyc.web.ClientIps;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
@@ -37,10 +44,18 @@ public class ConsoleController {
 
     private final ConsoleService consoleService;
     private final AccountService accountService;
+    private final TwoFactorService twoFactorService;
+    private final AuthRateLimiter authRateLimiter;
 
-    public ConsoleController(ConsoleService consoleService, AccountService accountService) {
+    public ConsoleController(
+            ConsoleService consoleService,
+            AccountService accountService,
+            TwoFactorService twoFactorService,
+            AuthRateLimiter authRateLimiter) {
         this.consoleService = consoleService;
         this.accountService = accountService;
+        this.twoFactorService = twoFactorService;
+        this.authRateLimiter = authRateLimiter;
     }
 
     @GetMapping("/me")
@@ -55,6 +70,70 @@ public class ConsoleController {
         ConsolePrincipal principal = CurrentConsole.require();
         accountService.changePassword(principal.userId(), body.currentPassword(), body.newPassword());
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/account/2fa/enable/start")
+    @Operation(summary = "Démarrer l’activation de la 2FA")
+    public ResponseEntity<Void> startEnableTwoFactor(
+            @Valid @RequestBody TwoFactorPasswordRequest body, HttpServletRequest request) {
+        authRateLimiter.check("two_factor_send", ClientIps.from(request));
+        twoFactorService.startEnable(CurrentConsole.require().userId(), body.password());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/account/2fa/enable/resend")
+    @Operation(summary = "Renvoyer le code d’activation 2FA")
+    public ResponseEntity<Void> resendEnableTwoFactor(HttpServletRequest request) {
+        authRateLimiter.check("two_factor_send", ClientIps.from(request));
+        twoFactorService.resendEnable(CurrentConsole.require().userId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/account/2fa/enable/confirm")
+    @Operation(summary = "Confirmer l’activation de la 2FA")
+    public ResponseEntity<Void> confirmEnableTwoFactor(
+            @Valid @RequestBody TwoFactorCodeRequest body, HttpServletRequest request) {
+        String ip = ClientIps.from(request);
+        authRateLimiter.checkAllowed("two_factor_confirm", ip);
+        try {
+            twoFactorService.confirmEnable(CurrentConsole.require().userId(), body.code());
+            return ResponseEntity.noContent().build();
+        } catch (ApiException e) {
+            authRateLimiter.recordFailure("two_factor_confirm", ip);
+            throw e;
+        }
+    }
+
+    @PostMapping("/account/2fa/disable/start")
+    @Operation(summary = "Démarrer la désactivation de la 2FA")
+    public ResponseEntity<Void> startDisableTwoFactor(
+            @Valid @RequestBody TwoFactorPasswordRequest body, HttpServletRequest request) {
+        authRateLimiter.check("two_factor_send", ClientIps.from(request));
+        twoFactorService.startDisable(CurrentConsole.require().userId(), body.password());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/account/2fa/disable/resend")
+    @Operation(summary = "Renvoyer le code de désactivation 2FA")
+    public ResponseEntity<Void> resendDisableTwoFactor(HttpServletRequest request) {
+        authRateLimiter.check("two_factor_send", ClientIps.from(request));
+        twoFactorService.resendDisable(CurrentConsole.require().userId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/account/2fa/disable/confirm")
+    @Operation(summary = "Confirmer la désactivation de la 2FA")
+    public ResponseEntity<Void> confirmDisableTwoFactor(
+            @Valid @RequestBody TwoFactorCodeRequest body, HttpServletRequest request) {
+        String ip = ClientIps.from(request);
+        authRateLimiter.checkAllowed("two_factor_confirm", ip);
+        try {
+            twoFactorService.confirmDisable(CurrentConsole.require().userId(), body.code());
+            return ResponseEntity.noContent().build();
+        } catch (ApiException e) {
+            authRateLimiter.recordFailure("two_factor_confirm", ip);
+            throw e;
+        }
     }
 
     @GetMapping("/api-keys")

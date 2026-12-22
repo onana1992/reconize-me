@@ -84,7 +84,20 @@
     "emailUnverified": "Vérifiez votre e-mail avant de vous connecter.",
     "membershipDisabled": "Ce compte a été désactivé pour cette organisation.",
     "invalidCredentials": "Identifiants invalides.",
-    "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes."
+    "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "mailUnavailable": "L’envoi du code a échoué. Réessayez dans un moment.",
+    "codeTitle": "Code de vérification",
+    "codeLead": "Un code a été envoyé à l’adresse de votre compte.",
+    "code": "Code à six chiffres",
+    "codeSubmit": "Valider le code",
+    "codeInvalid": "Code incorrect.",
+    "codeLocked": "Trop de tentatives. Reconnectez-vous.",
+    "codeExpired": "Ce code n’est plus valable. Reconnectez-vous.",
+    "codeWait": "Patientez avant de renvoyer un code.",
+    "codeResend": "Renvoyer le code",
+    "codeResendWait": "Renvoyer le code ({seconds} s)",
+    "codeResent": "Un nouveau code a été envoyé.",
+    "codeBack": "Revenir à la connexion"
   },
   "forgot": {
     "title": "Mot de passe oublié",
@@ -183,7 +196,7 @@
     "home": {
       "signedIn": "Connecté en tant que {email} · {role}",
       "roleLabel": "Rôle",
-      "twoFactor": "L’authentification à deux facteurs sera exigée plus tard.",
+      "twoFactor": "Activez l’authentification à deux facteurs pour protéger ce compte.",
       "orgTitle": "Organisation",
       "keysLead": "Le secret reste copiable depuis la page Clés. Sandbox et live sont des clés distinctes.",
       "teamLead": "Membres et invitations de l’organisation.",
@@ -1044,7 +1057,20 @@
       "passwordSubmit": "Changer le mot de passe",
       "passwordPending": "Enregistrement…",
       "passwordDone": "Mot de passe mis à jour.",
-      "passwordWrong": "Mot de passe actuel incorrect."
+      "passwordWrong": "Mot de passe actuel incorrect.",
+      "twoFactor": "Authentification à deux facteurs",
+      "twoFactorOn": "Activée",
+      "twoFactorOff": "Désactivée",
+      "twoFactorOwnerHint": "Activez l’authentification à deux facteurs pour protéger ce compte.",
+      "twoFactorEnableLead": "Saisissez votre mot de passe. Un code sera envoyé à l’adresse de votre compte.",
+      "twoFactorDisableLead": "Saisissez votre mot de passe pour désactiver l’authentification à deux facteurs.",
+      "twoFactorEnable": "Activer",
+      "twoFactorDisable": "Désactiver",
+      "twoFactorConfirm": "Confirmer",
+      "twoFactorPending": "Envoi…",
+      "twoFactorCodeLead": "Saisissez le code reçu par e-mail.",
+      "twoFactorSent": "Un code a été envoyé à l’adresse de votre compte.",
+      "twoFactorResent": "Un nouveau code a été envoyé."
     },
     "activity": {
       "lead": "Historique des actions réalisées dans l’organisation.",

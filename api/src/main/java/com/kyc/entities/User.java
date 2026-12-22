@@ -38,6 +38,12 @@ public class User {
     @Column(name = "email_verified_at")
     private Instant emailVerifiedAt;
 
+    @Column(name = "two_factor_enabled", nullable = false)
+    private boolean twoFactorEnabled;
+
+    @Column(name = "two_factor_enabled_at")
+    private Instant twoFactorEnabledAt;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -54,5 +60,19 @@ public class User {
 
     public void markVerified(Instant at) {
         this.emailVerifiedAt = at;
+    }
+
+    public boolean isTwoFactorEnabled() {
+        return twoFactorEnabled;
+    }
+
+    public void enableTwoFactor(Instant at) {
+        this.twoFactorEnabled = true;
+        this.twoFactorEnabledAt = at;
+    }
+
+    public void disableTwoFactor() {
+        this.twoFactorEnabled = false;
+        this.twoFactorEnabledAt = null;
     }
 }

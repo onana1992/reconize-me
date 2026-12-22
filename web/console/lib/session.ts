@@ -6,6 +6,7 @@ import { getMeWithCookie, type ApiResult, type Me } from "./api";
 export const SESSION_COOKIE = "rm_session";
 
 const AUTH_PATHS = ["/login", "/signup", "/forgot", "/reset", "/verify"];
+export const TWO_FACTOR_COOKIE = "rm_2fa_challenge";
 
 export const sessionCookieHeader = cache(async (): Promise<string> => {
   const jar = await cookies();

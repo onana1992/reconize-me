@@ -163,7 +163,7 @@ Le site public est statique. Il ne dépose pas de cookie de mesure d’audience 
 | Catégorie | Exemples |
 |---|---|
 | Identité de compte | Nom, adresse e-mail |
-| Authentification | Mot de passe sous forme de condensat ; le secret n’est jamais stocké en clair |
+| Authentification | Mot de passe sous forme de condensat ; le secret n’est jamais stocké en clair. Lorsque la double authentification est activée, un code à usage unique est envoyé par e-mail et n’est conservé que sous forme de condensat le temps du défi |
 | Organisation | Nom de l’organisation, rôle, invitations |
 | Sécurité | Sessions, tentatives de connexion, second facteur lorsque celui-ci est activé |
 | Facturation | Identifiants de paiement chez le prestataire, historique de recharge et de consommation. **Aucun numéro de carte bancaire n’est stocké par Recogniz-Me.** |
@@ -323,7 +323,7 @@ Liste à la date de cette version. Toute addition est notifiée aux Clients avec
 | **OpenAI** | Lecture et analyse de l’image du document (moteur de vision), lorsque ce fournisseur est activé | Image de la pièce, texte lu | États-Unis, selon le contrat du fournisseur |
 | **Stripe** | Paiement par carte et confirmation de recharge | Données de facturation du Client ; Stripe traite la carte en son nom propre | Selon Stripe |
 | **OpenSanctions** | Correspondance avec les listes, lorsque le criblage AML live est activé | Nom et attributs du sujet criblé | Selon OpenSanctions |
-| **Prestataire d’envoi d’e-mails** | Messages de compte (vérification d’adresse, invitation, réinitialisation) | Adresse e-mail, nom du destinataire | Selon le prestataire configuré |
+| **Prestataire d’envoi d’e-mails** | Messages de compte (vérification d’adresse, invitation, réinitialisation, code de double authentification) | Adresse e-mail, nom du destinataire | Selon le prestataire configuré |
 
 Le navigateur de la Personne vérifiée peut envoyer la séquence de présence réelle directement à AWS, avec un droit d’accès limité à quelques minutes. L’API Recogniz-Me ne reçoit pas ce flux vidéo.
 

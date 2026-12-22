@@ -3,6 +3,7 @@ package com.kyc.services;
 import com.kyc.config.KycProperties;
 import com.kyc.dto.account.InvitePreviewResponse;
 import com.kyc.dto.account.IssuedApiKeyResponse;
+import com.kyc.dto.account.LoginResult;
 import com.kyc.dto.account.SignupResponse;
 import com.kyc.entities.AuditEvent;
 import com.kyc.entities.EmailVerificationToken;
@@ -56,6 +57,7 @@ public class AccountService {
     private final SessionService sessionService;
     private final CreditService creditService;
     private final OrganizationAccess organizationAccess;
+    private final TwoFactorService twoFactorService;
 
     public AccountService(
             UserRepository userRepository,
@@ -70,7 +72,8 @@ public class AccountService {
             KycProperties properties,
             SessionService sessionService,
             CreditService creditService,
-            OrganizationAccess organizationAccess) {
+            OrganizationAccess organizationAccess,
+            TwoFactorService twoFactorService) {
         this.userRepository = userRepository;
         this.organizationRepository = organizationRepository;
         this.membershipRepository = membershipRepository;
@@ -84,6 +87,7 @@ public class AccountService {
         this.sessionService = sessionService;
         this.creditService = creditService;
         this.organizationAccess = organizationAccess;
+        this.twoFactorService = twoFactorService;
     }
 
     @Transactional
@@ -199,7 +203,7 @@ public class AccountService {
     }
 
     @Transactional
-    public String login(String email, String password) {
+    public LoginResult login(String email, String password) {
         String normalized = normalizeEmail(email);
         User user = userRepository.findByEmail(normalized).orElse(null);
         if (user == null || !passwordEncoder.matches(password, user.getPasswordHash())) {
@@ -209,6 +213,35 @@ public class AccountService {
             log.info("user.login_failed");
             throw ApiException.unauthorized("invalid_credentials", INVALID_CREDENTIALS);
         }
+        Membership membership = requireActiveMembership(user);
+        if (user.isTwoFactorEnabled()) {
+            return twoFactorService.issueLoginChallenge(user);
+        }
+        return new LoginResult.Session(sessionService.create(
+                new ConsolePrincipal(user.getId(), membership.getOrganizationId(), membership.getRole())));
+    }
+
+    @Transactional
+    public String completeTwoFactorLogin(String challengeToken, String code) {
+        UUID userId = twoFactorService.completeLogin(challengeToken, code);
+        User user = userRepository
+                .findById(userId)
+                .orElseThrow(() -> ApiException.unauthorized("invalid_credentials", INVALID_CREDENTIALS));
+        Membership membership = requireActiveMembership(user);
+        return sessionService.create(
+                new ConsolePrincipal(user.getId(), membership.getOrganizationId(), membership.getRole()));
+    }
+
+    public void resendLoginTwoFactor(String challengeToken) {
+        twoFactorService.resendLogin(challengeToken);
+    }
+
+    public void logout(String rawSession) {
+        sessionService.authenticate(rawSession).ifPresent(principal -> twoFactorService.consumeOpen(principal.userId()));
+        sessionService.invalidate(rawSession);
+    }
+
+    private Membership requireActiveMembership(User user) {
         if (!user.isVerified()) {
             throw ApiException.forbidden("email_unverified", "Verify your email before signing in");
         }
@@ -219,11 +252,7 @@ public class AccountService {
             throw ApiException.forbidden("membership_disabled", "This membership is disabled");
         }
         organizationAccess.requireActive(membership.getOrganizationId());
-        return sessionService.create(new ConsolePrincipal(user.getId(), membership.getOrganizationId(), membership.getRole()));
-    }
-
-    public void logout(String rawSession) {
-        sessionService.invalidate(rawSession);
+        return membership;
     }
 
     @Transactional
