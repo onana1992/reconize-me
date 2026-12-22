@@ -75,7 +75,7 @@ export function CodePanel({
           <span className="rm-tok-mute">{"{\n"}</span>
           <Field name="id" value="9f2b6c14-3d5a-4e8b-9a71-2c0d5e7f8a13" />
           <Field name="status" value="created" />
-          <Field name="hosted_url" value="https://flow.recogniz.me/flow/8Xk2…" />
+          <Field name="hosted_url" value="https://flow.recogniz-me.com/flow/8Xk2…" />
           <Field name="expires_at" value="2026-09-02T13:05:00Z" last />
           <span className="rm-tok-mute">{"}"}</span>
         </code>

@@ -4,9 +4,9 @@
 **Version :** 1.0  
 **Date :** 20 décembre 2026  
 **Statut :** brouillon de travail, en attente de relecture juridique. Ce texte ne fait pas foi tant qu’un conseil ne l’a pas validé et que le bandeau « brouillon » n’a pas été retiré.  
-**Contact données personnelles :** [privacy@recogniz.me](mailto:privacy@recogniz.me)  
-**Contact général :** [contact@recogniz.me](mailto:contact@recogniz.me)  
-**Site :** [https://recogniz.me](https://recogniz.me)
+**Contact données personnelles :** [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com)  
+**Contact général :** [contact@recogniz-me.com](mailto:contact@recogniz-me.com)  
+**Site :** [https://recogniz-me.com](https://recogniz-me.com)
 
 Documents liés :
 
@@ -48,14 +48,14 @@ L’éditeur de la plateforme est :
 | Forme juridique | `[FORME JURIDIQUE]` |
 | Numéro d’immatriculation | `[NUMÉRO D’IMMATRICULATION]` |
 | Siège social | `[ADRESSE DU SIÈGE]` |
-| E-mail données personnelles | [privacy@recogniz.me](mailto:privacy@recogniz.me) |
-| E-mail général | [contact@recogniz.me](mailto:contact@recogniz.me) |
+| E-mail données personnelles | [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com) |
+| E-mail général | [contact@recogniz-me.com](mailto:contact@recogniz-me.com) |
 | Responsable de la protection des renseignements personnels | `[NOM]`, `[TITRE]` |
 | Délégué à la protection des données | `[NOM DU DPO, ou « non désigné »]` |
 | Représentant dans l’Union européenne | `[NOM ET ADRESSE, ou « non désigné »]` |
 | Représentant au Royaume-Uni | `[NOM ET ADRESSE, ou « non désigné »]` |
 
-Toute demande relative aux données personnelles se fait à [privacy@recogniz.me](mailto:privacy@recogniz.me).
+Toute demande relative aux données personnelles se fait à [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com).
 
 ---
 
@@ -352,7 +352,7 @@ Lorsque la loi l’exige, ces transferts s’appuient sur un mécanisme reconnu,
 - pour le Québec, une évaluation des facteurs relatifs à la vie privée avant de communiquer des renseignements personnels à l’extérieur de la province, et un contrat encadrant le prestataire ;
 - les mesures supplémentaires raisonnables (chiffrement en transit et au repos, accès limité, cloisonnement).
 
-Le détail des garanties applicables à un Client est fourni dans l’accord de traitement, sur demande à [privacy@recogniz.me](mailto:privacy@recogniz.me).
+Le détail des garanties applicables à un Client est fourni dans l’accord de traitement, sur demande à [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com).
 
 ---
 
@@ -402,7 +402,7 @@ Aucun dispositif n’est infaillible. En cas de violation de données personnell
 - notifions le Client concerné **sans délai injustifié** ;
 - lorsque nous sommes responsables du traitement, notifions l’autorité compétente et, si la loi l’exige, les personnes concernées, dans les délais applicables (notamment 72 heures pour une notification à l’autorité sous le RGPD, lorsque le risque le justifie).
 
-Pour signaler une vulnérabilité : [contact@recogniz.me](mailto:contact@recogniz.me). Nous ne poursuivons pas une personne de bonne foi qui nous a prévenus.
+Pour signaler une vulnérabilité : [contact@recogniz-me.com](mailto:contact@recogniz-me.com). Nous ne poursuivons pas une personne de bonne foi qui nous a prévenus.
 
 ---
 
@@ -422,7 +422,7 @@ Selon votre lieu de résidence, vous pouvez disposer de tout ou partie des droit
 
 ### 15.1 Comment exercer un droit
 
-Écrivez à [privacy@recogniz.me](mailto:privacy@recogniz.me).
+Écrivez à [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com).
 
 - Si vous êtes **Visiteur** ou **Utilisateur de la console**, nous traitons la demande nous-mêmes.
 - Si vous êtes **Personne vérifiée**, adressez-vous d’abord à l’entreprise qui vous a demandé de vous vérifier. C’est elle qui décide de la finalité. Indiquez-nous le nom de cette entreprise et, si vous l’avez, l’identifiant de session. Nous transmettons la demande et exécutons l’instruction du Client.
@@ -482,7 +482,7 @@ Le Client qui collecte des renseignements pour une vérification demeure respons
 
 Pour les renseignements personnels des personnes situées au Québec :
 
-- la personne responsable de la protection des renseignements personnels est `[NOM]`, `[TITRE]`, joignable à [privacy@recogniz.me](mailto:privacy@recogniz.me) ;
+- la personne responsable de la protection des renseignements personnels est `[NOM]`, `[TITRE]`, joignable à [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com) ;
 - une collecte par un moyen technologique (caméra, empreinte d’appareil) est précédée d’une information claire ;
 - les renseignements biométriques sont traités avec le consentement explicite de la personne, pour une finalité déterminée ;
 - tout incident de confidentialité présentant un risque de préjudice sérieux est déclaré à la Commission d’accès à l’information et aux personnes concernées, conformément à la loi ;
@@ -505,7 +505,7 @@ Si le service est proposé à des résidents d’États dotés d’une loi gén�
 
 - nous ne vendons pas les renseignements personnels et nous ne les partageons pas pour de la publicité comportementale inter-contextes ;
 - les catégories collectées sont celles de la section 7 ;
-- les droits d’accès, de suppression, de correction et de non-discrimination s’exercent à [privacy@recogniz.me](mailto:privacy@recogniz.me) ;
+- les droits d’accès, de suppression, de correction et de non-discrimination s’exercent à [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com) ;
 - un agent autorisé peut déposer une demande, sous réserve d’une preuve d’autorisation.
 
 Les lois biométriques de certains États sont traitées à la section 8.4.
@@ -534,7 +534,7 @@ Nous pouvons mettre à jour cette politique lorsque le service, les sous-traitan
 
 Une modification substantielle est notifiée aux Clients avant son entrée en vigueur, avec un délai raisonnable. Pour une Personne vérifiée, la version applicable est celle en ligne au moment du parcours, dont la version du texte de consentement est conservée avec la session.
 
-Les versions antérieures sont communiquées sur demande à [privacy@recogniz.me](mailto:privacy@recogniz.me).
+Les versions antérieures sont communiquées sur demande à [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com).
 
 ---
 
@@ -543,9 +543,9 @@ Les versions antérieures sont communiquées sur demande à [privacy@recogniz.me
 | Sujet | Adresse |
 |---|---|
 | Éditeur | `[DÉNOMINATION SOCIALE]`, `[ADRESSE DU SIÈGE]` |
-| Données personnelles, droits, incident | [privacy@recogniz.me](mailto:privacy@recogniz.me) |
-| Questions générales, sécurité, vulnérabilité | [contact@recogniz.me](mailto:contact@recogniz.me) |
-| Accord de traitement signable | [privacy@recogniz.me](mailto:privacy@recogniz.me) |
+| Données personnelles, droits, incident | [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com) |
+| Questions générales, sécurité, vulnérabilité | [contact@recogniz-me.com](mailto:contact@recogniz-me.com) |
+| Accord de traitement signable | [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com) |
 
 Merci d’indiquer, pour une demande relative à une vérification : le nom de l’entreprise qui a envoyé le lien, la date approximative, et tout identifiant de session dont vous disposez. N’envoyez pas de photo de pièce d’identité par e-mail, sauf si nous vous le demandons expressément pour vérifier votre identité dans le cadre d’une demande de droits.
 

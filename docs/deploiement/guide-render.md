@@ -67,7 +67,7 @@ Le premier apply du Blueprint déploie une fois. Les push suivants attendent Git
 
 ## 5. Variables à vérifier après le premier apply
 
-Les URL ci-dessous supposent que les noms du Blueprint sont libres. Les remplacer par les URL affichées dans Render si elles diffèrent.
+Les URL publiques de production sont celles de [`guide-domaine-sous-domaines.md`](./guide-domaine-sous-domaines.md). Les URL `*.onrender.com` restent les cibles DNS.
 
 ### API
 
@@ -78,16 +78,16 @@ Les URL ci-dessous supposent que les noms du Blueprint sont libres. Les remplace
 | `SPRING_DATASOURCE_PASSWORD` | mot de passe Neon |
 | `KYC_IP_HASH_PEPPER` | chaîne longue et aléatoire, différente de `local-dev-pepper` |
 | `KYC_SESSION_COOKIE_SECURE` | `true` |
-| `KYC_PUBLIC_API_BASE_URL` | `https://recogniz-me-api.onrender.com` |
-| `KYC_PUBLIC_CONSOLE_BASE_URL` | `https://recogniz-me-console.onrender.com` |
-| `KYC_PUBLIC_FLOW_BASE_URL` | `https://recogniz-me-flow.onrender.com` |
-| `KYC_CORS_ALLOWED_ORIGIN_PATTERNS` | les trois origines HTTPS, séparées par des virgules |
+| `KYC_PUBLIC_API_BASE_URL` | `https://api.recogniz-me.com` |
+| `KYC_PUBLIC_CONSOLE_BASE_URL` | `https://console.recogniz-me.com` |
+| `KYC_PUBLIC_FLOW_BASE_URL` | `https://flow.recogniz-me.com` |
+| `KYC_CORS_ALLOWED_ORIGIN_PATTERNS` | `https://console.recogniz-me.com,https://flow.recogniz-me.com,https://recogniz-me.com,https://www.recogniz-me.com` |
 | `KYC_REDIS_ENABLED` | `true` |
 | `SPRING_DATA_REDIS_URL` | rempli par le Blueprint depuis Key Value |
 | `KYC_AWS_S3_ENABLED` | `true`, avec le bucket et les clés |
 | `KYC_SMTP_PASSWORD` | mot de passe SMTP |
 | `STRIPE_SECRET_KEY` | `sk_test_…` ou `sk_live_…` |
-| `STRIPE_WEBHOOK_SECRET` | `whsec_…` du endpoint `https://recogniz-me-api.onrender.com/v1/webhooks/stripe` |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_…` du endpoint `https://api.recogniz-me.com/v1/webhooks/stripe` |
 | `OPENAI_API_KEY` | clé Document IA |
 | `OPENSANCTIONS_API_KEY` | clé aml-2 |
 
@@ -97,10 +97,11 @@ Les URL ci-dessous supposent que les noms du Blueprint sont libres. Les remplace
 
 | Service | Variable | Rôle |
 |---|---|---|
-| Console et Flow | `API_BASE_URL` | URL publique de l’API, lue au build |
-| Site | `NEXT_PUBLIC_SITE_URL` | URL canonique du site |
-| Site | `NEXT_PUBLIC_CONSOLE_URL` | lien vers la console |
-| Site | `NEXT_PUBLIC_API_URL` | lien vers l’API |
+| Console et Flow | `API_BASE_URL` | `https://api.recogniz-me.com`, lu au build |
+| Console | `NEXT_PUBLIC_SITE_URL` | `https://recogniz-me.com` |
+| Site | `NEXT_PUBLIC_SITE_URL` | `https://recogniz-me.com` |
+| Site | `NEXT_PUBLIC_CONSOLE_URL` | `https://console.recogniz-me.com` |
+| Site | `NEXT_PUBLIC_API_URL` | `https://api.recogniz-me.com` |
 | Site | `NEXT_PUBLIC_SITE_INDEXABLE` | `false` tant que le domaine n’est pas le domaine définitif |
 
 ## 6. Deploy hooks et secrets GitHub
@@ -134,9 +135,9 @@ Pour relancer un déploiement sans nouveau commit : GitHub → Actions → **CI/
 
 ## 8. Vérifier
 
-1. `GET https://recogniz-me-api.onrender.com/actuator/health` renvoie `{"status":"UP"}`. Si Redis ou Neon est injoignable, le statut passe à `DOWN` et Render marque le déploiement en échec.
-2. Ouvrir la console, se connecter avec un compte déjà présent dans Neon.
-3. Ouvrir un parcours hébergé : le flow doit joindre l’API.
+1. `GET https://api.recogniz-me.com/actuator/health` renvoie `{"status":"UP"}`. Si Redis ou Neon est injoignable, le statut passe à `DOWN` et Render marque le déploiement en échec.
+2. Ouvrir `https://console.recogniz-me.com`, se connecter avec un compte déjà présent dans Neon.
+3. Ouvrir un parcours hébergé sur `https://flow.recogniz-me.com` : le flow doit joindre l’API.
 4. Dans Render, l’onglet **Events** de chaque service montre le déploiement déclenché par le hook.
 
 ## 9. Limites à connaître

@@ -120,7 +120,7 @@ Pour les surfaces qui n’acceptent pas de SVG — clients de messagerie, aperç
 | Fichier | Forme | Usage |
 |---|---|---|
 | `mark-accent-{512,256,128,64,40,32}.png` | Sceau vert, R-coche blanc | Icônes d’application, favicon de repli, en-tête d’e-mail |
-| `logo-40.png` | Copie de `mark-accent-40` | Nom attendu par le gabarit e-mail, à héberger sur `recogniz.me/email/` |
+| `logo-40.png` | Copie de `mark-accent-40` | Nom attendu par le gabarit e-mail, hébergé sur `https://recogniz-me.com/email/logo-40.png` |
 | `mark-inverse-{512,128}.png` | Sceau blanc, R-coche vert | Sur fond vert ou sombre |
 | `mark-mono-{512,128}.png` | Une seule encre `--rm-text` | Impression une couleur, gravure, télécopie |
 | `lockup-accent.png` | Sceau + nom, horizontal | Signature sur fond clair |

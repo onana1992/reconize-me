@@ -20,7 +20,7 @@ import { DEFAULT_LOCALE, isLocale } from "./lib/locales";
  * un problème de mise en page alors que le fichier n'a jamais été servi.
  */
 const UNPREFIXED =
-  /^\/(?:media\/|opengraph-image|icon|apple-icon|robots\.txt|sitemap\.xml|favicon\.ico)/;
+  /^\/(?:media\/|email\/|opengraph-image|icon|apple-icon|robots\.txt|sitemap\.xml|favicon\.ico)/;
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
