@@ -41,7 +41,7 @@ class VisionDecisionTest {
                 LocalDate.parse("2020-01-15"),
                 "textract_analyze_id");
         var verdict = engine.decideVision(
-                textract, facts(true, null, true, true, false, false, false, false, "HIGH_CONFIDENCE", true, false));
+                document, facts(true, null, true, true, false, false, false, false, "HIGH_CONFIDENCE", true, false));
 
         assertEquals("REJECT", verdict.issue());
         assertEquals(VerificationDecision.DECLINED, verdict.result().decision());
