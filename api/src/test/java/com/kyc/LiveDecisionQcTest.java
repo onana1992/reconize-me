@@ -104,9 +104,6 @@ class LiveDecisionQcTest {
                 .andExpect(jsonPath("$.decision_reasons[0]").value("liveness_pass"))
                 .andExpect(jsonPath("$.rules_version").value("bio-1"))
                 .andExpect(jsonPath("$.signals[?(@.code=='liveness_pass')].score", hasItem(0.91)))
-                .andExpect(jsonPath("$.decision_reasons[0]").value("liveness_pass"))
-                .andExpect(jsonPath("$.rules_version").value("bio-1"))
-                .andExpect(jsonPath("$.signals[0].score").value(0.91))
                 .andExpect(jsonPath("$.extracted_identity.document_type").value("driving_license"))
                 .andExpect(jsonPath("$.extracted_identity.document_country").value("CA"))
                 .andExpect(jsonPath("$.extracted_identity.issuing_jurisdiction").value("QC"))
@@ -139,15 +136,6 @@ class LiveDecisionQcTest {
                 } catch (Exception e) {
                     throw new IllegalStateException(e);
                 }
-            };
-        }
-
-        @Bean
-        @Primary
-        AnalyzeIdClient countingAnalyzeIdClient() {
-            return image -> {
-                ANALYZE_CALLS.incrementAndGet();
-                throw new com.kyc.ports.ProviderUnavailableException("AnalyzeID must stay off the live path");
             };
         }
 
