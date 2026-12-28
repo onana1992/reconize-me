@@ -23,24 +23,60 @@ import { Reveal } from "./reveal";
  */
 
 /** `capture` ne sert qu'à l'ouverture propre à la vérification d'identité. */
-export type ProductCopy = Omit<Messages["idv"], "capture" | "steps"> & {
+export type ProductCopy = Omit<Messages["idv"], "capture" | "steps" | "heroNote" | "checks"> & {
   sample: { caption?: string };
+  heroNote?: string;
+  /** Contrôles, facultatifs. */
+  checks?: Messages["idv"]["checks"];
   /** Section d'enjeux, facultative. */
-  stakes?: Messages["biometric"]["stakes"];
+  stakes?: {
+    title: string;
+    lead: string;
+    items: { title: string; body: string }[];
+  };
   /** Absent quand la page fournit son propre `journey`. */
-  steps?: Messages["biometric"]["steps"];
+  steps?: {
+    title: string;
+    lead: string;
+    proofLabel: string;
+    items: { title: string; body: string; proof: string }[];
+  };
   /** Absent quand la page fournit son propre `close`. */
-  closing?: Messages["biometric"]["closing"];
+  closing?: { title: string; body: string };
   /** Réglages, facultatifs. */
-  settings?: Messages["biometric"]["settings"];
+  settings?: {
+    title: string;
+    lead: string;
+    columns: { setting: string; effect: string };
+    rows: { setting: string; effect: string }[];
+  };
   /** Cas d'usage, facultatifs. */
-  uses?: Messages["biometric"]["uses"];
+  uses?: {
+    title: string;
+    lead: string;
+    items: { title: string; body: string }[];
+  };
   /** Confiance et données, facultatifs. */
-  trust?: Messages["biometric"]["trust"];
+  trust?: {
+    title: string;
+    lead: string;
+    items: { title: string; body: string }[];
+  };
   /** Intégration, facultative. */
-  integration?: Messages["biometric"]["integration"];
+  integration?: {
+    title: string;
+    lead: string;
+    items: { glyph: string; title: string; body: string }[];
+    columns: { call: string; role: string };
+    rows: { call: string; role: string }[];
+  };
   /** Issues de la décision, facultatives. */
-  outcomes?: Messages["biometric"]["outcomes"];
+  outcomes?: {
+    title: string;
+    lead: string;
+    items: { state: string; label: string; title: string; body: string }[];
+    note: string;
+  };
 };
 
 export function ProductPage({
@@ -51,6 +87,7 @@ export function ProductPage({
   hero,
   journey,
   inspection,
+  usesSection,
   close,
 }: {
   locale: Locale;
@@ -64,6 +101,8 @@ export function ProductPage({
   journey?: ReactNode;
   /** Contrôles propres au produit. Sans eux, la grille de `copy.checks`. */
   inspection?: ReactNode;
+  /** Cas d'usage propres au produit. Sans eux, la liste de `copy.uses`. */
+  usesSection?: ReactNode;
   /** Fermeture propre au produit. Sans elle, la carte de `copy.closing`. */
   close?: ReactNode;
 }) {
@@ -85,7 +124,7 @@ export function ProductPage({
                   {copy.lead}
                 </p>
                 <ProductActions messages={messages} />
-                <p className="rm-hero-note">{copy.heroNote}</p>
+                {copy.heroNote ? <p className="rm-hero-note">{copy.heroNote}</p> : null}
               </div>
 
               <figure className="rm-product-sample">
@@ -152,14 +191,15 @@ export function ProductPage({
           </Band>
         ) : null)}
 
-      {inspection ?? (
-        <Band labelledBy="product-checks">
-          <Reveal>
-            <BandHead id="product-checks" title={checks.title} lead={checks.lead} />
-          </Reveal>
-          <LayerGrid items={checks.items} columns={3} />
-        </Band>
-      )}
+      {inspection ??
+        (checks ? (
+          <Band labelledBy="product-checks">
+            <Reveal>
+              <BandHead id="product-checks" title={checks.title} lead={checks.lead} />
+            </Reveal>
+            <LayerGrid items={checks.items} columns={3} />
+          </Band>
+        ) : null)}
 
       {outcomes ? (
         <Band tone="stone" labelledBy="product-outcomes">
@@ -223,26 +263,38 @@ export function ProductPage({
         </Band>
       ) : null}
 
-      {uses && photo ? (
-        <Band labelledBy="product-uses">
-          <Reveal>
-            <BandHead id="product-uses" title={uses.title} lead={uses.lead} />
-          </Reveal>
-          <div className="rm-split rm-product-uses" data-ratio="6-6">
-            <div className="rm-media" data-ratio="wide">
-              <Image src={photo} alt="" fill sizes="(min-width: 62rem) 36rem, 100vw" className="rm-media-image" />
-            </div>
-            <ul className="rm-product-list">
-              {uses.items.map((item) => (
-                <li key={item.title}>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Band>
-      ) : null}
+      {usesSection ??
+        (uses ? (
+          <Band labelledBy="product-uses">
+            <Reveal>
+              <BandHead id="product-uses" title={uses.title} lead={uses.lead} />
+            </Reveal>
+            {photo ? (
+              <div className="rm-split rm-product-uses" data-ratio="6-6">
+                <div className="rm-media" data-ratio="wide">
+                  <Image src={photo} alt="" fill sizes="(min-width: 62rem) 36rem, 100vw" className="rm-media-image" />
+                </div>
+                <ul className="rm-product-list">
+                  {uses.items.map((item) => (
+                    <li key={item.title}>
+                      <h3>{item.title}</h3>
+                      <p>{item.body}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <ul className="rm-product-list" data-columns="2">
+                {uses.items.map((item) => (
+                  <li key={item.title}>
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Band>
+        ) : null)}
 
       {integration ? (
         <Band tone="stone" labelledBy="product-integration">

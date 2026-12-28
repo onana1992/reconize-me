@@ -793,7 +793,7 @@
     },
     "steps": {
       "title": "The journey, step by step",
-      "lead": "Your customer moves through it on their phone, in French or English. Your file is built at the same time.",
+      "lead": "From the opening of the link to the decision, every step adds a proof to the file: consent, document, face, then a reasoned outcome.",
       "stepLabel": "Steps",
       "recordLabel": "On file",
       "items": [
@@ -921,7 +921,12 @@
     "metaDescription": "Confirm that an already verified customer is the one acting. Real presence and comparison with their reference, without asking for a document again.",
     "title": "Recognise an already verified customer by their face",
     "lead": "Before a transfer, a change of details or an account recovery, confirm that the right person is there. No document is requested again.",
-    "heroNote": "Runs on a production integration, for your enrolled customers.",
+    "capture": {
+      "step": "Presence · face",
+      "title": "Look at the camera",
+      "portraitLabel": "Fictitious portrait, framed for capture",
+      "decision": "Reasons kept with the session"
+    },
     "sample": {
       "caption": "Sample session, fictitious data",
       "state": "approved",
@@ -936,219 +941,77 @@
         { "name": "Face matches the reference", "state": "pass" }
       ]
     },
-    "stakes": {
-      "title": "A password proves a secret, not a person",
-      "lead": "It can be guessed, shared and stolen. A code sent by SMS follows the phone, not its owner. At the sensitive moment, you need to know who is acting.",
-      "items": [
-        {
-          "title": "Against account takeover",
-          "body": "Stolen credentials are no longer enough. The person has to appear in front of the camera at the time of the operation."
-        },
-        {
-          "title": "Without starting over",
-          "body": "Your customer has already proved their identity. They do not take out their document again or fill in a new file."
-        },
-        {
-          "title": "With a record",
-          "body": "Every session keeps its date, outcome and reasons. You can show why an operation was authorised."
-        }
-      ]
-    },
     "steps": {
-      "title": "One session, from link to decision",
-      "lead": "The journey is short for your customer. Every step stays verifiable for your team.",
-      "proofLabel": "On file",
+      "title": "The journey, step by step",
+      "lead": "A link, a consent, a face check: the session confirms it is the already verified person, and returns a clear outcome.",
+      "stepLabel": "Steps",
+      "recordLabel": "On file",
       "items": [
         {
-          "title": "Initialisation",
-          "body": "Your system opens the authentication with the customer’s internal reference. They receive a link valid for one hour and open the journey on their phone.",
-          "proof": "your internal reference, the opening date, the link expiry."
-        },
-        {
-          "title": "Reference",
-          "body": "The check uses the face already enrolled for this person. Without an active reference, the session does not open.",
-          "proof": "the enrolment used, fixed when the session opens."
-        },
-        {
-          "title": "Consent",
-          "body": "The person agrees to the processing of their face before the camera opens. Declining closes the session with no capture.",
-          "proof": "the answer, the time and the version of the text accepted."
-        },
-        {
-          "title": "Biometric AI",
-          "body": "The engine confirms real presence, then compares the face with this person’s reference.",
-          "proof": "the presence result and the comparison result."
-        },
-        {
-          "title": "Reasoned decision",
-          "body": "You receive a plain outcome, approved or rejected, with the reasons. Your system allows or blocks the operation.",
-          "proof": "the decision, its reasons and the version of the policy applied."
-        }
-      ]
-    },
-    "checks": {
-      "title": "What protects every session",
-      "lead": "Resemblance is not enough. Several conditions must be met before an approval.",
-      "items": [
-        {
-          "glyph": "frame",
-          "title": "Real presence",
-          "body": "The check looks for a person in front of the camera. A photo, a screen or a replayed video leads to a rejection."
-        },
-        {
-          "glyph": "match",
-          "title": "A single reference",
-          "body": "The answer concerns the person announced, and only them. The service does not say who a stranger is."
+          "glyph": "link",
+          "title": "Opening",
+          "body": "Your system opens the session with the customer’s internal reference. Without an active enrolment, no session is created. They receive a link valid for one hour and open the journey on their phone.",
+          "records": [
+            "Your internal reference",
+            "Opening date",
+            "Link expiry"
+          ]
         },
         {
           "glyph": "shield",
-          "title": "Reference still active",
-          "body": "If the enrolment has been revoked or replaced in the meantime, the session is rejected."
+          "title": "Consent",
+          "body": "The person agrees to the processing of their face before the camera opens. Declining closes the session with no capture.",
+          "records": [
+            "The person’s answer",
+            "Time of the answer",
+            "Version of the text accepted"
+          ]
+        },
+        {
+          "glyph": "frame",
+          "title": "Biometric AI",
+          "body": "The engine confirms real presence, then compares the face with this person’s reference.",
+          "records": [
+            "Presence result",
+            "Comparison result"
+          ]
         },
         {
           "glyph": "ledger",
-          "title": "Limited attempts",
-          "body": "Three attempts at most. Beyond that, the session is rejected rather than allowing endless tries."
-        },
-        {
-          "glyph": "console",
-          "title": "A minimum standard",
-          "body": "You can make the resemblance threshold stricter. The platform prevents lowering it below its minimum."
-        },
-        {
-          "glyph": "link",
-          "title": "Short-lived link",
-          "body": "The link expires after one hour. You can also cancel a session the customer has not finished."
-        }
-      ]
-    },
-    "outcomes": {
-      "title": "A plain answer when it is time to act",
-      "lead": "A sensitive operation does not wait for a manual review. The session ends with an approval or a rejection.",
-      "items": [
-        {
-          "state": "approved",
-          "label": "Approved",
-          "title": "The person is recognised",
-          "body": "They are present, and their face matches the enrolled reference at the level you require."
-        },
-        {
-          "state": "review",
-          "label": "Try again",
-          "title": "The capture is not conclusive",
-          "body": "Presence could not be established. The customer tries again on the spot, within the attempts allowed."
-        },
-        {
-          "state": "rejected",
-          "label": "Rejected",
-          "title": "The operation should stop",
-          "body": "Different face, spoofing attempt, revoked reference or no attempts left. The reason comes with the rejection."
-        }
-      ],
-      "note": "A technical incident never counts as an approval. The session is marked as failed, and you open a new one."
-    },
-    "settings": {
-      "title": "You stay in control of the reference",
-      "lead": "Authentication relies on an enrolled face. You decide whether it exists, how long it is used and when it disappears.",
-      "columns": { "setting": "Setting", "effect": "What you decide" },
-      "rows": [
-        {
-          "setting": "Enrolment",
-          "effect": "Off by default. You turn it on in your organisation’s identity verification policy."
-        },
-        {
-          "setting": "Resemblance threshold",
-          "effect": "Stricter when the operation calls for it, never below the platform floor."
-        },
-        {
-          "setting": "Number of attempts",
-          "effect": "One, two or three per session."
-        },
-        {
-          "setting": "Session retention",
-          "effect": "From 1 to 60 months. 36 months by default."
-        },
-        {
-          "setting": "Revocation",
-          "effect": "At any time, from the console or the API. The face reference is then deleted."
+          "title": "Reasoned decision",
+          "body": "You receive a plain outcome, approved or rejected, with the reasons. Your system allows or blocks the operation.",
+          "records": [
+            "Decision",
+            "Reasons for the decision",
+            "Version of the policy applied"
+          ]
         }
       ]
     },
     "uses": {
-      "title": "Where doubt is expensive",
-      "lead": "Keep the check for actions that carry weight. The rest of your customer’s journey does not change.",
+      "title": "When to use biometric authentication",
+      "lead": "A session against the already enrolled reference, whenever an operation requires confirming the person who is present.",
       "items": [
         {
-          "title": "Approving a transfer",
-          "body": "Above the amount you set, the person confirms their presence before it is executed."
+          "glyph": "shield",
+          "title": "Confirming a sensitive operation",
+          "body": "Before a transfer, a payment or another high-risk action, the session confirms that the account holder is the one authorising it."
         },
         {
-          "title": "Changing details",
-          "body": "A new bank account, address or phone number: the change waits for a confirmation."
-        },
-        {
-          "title": "Recovering access",
-          "body": "After a forgotten password or a new phone, the customer gets their account back without going through support."
-        },
-        {
-          "title": "Handing over goods or rights",
-          "body": "Vehicle keys, a SIM card, a claim payment: the person receiving is the one on the contract."
-        }
-      ]
-    },
-    "trust": {
-      "title": "A face cannot be replaced, and we treat it that way",
-      "lead": "A password can be changed, a face cannot. These rules apply to every session.",
-      "items": [
-        {
-          "title": "Session image erased",
-          "body": "The image taken during authentication is deleted as soon as the session ends."
-        },
-        {
-          "title": "Revocable reference",
-          "body": "Revoking deletes the face reference. It can no longer be used for an authentication."
-        },
-        {
-          "title": "No open search",
-          "body": "The service compares with one announced person. It never returns a list of similar faces."
-        },
-        {
-          "title": "Separated organisations",
-          "body": "Your references are stored apart. Another organisation can neither read nor use them."
-        }
-      ]
-    },
-    "integration": {
-      "title": "One call before the operation, one answer after",
-      "lead": "You keep the same customer reference as in your own system. It ties the session to the right person.",
-      "items": [
-        {
-          "glyph": "api",
-          "title": "API",
-          "body": "You open the session when you need it and read the outcome before releasing the operation."
+          "glyph": "ledger",
+          "title": "Changing contact details",
+          "body": "Email, phone number or beneficiary: the action is confirmed only if the face matches the already enrolled reference."
         },
         {
           "glyph": "link",
-          "title": "Hosted link",
-          "body": "Consent, camera and attempts are taken care of, in French and English."
+          "title": "Password reset or locked account",
+          "body": "The person recovers access with their face, without being asked for their identity document again."
         },
         {
-          "glyph": "shield",
-          "title": "No duplicate calls",
-          "body": "An idempotency key is required at creation. Replaying a call after a network cut returns the same session."
-        },
-        {
-          "glyph": "console",
-          "title": "Team console",
-          "body": "Follow sessions, read the reasons, see enrolled customers and revoke a reference."
+          "glyph": "frame",
+          "title": "New device",
+          "body": "A sign-in from an unfamiliar device requires proof of presence, not only a password."
         }
-      ],
-      "columns": { "call": "Call", "role": "Purpose" },
-      "rows": [
-        { "call": "POST /v1/authentications", "role": "Open a session and get the link" },
-        { "call": "GET /v1/authentications/{id}", "role": "Read the outcome and reasons" },
-        { "call": "GET /v1/enrollments", "role": "Check whether a customer has an active reference" },
-        { "call": "POST /v1/enrollments/{id}/revoke", "role": "Revoke a reference" }
       ]
     },
     "faq": {
@@ -1160,7 +1023,7 @@
         },
         {
           "term": "What do you keep of the face?",
-          "detail": "A technical representation of the enrolled face, used for comparison, and the reference image in the original verification file. The image taken during an authentication is deleted when the session ends."
+          "detail": "A technical representation of the enrolled face, used for comparison. The image from the original verification stays in that identity file; it is not read again during an authentication. The image taken during a session is deleted when the session ends."
         },
         {
           "term": "Can you identify a stranger?",
@@ -1179,10 +1042,6 @@
           "detail": "Not for this service. A reference comes from an identity that was really verified, so authentication runs on a production integration."
         }
       ]
-    },
-    "closing": {
-      "title": "Protect your sensitive operations",
-      "body": "Create an account, or write to us about the operation you want to secure."
     }
   },
   "aml": {
@@ -1191,6 +1050,13 @@
     "title": "Screen a person before you commit",
     "lead": "Sanctions, politically exposed persons and their relatives, checked against your customer’s identity. Every match comes with its source and what drives it.",
     "heroNote": "Free sandbox, on fictitious people.",
+    "capture": {
+      "step": "Screening · record",
+      "title": "One record to qualify",
+      "recordLabel": "Fictitious record, illustrating a match",
+      "specimen": "Specimen",
+      "decision": "Reasons kept on file"
+    },
     "sample": {
       "caption": "Sample screening, fictitious data",
       "state": "review",
@@ -1205,48 +1071,61 @@
         { "name": "Debarments and crime", "state": "pass" }
       ]
     },
-    "stakes": {
-      "title": "The real work starts after the alert",
-      "lead": "A similar name is not a sanctioned person. Useful screening says why it raises an alert and keeps a record of what you concluded.",
-      "items": [
-        {
-          "title": "See the risk in time",
-          "body": "The check runs before the account opens or the payment leaves, while you can still say no."
-        },
-        {
-          "title": "Set namesakes aside",
-          "body": "Date of birth, nationality and document number refine the comparison. Your team spends less time on very common names."
-        },
-        {
-          "title": "Be able to show it",
-          "body": "Screening date, source consulted, records found and qualification: the file tells what was done."
-        }
+    "specimen": {
+      "label": "Fictitious screening record",
+      "mark": "Specimen",
+      "state": "Potential match",
+      "traits": [
+        "Name · agrees",
+        "Birth · agrees",
+        "Nationality · differs"
       ]
     },
     "steps": {
-      "title": "From a name to a conclusion",
-      "lead": "The engine matches, your team concludes. Both stay on file.",
-      "proofLabel": "On file",
+      "title": "The journey, step by step",
+      "lead": "From submitting the name to qualification, every step adds a proof to the file: identity, match, explanation, then conclusion.",
+      "stepLabel": "Steps",
+      "recordLabel": "On file",
       "items": [
         {
+          "glyph": "api",
           "title": "Initialisation",
           "body": "You send the person’s name and, if you have them, their date of birth, nationality, country of residence and document number. The more complete the identity, the more precise the result.",
-          "proof": "the identity submitted and your internal reference."
+          "records": [
+            "Identity submitted",
+            "Your internal reference",
+            "Screening date"
+          ]
         },
         {
+          "glyph": "match",
           "title": "Matching",
           "body": "The engine queries the source, takes aliases into account and keeps only the records above your threshold.",
-          "proof": "the source, the time it was consulted, the policy version."
+          "records": [
+            "Source consulted",
+            "Time of the query",
+            "Policy version"
+          ]
         },
         {
+          "glyph": "ledger",
           "title": "Explanation",
           "body": "Each record shows its category, the lists it comes from, its score and the traits that agree or differ.",
-          "proof": "the records kept and their compared traits."
+          "records": [
+            "Records kept",
+            "Compared traits",
+            "Category and lists"
+          ]
         },
         {
+          "glyph": "shield",
           "title": "Qualification",
           "body": "Your analyst confirms or dismisses the match with a reason, and a note if they wish. The screening outcome is recalculated straight away.",
-          "proof": "the conclusion, its reason, its author and its date."
+          "records": [
+            "Conclusion",
+            "Reason, author and date",
+            "Recalculated outcome"
+          ]
         }
       ]
     },
@@ -1286,129 +1165,56 @@
         }
       ]
     },
-    "outcomes": {
-      "title": "Three results, nothing left unclear",
-      "lead": "The score measures resemblance. It is not the probability that this is the same person, and we do not present it as one.",
-      "items": [
+    "sources": {
+      "title": "The screening sources",
+      "lead": "Screening checks the person against 509 sources: official lists and watch registers. Every match then names the lists it comes from.",
+      "families": [
         {
-          "state": "approved",
-          "label": "No match",
-          "title": "Nothing above the threshold",
-          "body": "The source responded and no record reaches your threshold. The date of the query is kept."
-        },
-        {
-          "state": "review",
-          "label": "Potential match",
-          "title": "For your team to qualify",
-          "body": "One or more records are similar. The analyst compares the traits and decides."
-        },
-        {
-          "state": "rejected",
-          "label": "Confirmed match",
-          "title": "A strong trait agrees",
-          "body": "Reserved for sanctions: identical name and date of birth, or the same document number. In the other categories, only your team confirms."
-        }
-      ],
-      "note": "If the source does not respond, the screening is marked as failed. It is never presented as having no match."
-    },
-    "settings": {
-      "title": "A policy that fits your obligations",
-      "lead": "Too low a threshold swamps your team, too high a threshold lets things through. You set the balance, and every published version is kept.",
-      "columns": { "setting": "Setting", "effect": "What you decide" },
-      "rows": [
-        {
-          "setting": "Categories",
-          "effect": "Those your risk assessment requires you to watch."
-        },
-        {
-          "setting": "Review threshold",
-          "effect": "The level of resemblance at which a record reaches your team."
-        },
-        {
-          "setting": "Confirmation threshold",
-          "effect": "The level required, on top of a strong trait, to confirm a sanction."
-        },
-        {
-          "setting": "Retention",
-          "effect": "From 1 to 60 months. 36 months by default."
-        }
-      ]
-    },
-    "uses": {
-      "title": "When to screen",
-      "lead": "Screening is worth most just before a commitment you cannot easily undo.",
-      "items": [
-        {
-          "title": "When the relationship starts",
-          "body": "Before opening an account, granting credit or signing a contract."
-        },
-        {
-          "title": "Before a payment",
-          "body": "A claim, a large withdrawal, a payment to a third party: the beneficiary is screened before it is sent."
-        },
-        {
-          "title": "At periodic review",
-          "body": "You run a new screening on your own schedule and compare it with the previous one."
-        },
-        {
-          "title": "When a profile changes",
-          "body": "A new country of residence or a new activity: your customer’s exposure may have changed."
-        }
-      ]
-    },
-    "trust": {
-      "title": "A file that stands up to a second reading",
-      "lead": "Months later, someone will ask what you knew and what you decided. The file has to answer on its own.",
-      "items": [
-        {
-          "title": "Named source",
-          "body": "Every record cites the lists it comes from. Your analyst can go back to the origin."
-        },
-        {
-          "title": "Recorded conclusions",
-          "body": "Every qualification keeps its reason, author and date. A change of mind leaves a record too."
-        },
-        {
-          "title": "Namesakes remembered",
-          "body": "If the same record comes back for the same person, your previous conclusion is shown."
-        },
-        {
-          "title": "Separated organisations",
-          "body": "The people you screen and your conclusions are visible only to your organisation."
-        }
-      ]
-    },
-    "integration": {
-      "title": "In your tools, or from the console",
-      "lead": "Screening asks nothing of your customer: no link, no photo. The result comes in the response.",
-      "items": [
-        {
-          "glyph": "api",
-          "title": "Immediate response",
-          "body": "One call creates the screening and returns the outcome with the records found."
+          "glyph": "shield",
+          "title": "Sanctions",
+          "body": "People subject to restrictive measures or an asset freeze.",
+          "lists": [
+            "UN",
+            "OFAC",
+            "European Union",
+            "Canada",
+            "United Kingdom",
+            "France",
+            "Switzerland",
+            "Australia"
+          ]
         },
         {
           "glyph": "console",
-          "title": "Team console",
-          "body": "Run a screening by hand, compare the traits and qualify each record."
+          "title": "Politically exposed persons",
+          "body": "Prominent public functions, from parliaments, governments and national registers.",
+          "lists": [
+            "Parliaments",
+            "Governments",
+            "Heads of state",
+            "Wikidata"
+          ]
         },
         {
-          "glyph": "shield",
-          "title": "No duplicate calls",
-          "body": "With an idempotency key, replaying a call returns the screening already created."
+          "glyph": "match",
+          "title": "Relatives and associates",
+          "body": "Known family and business relations of an exposed person, when the source carries them.",
+          "lists": [
+            "Family",
+            "Business relations"
+          ]
         },
         {
           "glyph": "ledger",
-          "title": "Fictitious sandbox",
-          "body": "Test every outcome on invented people, without querying the real source or debiting your credit."
+          "title": "Debarments",
+          "body": "People excluded from public procurement or financing by an authority.",
+          "lists": [
+            "World Bank",
+            "African Development Bank",
+            "Asian Development Bank",
+            "Inter-American Development Bank"
+          ]
         }
-      ],
-      "columns": { "call": "Call", "role": "Purpose" },
-      "rows": [
-        { "call": "POST /v1/screenings", "role": "Screen a person and read the result" },
-        { "call": "GET /v1/screenings", "role": "List and filter your screenings" },
-        { "call": "GET /v1/screenings/{id}", "role": "Read back a file and its records" },
-        { "call": "POST /v1/screenings/{id}/hits/{hitId}/disposition", "role": "Confirm or dismiss a record" }
       ]
     },
     "faq": {
@@ -1416,7 +1222,7 @@
       "items": [
         {
           "term": "Where does the data come from?",
-          "detail": "From OpenSanctions, a database that brings together official sanctions lists and data on politically exposed persons. The lists concerned are named in every record."
+          "detail": "Official sanctions lists and data on politically exposed persons. The lists concerned are named in every record."
         },
         {
           "term": "How do you handle namesakes?",
@@ -1439,10 +1245,6 @@
           "detail": "It covers part of them: the search, the explanation and the record. The risk assessment, the filings and the final decision remain your responsibility."
         }
       ]
-    },
-    "closing": {
-      "title": "See a match explained",
-      "body": "Create an account and run a screening in the sandbox, on fictitious people and with no credit card."
     }
   },
   "pricing": {

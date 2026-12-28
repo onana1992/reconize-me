@@ -2851,6 +2851,62 @@ body {
   object-position: 12% 50%;
 }
 
+.rm-stage-photo[data-scene="aml"] img {
+  object-position: 50% 50%;
+}
+
+.rm-stage-hit,
+.rm-probe-hit {
+  display: grid;
+  gap: var(--rm-space-2);
+  padding: var(--rm-space-4);
+  border: 1px solid var(--rm-border);
+  border-radius: var(--rm-radius-md);
+  background: var(--rm-surface-subtle);
+}
+
+.rm-stage-hit-mark,
+.rm-probe-hit-mark,
+.rm-probe-hit-state {
+  margin: 0;
+}
+
+.rm-stage-hit-mark,
+.rm-probe-hit-mark {
+  font-family: var(--rm-font-mono);
+  font-size: var(--rm-text-xs);
+  font-weight: 600;
+  letter-spacing: var(--rm-tracking-mono);
+  text-transform: uppercase;
+  color: var(--rm-accent);
+}
+
+.rm-stage-hit-summary,
+.rm-probe-hit-state {
+  margin: 0;
+  font-weight: 600;
+  line-height: var(--rm-leading-tight);
+}
+
+.rm-probe-hit {
+  background: var(--rm-surface);
+  border-radius: var(--rm-radius-lg);
+  padding: var(--rm-space-5);
+}
+
+.rm-probe-hit ul {
+  list-style: none;
+  margin: var(--rm-space-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--rm-space-2);
+}
+
+.rm-probe-hit li {
+  color: var(--rm-text-muted);
+  font-size: var(--rm-text-sm);
+}
+
 .rm-stage-panel {
   position: relative;
   display: grid;
@@ -2896,6 +2952,33 @@ body {
   border: 1px solid var(--rm-border);
   border-radius: var(--rm-radius-md);
   background: var(--rm-surface-subtle);
+}
+
+.rm-stage-face,
+.rm-probe-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: var(--rm-space-4);
+  border: 1px solid var(--rm-border);
+  border-radius: var(--rm-radius-md);
+  background: var(--rm-surface-subtle);
+}
+
+.rm-stage-face .rm-doc-portrait,
+.rm-probe-face .rm-doc-portrait {
+  width: 6.5rem;
+}
+
+.rm-probe-face {
+  background: var(--rm-surface);
+  border-radius: var(--rm-radius-lg);
+  padding: var(--rm-space-6);
+}
+
+.rm-probe-face .rm-doc-portrait {
+  width: 8.5rem;
 }
 
 .rm-stage-doc .rm-doc-fields {
@@ -3359,6 +3442,193 @@ body {
   gap: var(--rm-space-5);
   margin: 0;
   padding: 0;
+}
+
+.rm-product-list[data-columns="2"] {
+  gap: var(--rm-space-6) var(--rm-space-7);
+}
+
+@media (min-width: 48rem) {
+  .rm-product-list[data-columns="2"] {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Cas d'usage biométriques : un panneau, quatre déclencheurs. */
+.rm-occasions {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--rm-border);
+  border-radius: var(--rm-radius-xl);
+  background: var(--rm-surface);
+  box-shadow: var(--rm-shadow-md);
+}
+
+.rm-occasion {
+  display: grid;
+  align-content: start;
+  gap: var(--rm-space-3);
+  padding: var(--rm-space-6);
+}
+
+.rm-occasion + .rm-occasion {
+  border-top: 1px solid var(--rm-border);
+}
+
+.rm-occasion-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rm-space-3);
+}
+
+.rm-occasion-badge {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--rm-accent-border);
+  border-radius: var(--rm-radius-pill);
+  background: var(--rm-accent-subtle);
+}
+
+.rm-occasion-badge .rm-glyph {
+  width: 1.75rem;
+  height: 1.75rem;
+  stroke-width: 2.2;
+}
+
+.rm-occasion-index {
+  margin: 0;
+  font-family: var(--rm-font-mono);
+  font-size: var(--rm-text-xs);
+  font-weight: 600;
+  letter-spacing: var(--rm-tracking-mono);
+  color: var(--rm-accent);
+}
+
+.rm-occasion h3 {
+  margin: 0;
+  font-size: var(--rm-text-xl);
+  line-height: var(--rm-leading-tight);
+  letter-spacing: -0.01em;
+}
+
+.rm-occasion p {
+  margin: 0;
+  max-width: 42ch;
+  color: var(--rm-text-muted);
+}
+
+@media (min-width: 48rem) {
+  .rm-occasions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .rm-occasion + .rm-occasion {
+    border-top: 0;
+  }
+
+  .rm-occasion:nth-child(n + 3) {
+    border-top: 1px solid var(--rm-border);
+  }
+
+  .rm-occasion:nth-child(even) {
+    border-left: 1px solid var(--rm-border);
+  }
+}
+
+/* --- Les sources du criblage ---
+   Un panneau clair, quatre familles, les listes groupées en étiquettes
+   discrètes. Pas d'encre, pas de pastilles rondes. */
+
+.rm-atlas-families,
+.rm-atlas-lists {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rm-atlas-families {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--rm-border);
+  border-radius: var(--rm-radius-xl);
+  background: var(--rm-surface);
+  box-shadow: var(--rm-shadow-md);
+}
+
+.rm-atlas-family {
+  display: grid;
+  align-content: start;
+  gap: var(--rm-space-3);
+  padding: var(--rm-space-6);
+}
+
+.rm-atlas-family + .rm-atlas-family {
+  border-top: 1px solid var(--rm-border);
+}
+
+.rm-atlas-title {
+  display: flex;
+  align-items: center;
+  gap: var(--rm-space-3);
+}
+
+.rm-atlas-title .rm-glyph {
+  width: 1.5rem;
+  height: 1.5rem;
+  stroke-width: 2.2;
+}
+
+.rm-atlas-family h3 {
+  margin: 0;
+  font-size: var(--rm-text-lg);
+  line-height: var(--rm-leading-tight);
+}
+
+.rm-atlas-family p {
+  margin: 0;
+  color: var(--rm-text-muted);
+}
+
+.rm-atlas-lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rm-space-2);
+  margin-top: var(--rm-space-1);
+}
+
+.rm-atlas-lists li {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--rm-border);
+  border-radius: var(--rm-radius-sm);
+  background: var(--rm-bg);
+  color: var(--rm-text);
+  font-size: var(--rm-text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@media (min-width: 48rem) {
+  .rm-atlas-families {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .rm-atlas-family + .rm-atlas-family {
+    border-top: 0;
+  }
+
+  .rm-atlas-family:nth-child(n + 3) {
+    border-top: 1px solid var(--rm-border);
+  }
+
+  .rm-atlas-family:nth-child(even) {
+    border-left: 1px solid var(--rm-border);
+  }
 }
 
 .rm-product-list h3 {
