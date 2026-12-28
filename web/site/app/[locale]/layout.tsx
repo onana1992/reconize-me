@@ -49,12 +49,12 @@ const mono = JetBrains_Mono({
 });
 
 /*
- * Hero seulement, calqué sur smile.id : Epilogue 500 pour le titre,
- * DM Sans 400 pour le sous-titre. Le reste du site garde Plus Jakarta Sans.
+ * Titres et sous-titres : Epilogue 400 et DM Sans 400. Le reste du site garde
+ * Plus Jakarta Sans.
  */
 const display = Epilogue({
   subsets: ["latin", "latin-ext"],
-  weight: "500",
+  weight: "400",
   display: "swap",
   variable: "--rm-font-display",
 });

@@ -1,15 +1,11 @@
 import type { NextConfig } from "next";
 
 const RETIRED_PATHS = [
-  "/products/identity-verification",
-  "/products/biometric-authentication",
-  "/products/aml-screening",
   "/pricing",
   "/services",
   "/company",
   "/security",
   "/docs",
-  "/resources/supported-documents",
   "/blog",
   "/contact",
   "/legal/terms",
