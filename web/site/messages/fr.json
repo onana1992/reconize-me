@@ -2,7 +2,7 @@
   "meta": {
     "siteName": "Recogniz-Me",
     "baseline": "Une identité reconnue comme réelle.",
-    "titleTemplate": "%s — Recogniz-Me"
+    "titleTemplate": "%s | Recogniz-Me"
   },
   "a11y": {
     "skipToContent": "Aller au contenu",
@@ -101,7 +101,7 @@
     },
     "vendors": {
       "title": "Nos traitements sous-traités, nommés",
-      "note": "D’autres mettent ici les logos de leurs clients. Nous mettons la liste de ce que nous ne faisons pas nous-mêmes — c’est plus utile, et c’est vérifiable dans notre accord de traitement.",
+      "note": "D’autres mettent ici les logos de leurs clients. Nous mettons la liste de ce que nous ne faisons pas nous-mêmes, c’est plus utile, et c’est vérifiable dans notre accord de traitement.",
       "items": [
         { "role": "Lecture du document", "service": "OpenAI, vision documentaire" },
         { "role": "Présence réelle", "service": "AWS Rekognition Face Liveness" },
@@ -123,7 +123,7 @@
     },
     "metricsEyebrow": "Les chiffres",
     "metricsTitle": "Quatre chiffres que nous pouvons tenir",
-    "metricsLead": "Vous ne lirez pas de taux de précision sur cette page. Un taux se mesure sur un volume que nous n’avons pas encore traité, et l’annoncer avant serait une invention. Voici, à la place, des propriétés du produit — invariables et contrôlables sur pièce.",
+    "metricsLead": "Vous ne lirez pas de taux de précision sur cette page. Un taux se mesure sur un volume que nous n’avons pas encore traité, et l’annoncer avant serait une invention. Voici, à la place, des propriétés du produit, invariables et contrôlables sur pièce.",
     "metrics": [
       {
         "value": "1",
@@ -172,8 +172,8 @@
         "body": "Répondre aux exigences KYC et réglementaires tout en assurant la traçabilité des vérifications."
       }
     ],
-    "servicesTitle": "De l’identité au criblage",
-    "servicesLead": "Trois services qui s’enchaînent pour sécuriser l’entrée en relation : vérifier qui est la personne, la reconnaître ensuite, puis la confronter aux listes.",
+    "servicesTitle": "Vérification d’identité, authentification biométrique, criblage AML",
+    "servicesLead": "Trois services Recogniz-Me pour l’entrée en relation et les opérations sensibles.",
     "servicesTabsLabel": "Services",
     "services": [
       {
@@ -185,23 +185,23 @@
         "cards": [
           {
             "glyph": "frame",
-            "title": "Capturer la pièce",
-            "body": "Le client cadre son document. Le parcours détecte le flou, le reflet et la coupe, et demande une reprise sur place."
+            "title": "Initialisation",
+            "body": "Votre système crée la vérification. Le client reçoit un lien et ouvre le parcours sur son téléphone."
           },
           {
             "glyph": "ledger",
-            "title": "Lire le document",
-            "body": "Le type de pièce est reconnu. Les champs utiles — nom, naissance, numéro, expiration — sont extraits."
+            "title": "Document IA",
+            "body": "Le moteur lit la pièce automatiquement. Le type de document est reconnu, et les champs utiles sont extraits."
           },
           {
             "glyph": "match",
-            "title": "Confirmer le visage",
-            "body": "Un selfie vérifie la présence réelle et la correspondance avec le portrait de la pièce."
+            "title": "Biométrie IA",
+            "body": "Le moteur confirme la présence réelle et la correspondance du visage avec le portrait de la pièce."
           },
           {
             "glyph": "shield",
-            "title": "Recevoir la décision",
-            "body": "Issue claire — approuvée, refusée ou à revoir — avec les motifs conservés au dossier."
+            "title": "Décision motivée",
+            "body": "Issue claire : approuvée, refusée ou à revoir, avec les motifs conservés au dossier."
           }
         ]
       },
@@ -214,23 +214,23 @@
         "cards": [
           {
             "glyph": "link",
-            "title": "S’appuyer sur la référence",
-            "body": "Le visage de référence est rattaché à une identité déjà vérifiée. Aucun nouveau dossier à constituer."
+            "title": "Initialisation",
+            "body": "Votre système ouvre l’authentification. Le client reçoit un lien et ouvre le parcours sur son téléphone."
           },
           {
             "glyph": "match",
-            "title": "Comparer le visage",
-            "body": "Un selfie court confirme que la personne présente est celle déjà connue de votre organisation."
+            "title": "Référence",
+            "body": "Le contrôle s’appuie sur le visage déjà enrôlé pour cette personne. Aucune pièce n’est redemandée."
           },
           {
             "glyph": "frame",
-            "title": "Écarter le leurre",
-            "body": "Le contrôle bloque la photo d’écran et le portrait imprimé présenté à la caméra."
+            "title": "Biométrie IA",
+            "body": "Le moteur confirme la présence réelle et compare le visage à la référence de cette personne."
           },
           {
             "glyph": "shield",
-            "title": "Recevoir la confirmation",
-            "body": "Même forme que la vérification d’identité : une issue claire et des motifs au dossier."
+            "title": "Décision motivée",
+            "body": "Issue claire : approuvée, refusée ou à revoir, avec les motifs conservés au dossier."
           }
         ]
       },
@@ -239,7 +239,7 @@
         "nav": "Criblage AML",
         "badge": "AML",
         "title": "Cribler avant d’engager la relation",
-        "summary": "Sanctions, personnes exposées et presse défavorable — avec une trace relisible pour le dossier de conformité.",
+        "summary": "Sanctions, personnes exposées et presse défavorable, avec une trace relisible pour le dossier de conformité.",
         "cards": [
           {
             "glyph": "shield",
@@ -291,7 +291,7 @@
           "Dossier relisible pour la conformité et le contentieux",
           "Parcours sur mobile, sans application à installer"
         ],
-        "aside": "La souscription et le sinistre. Deux moments où une identité douteuse coûte cher — et où une friction inutile fait perdre un client."
+        "aside": "La souscription et le sinistre. Deux moments où une identité douteuse coûte cher et où une friction inutile fait perdre un client."
       },
       {
         "key": "telecom",
@@ -315,7 +315,7 @@
           "Blocage des comptes synthétiques et des pièces falsifiées",
           "Sandbox pour tester le parcours avant la mise en live"
         ],
-        "aside": "Le premier paiement et le premier retrait. C’est là que la plateforme engage sa responsabilité — et sa réputation."
+        "aside": "Le premier paiement et le premier retrait. C’est là que la plateforme engage sa responsabilité et sa réputation."
       },
       {
         "key": "mobility",
@@ -450,7 +450,7 @@
     "journeyVerdict": "Identité confirmée",
     "coverageEyebrow": "Couverture",
     "coverageTitle": "Les documents pris en charge, dans le monde",
-    "coverageLead": "Des milliers de pièces, dans plus de 200 pays — le même parcours, quel que soit le marché.",
+    "coverageLead": "Des milliers de pièces, dans plus de 200 pays. Le même parcours, quel que soit le marché.",
     "coverageMetrics": [
       { "value": "200+", "label": "pays" },
       { "value": "12 000+", "label": "documents" },
@@ -549,7 +549,7 @@
     ],
     "stepsEyebrow": "Le parcours",
     "stepsTitle": "Trois étapes, une seule intégration à écrire",
-    "stepsLead": "Vous créez, votre client capture, vous décidez de la suite. Le reste — cadrage, reprises, langues — est notre affaire.",
+    "stepsLead": "Vous créez, votre client capture, vous décidez de la suite. Le reste, cadrage, reprises, langues, est notre affaire.",
     "steps": {
       "create": {
         "title": "Vous créez une vérification",
@@ -616,11 +616,11 @@
       "rejectedTitle": "Contrôle bloquant",
       "rejectedBody": "Document hors corridor, pièce expirée, visage différent, ou plafond d’essais atteint.",
       "reasonsLabel": "Raisons renvoyées avec la décision",
-      "note": "Les raisons sont des codes en anglais, sans donnée personnelle : elles se journalisent et se montrent à votre équipe support sans précaution particulière. Leur liste est documentée et versionnée avec l’API — nous ne la présentons pas comme figée tant qu’elle ne l’est pas."
+      "note": "Les raisons sont des codes en anglais, sans donnée personnelle : elles se journalisent et se montrent à votre équipe support sans précaution particulière. Leur liste est documentée et versionnée avec l’API. Nous ne la présentons pas comme figée tant qu’elle ne l’est pas."
     },
     "architectureEyebrow": "L’architecture",
     "architectureTitle": "Trois surfaces, une seule source de vérité",
-    "architectureLead": "Vous branchez ce dont vous avez besoin. Le lien hébergé sans écrire d’interface, l’API si vous pilotez tout, la console pour votre équipe — les trois lisent la même vérification.",
+    "architectureLead": "Vous branchez ce dont vous avez besoin. Le lien hébergé sans écrire d’interface, l’API si vous pilotez tout, la console pour votre équipe. Les trois lisent la même vérification.",
     "architectureTabsLabel": "Surfaces de l’architecture",
     "architecture": [
       {
@@ -729,7 +729,7 @@
       ]
     },
     "devRequestLabel": "Créer une vérification",
-    "devResponseLabel": "Réponse — le lien à envoyer à votre client",
+    "devResponseLabel": "Réponse : le lien à envoyer à votre client",
     "trustEyebrow": "Données",
     "trustTitle": "Ce qui est déjà en place",
     "trustLead": "Des choix techniques vérifiables. Vous ne trouverez pas de logo de certification sur ce site, parce que nous n’en avons obtenu aucun.",
@@ -842,7 +842,7 @@
     "decisions": {
       "approved": "La pièce est prise en charge, lisible et en cours de validité, et le visage correspond à celui du document.",
       "rejected": "Un contrôle bloquant a échoué : consentement refusé, document hors corridor, pièce expirée, visage différent, ou plafond d’essais atteint. La raison accompagne la décision.",
-      "review": "Le résultat est ambigu — comparaison limite, bande de lecture partielle. Votre analyste tranche depuis la console.",
+      "review": "Le résultat est ambigu : comparaison limite, bande de lecture partielle. Votre analyste tranche depuis la console.",
       "recapture": "Ce n’est pas une décision, c’est une demande : la photo est inexploitable ou une face manque, et le parcours redonne la main à votre client."
     },
     "corridorEyebrow": "Documents",
@@ -872,7 +872,7 @@
     },
     "sandboxEyebrow": "Sandbox",
     "sandboxTitle": "Écrivez votre intégration avant d’avoir un client",
-    "sandboxBody": "Tout compte démarre avec une clé sandbox. L’environnement sandbox rend des résultats déterministes : vous rejouez vos cas — approuvé, refusé, à revoir — sans débiter le crédit et sans données réelles.",
+    "sandboxBody": "Tout compte démarre avec une clé sandbox. L’environnement sandbox rend des résultats déterministes : vous rejouez vos cas (approuvé, refusé, à revoir) sans débiter le crédit et sans données réelles.",
     "sandbox": [
       "Une clé sandbox dès la création du compte",
       "Des cas reproductibles pour vos tests automatisés",
@@ -888,7 +888,7 @@
     "noticeBody": "Il ne peut être ni acheté, ni activé, ni appelé par l’API. Cette page existe pour que vous sachiez où va le produit, pas pour vous le vendre aujourd’hui.",
     "ideaEyebrow": "L’idée",
     "problemTitle": "Reconnaître quelqu’un qu’on a déjà vérifié",
-    "problemBody": "Une fois une personne vérifiée, lui redemander sa pièce d’identité à chaque opération sensible coûte cher — à elle comme à vous.",
+    "problemBody": "Une fois une personne vérifiée, lui redemander sa pièce d’identité à chaque opération sensible coûte cher, à elle comme à vous.",
     "problemDetail": "Reconnaître son visage suffirait à rétablir la confiance en quelques secondes : à la connexion depuis un nouvel appareil, avant un virement, ou après une réinitialisation de mot de passe. C’est le produit que nous voulons construire ensuite.",
     "plannedTitle": "Les contrôles prévus",
     "plannedLead": "Ils sont listés à l’état « en attente », parce qu’aucun n’est implémenté. Aucun code d’API n’existe encore pour eux, et nous n’en inventerons pas pour faire joli.",
@@ -1081,7 +1081,7 @@
       "Nom, date de naissance, numéro de pièce",
       "Image de document ou de visage",
       "Mot de passe, secret de clé d’API, jeton de lien hébergé",
-      "Numéro de carte bancaire — nous n’en stockons aucun"
+      "Numéro de carte bancaire : nous n’en stockons aucun"
     ],
     "retentionEyebrow": "Conservation",
     "retentionTitle": "Durées de conservation",
@@ -1128,7 +1128,7 @@
     "lead": "Cette page suffit à intégrer le parcours hébergé. La référence complète des champs vit dans la spécification OpenAPI.",
     "heroNote": "Les exemples fonctionnent tels quels avec une clé sandbox.",
     "requestLabel": "Créer une vérification",
-    "responseLabel": "Réponse — le lien à envoyer à votre client",
+    "responseLabel": "Réponse : le lien à envoyer à votre client",
     "authEyebrow": "Authentification",
     "authTitle": "Une clé, deux environnements",
     "authBody": "Toutes les requêtes portent votre clé en jeton Bearer. Une clé commençant par ky_test_ travaille en sandbox, une clé ky_live_ sur des données réelles. C’est la seule différence entre vos deux environnements.",
@@ -1146,7 +1146,7 @@
     "quickstartTitle": "Trois appels, dans l’ordre",
     "quickstartLead": "Un compte, une création, une lecture. Rien d’autre n’est nécessaire pour un premier parcours complet.",
     "step1Title": "Obtenir une clé sandbox",
-    "step1Body": "Créez un compte : une clé sandbox est émise à la vérification de votre adresse e-mail. Le secret n’est affiché qu’une fois — mettez-le dans votre gestionnaire de secrets, pas dans votre code.",
+    "step1Body": "Créez un compte : une clé sandbox est émise à la vérification de votre adresse e-mail. Le secret n’est affiché qu’une fois. Mettez-le dans votre gestionnaire de secrets, pas dans votre code.",
     "step2Title": "Créer une vérification",
     "step2Body": "La réponse contient l’identifiant de la vérification et le lien à envoyer à votre client. L’en-tête d’idempotence protège vos reprises réseau : rejouer le même appel ne crée pas de doublon.",
     "step3Title": "Lire la décision",
@@ -1202,11 +1202,11 @@
       },
       {
         "status": "approved",
-        "meaning": "Décision favorable — statut terminal"
+        "meaning": "Décision favorable, statut terminal"
       },
       {
         "status": "rejected",
-        "meaning": "Décision défavorable, raisons fournies — statut terminal"
+        "meaning": "Décision défavorable, raisons fournies, statut terminal"
       },
       {
         "status": "review",
@@ -1214,7 +1214,7 @@
       },
       {
         "status": "expired",
-        "meaning": "Le lien n’a pas été utilisé à temps — statut terminal"
+        "meaning": "Le lien n’a pas été utilisé à temps, statut terminal"
       }
     ],
     "errorsBody": "Les erreurs suivent une forme unique : un code stable, un message lisible, et l’identifiant de requête à nous transmettre en cas de doute. Une ressource appartenant à une autre organisation renvoie 404, jamais 403.",

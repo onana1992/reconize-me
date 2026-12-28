@@ -2,7 +2,7 @@
   "meta": {
     "siteName": "Recogniz-Me",
     "baseline": "An identity recognised as real.",
-    "titleTemplate": "%s — Recogniz-Me"
+    "titleTemplate": "%s | Recogniz-Me"
   },
   "a11y": {
     "skipToContent": "Skip to content",
@@ -101,7 +101,7 @@
     },
     "vendors": {
       "title": "The processing we subcontract, named",
-      "note": "Others put their customer logos here. We put the list of what we do not do ourselves — it is more useful, and you can check it against our data processing agreement.",
+      "note": "Others put their customer logos here. We put the list of what we do not do ourselves. It is more useful, and you can check it against our data processing agreement.",
       "items": [
         { "role": "Document reading", "service": "OpenAI, document vision" },
         { "role": "Real presence", "service": "AWS Rekognition Face Liveness" },
@@ -123,7 +123,7 @@
     },
     "metricsEyebrow": "The numbers",
     "metricsTitle": "Four numbers we can stand behind",
-    "metricsLead": "You will not read an accuracy rate on this page. A rate is measured on volume we have not processed yet, and quoting one before that would be an invention. Here are product properties instead — fixed, and checkable.",
+    "metricsLead": "You will not read an accuracy rate on this page. A rate is measured on volume we have not processed yet, and quoting one before that would be an invention. Here are product properties instead, fixed and checkable.",
     "metrics": [
       {
         "value": "1",
@@ -172,8 +172,8 @@
         "body": "Meet KYC and regulatory requirements while keeping every verification traceable."
       }
     ],
-    "servicesTitle": "From identity to screening",
-    "servicesLead": "Three services that chain together to secure onboarding: verify who the person is, recognise them later, then check them against the lists.",
+    "servicesTitle": "Identity verification, biometric authentication, AML screening",
+    "servicesLead": "Three Recogniz-Me services for onboarding and sensitive operations.",
     "servicesTabsLabel": "Services",
     "services": [
       {
@@ -185,23 +185,23 @@
         "cards": [
           {
             "glyph": "frame",
-            "title": "Capture the document",
-            "body": "The customer frames their ID. The journey detects blur, glare and crop, and asks for a retry on the spot."
+            "title": "Initialisation",
+            "body": "Your system creates the verification. The customer receives a link and opens the journey on their phone."
           },
           {
             "glyph": "ledger",
-            "title": "Read the document",
-            "body": "The document type is recognised. Useful fields — name, birth, number, expiry — are extracted."
+            "title": "Document AI",
+            "body": "The engine reads the document automatically. The document type is recognised, and the useful fields are extracted."
           },
           {
             "glyph": "match",
-            "title": "Confirm the face",
-            "body": "A selfie checks real presence and a match with the portrait on the document."
+            "title": "Biometric AI",
+            "body": "The engine confirms real presence and that the face matches the portrait on the document."
           },
           {
             "glyph": "shield",
-            "title": "Receive the decision",
-            "body": "A clear outcome — approved, rejected or for review — with reasons kept on the file."
+            "title": "Reasoned decision",
+            "body": "A clear outcome: approved, rejected or for review, with reasons kept on the file."
           }
         ]
       },
@@ -214,23 +214,23 @@
         "cards": [
           {
             "glyph": "link",
-            "title": "Use the reference",
-            "body": "The face reference is tied to an identity already verified. No new file to build."
+            "title": "Initialisation",
+            "body": "Your system opens the authentication. The customer receives a link and opens the journey on their phone."
           },
           {
             "glyph": "match",
-            "title": "Compare the face",
-            "body": "A short selfie confirms the person present is the one your organisation already knows."
+            "title": "Reference",
+            "body": "The check uses the face already enrolled for this person. No document is requested again."
           },
           {
             "glyph": "frame",
-            "title": "Block the spoof",
-            "body": "The check blocks a screen photo and a printed portrait held up to the camera."
+            "title": "Biometric AI",
+            "body": "The engine confirms real presence and compares the face with this person’s reference."
           },
           {
             "glyph": "shield",
-            "title": "Receive the confirmation",
-            "body": "Same shape as identity verification: a clear outcome and reasons on the file."
+            "title": "Reasoned decision",
+            "body": "A clear outcome: approved, rejected or for review, with reasons kept on the file."
           }
         ]
       },
@@ -239,7 +239,7 @@
         "nav": "AML screening",
         "badge": "AML",
         "title": "Screen before you commit",
-        "summary": "Sanctions, exposed persons and adverse media — with a readable trace for the compliance file.",
+        "summary": "Sanctions, exposed persons and adverse media, with a readable trace for the compliance file.",
         "cards": [
           {
             "glyph": "shield",
@@ -291,7 +291,7 @@
           "A readable file for compliance and disputes",
           "Mobile journey, no app to install"
         ],
-        "aside": "Underwriting and claims. Two moments where a doubtful identity is costly — and needless friction loses a customer."
+        "aside": "Underwriting and claims. Two moments where a doubtful identity is costly and needless friction loses a customer."
       },
       {
         "key": "telecom",
@@ -315,7 +315,7 @@
           "Block synthetic accounts and falsified documents",
           "Sandbox to test the journey before going live"
         ],
-        "aside": "The first payment and the first payout. That is where the platform stakes its liability — and its reputation."
+        "aside": "The first payment and the first payout. That is where the platform stakes its liability and its reputation."
       },
       {
         "key": "mobility",
@@ -422,7 +422,7 @@
         "body": "The frame flags blur, glare and a cropped ID while the photo is taken.",
         "screenLabel": "Assisted capture screen",
         "screenTitle": "Frame your ID",
-        "screenNote": "Retake — the photo is blurry"
+        "screenNote": "Retake, the photo is blurry"
       },
       {
         "key": "document",
@@ -450,7 +450,7 @@
     "journeyVerdict": "Identity confirmed",
     "coverageEyebrow": "Coverage",
     "coverageTitle": "Documents supported worldwide",
-    "coverageLead": "Thousands of ID types across 200+ countries — the same journey, whichever market you enter.",
+    "coverageLead": "Thousands of ID types across 200+ countries. The same journey, whichever market you enter.",
     "coverageMetrics": [
       { "value": "200+", "label": "countries" },
       { "value": "12,000+", "label": "documents" },
@@ -549,7 +549,7 @@
     ],
     "stepsEyebrow": "The flow",
     "stepsTitle": "Three steps, one integration to write",
-    "stepsLead": "You create, your customer captures, you decide what happens next. The rest — framing, retries, languages — is our job.",
+    "stepsLead": "You create, your customer captures, you decide what happens next. The rest, framing, retries, languages, is our job.",
     "steps": {
       "create": {
         "title": "You create a verification",
@@ -616,11 +616,11 @@
       "rejectedTitle": "A blocking check failed",
       "rejectedBody": "Document outside the corridor, expired document, a different face, or the retry limit reached.",
       "reasonsLabel": "Reasons returned with the decision",
-      "note": "Reasons are English codes with no personal data: they can be logged and shown to your support team without special handling. The list is documented and versioned with the API — we will not present it as frozen until it is."
+      "note": "Reasons are English codes with no personal data: they can be logged and shown to your support team without special handling. The list is documented and versioned with the API. We will not present it as frozen until it is."
     },
     "architectureEyebrow": "The architecture",
     "architectureTitle": "Three surfaces, one source of truth",
-    "architectureLead": "You plug in what you need. The hosted link without writing an interface, the API if you drive everything, the console for your team — all three read the same verification.",
+    "architectureLead": "You plug in what you need. The hosted link without writing an interface, the API if you drive everything, the console for your team. All three read the same verification.",
     "architectureTabsLabel": "Surfaces of the architecture",
     "architecture": [
       {
@@ -729,7 +729,7 @@
       ]
     },
     "devRequestLabel": "Create a verification",
-    "devResponseLabel": "Response — the link to send your customer",
+    "devResponseLabel": "Response: the link to send your customer",
     "trustEyebrow": "Data",
     "trustTitle": "What is already in place",
     "trustLead": "Technical choices you can check. You will find no certification badge on this site, because we have earned none.",
@@ -842,7 +842,7 @@
     "decisions": {
       "approved": "The document is supported, readable and still valid, and the face matches the one on the document.",
       "rejected": "A blocking check failed: consent refused, document outside the corridor, expired document, a different face, or the retry limit reached. The reason comes with the decision.",
-      "review": "The result is ambiguous — a borderline comparison, a partial machine-readable band. Your analyst decides from the console.",
+      "review": "The result is ambiguous: a borderline comparison, a partial machine-readable band. Your analyst decides from the console.",
       "recapture": "This is not a decision, it is a request: the photo is unusable or one side is missing, and the flow hands control back to your customer."
     },
     "corridorEyebrow": "Documents",
@@ -872,7 +872,7 @@
     },
     "sandboxEyebrow": "Sandbox",
     "sandboxTitle": "Write your integration before you have a customer",
-    "sandboxBody": "Every account starts with a sandbox key. The sandbox returns deterministic results: you replay your cases — approved, rejected, review — without debiting credit and with no real data.",
+    "sandboxBody": "Every account starts with a sandbox key. The sandbox returns deterministic results: you replay your cases (approved, rejected, review) without debiting credit and with no real data.",
     "sandbox": [
       "A sandbox key as soon as the account is created",
       "Reproducible cases for your automated tests",
@@ -888,7 +888,7 @@
     "noticeBody": "It cannot be purchased, enabled, or called through the API. This page exists so you know where the product is going, not to sell it to you today.",
     "ideaEyebrow": "The idea",
     "problemTitle": "Recognising someone you have already verified",
-    "problemBody": "Once a person has been verified, asking for their identity document again at every sensitive operation is expensive — for them as much as for you.",
+    "problemBody": "Once a person has been verified, asking for their identity document again at every sensitive operation is expensive, for them as much as for you.",
     "problemDetail": "Recognising their face would be enough to restore trust in seconds: signing in from a new device, before a transfer, or after a password reset. This is the product we want to build next.",
     "plannedTitle": "The checks we plan",
     "plannedLead": "They are listed as “not yet built”, because none of them is implemented. No API code exists for them yet, and we will not invent one to make the page look finished.",
@@ -1081,7 +1081,7 @@
       "Name, date of birth, document number",
       "An image of a document or of a face",
       "A password, an API key secret, a hosted link token",
-      "A card number — we store none"
+      "A card number: we store none"
     ],
     "retentionEyebrow": "Retention",
     "retentionTitle": "Retention periods",
@@ -1128,7 +1128,7 @@
     "lead": "This page is enough to integrate the hosted flow. The complete field reference lives in the OpenAPI specification.",
     "heroNote": "The examples work as they are with a sandbox key.",
     "requestLabel": "Create a verification",
-    "responseLabel": "Response — the link to send your customer",
+    "responseLabel": "Response: the link to send your customer",
     "authEyebrow": "Authentication",
     "authTitle": "One key, two environments",
     "authBody": "Every request carries your key as a Bearer token. A key starting with ky_test_ works in the sandbox, a ky_live_ key on real data. That is the only difference between your two environments.",
@@ -1146,7 +1146,7 @@
     "quickstartTitle": "Three calls, in order",
     "quickstartLead": "An account, a creation, a read. Nothing else is needed for a first complete flow.",
     "step1Title": "Get a sandbox key",
-    "step1Body": "Create an account: a sandbox key is issued once your email address is verified. The secret is shown only once — put it in your secret manager, not in your code.",
+    "step1Body": "Create an account: a sandbox key is issued once your email address is verified. The secret is shown only once. Put it in your secret manager, not in your code.",
     "step2Title": "Create a verification",
     "step2Body": "The response holds the verification identifier and the link to send your customer. The idempotency header protects your network retries: replaying the same call does not create a duplicate.",
     "step3Title": "Read the decision",
@@ -1202,11 +1202,11 @@
       },
       {
         "status": "approved",
-        "meaning": "Favourable decision — terminal status"
+        "meaning": "Favourable decision, terminal status"
       },
       {
         "status": "rejected",
-        "meaning": "Unfavourable decision, reasons provided — terminal status"
+        "meaning": "Unfavourable decision, reasons provided, terminal status"
       },
       {
         "status": "review",
@@ -1214,7 +1214,7 @@
       },
       {
         "status": "expired",
-        "meaning": "The link was not used in time — terminal status"
+        "meaning": "The link was not used in time, terminal status"
       }
     ],
     "errorsBody": "Errors follow a single shape: a stable code, a readable message, and the request identifier to pass on to us if in doubt. A resource belonging to another organisation returns 404, never 403.",

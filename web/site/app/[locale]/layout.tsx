@@ -89,7 +89,7 @@ export async function generateMetadata({
   return {
     metadataBase,
     title: {
-      default: `${messages.meta.siteName} — ${messages.home.metaTitle}`,
+      default: `${messages.meta.siteName} | ${messages.home.metaTitle}`,
       template: messages.meta.titleTemplate,
     },
     description: messages.home.metaDescription,
