@@ -124,7 +124,7 @@ function StatusTable({
   );
 }
 
-function DocsBlock({ title, lead, children }: { title: string; lead?: string; children: ReactNode }) {
+function DocsBlock({ title, lead, children }: { title: string; lead?: string; children?: ReactNode }) {
   return (
     <div className="rm-docs-block">
       <h3>{title}</h3>
