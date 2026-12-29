@@ -82,7 +82,8 @@ public class DocumentAnalysisParser {
                 zones(root.get("zones")),
                 extracted,
                 mergeIndicators(indicators, modelIndicators(root.get("indicators"))),
-                null);
+                null,
+                TypographyReader.read(root.get("typography"), extracted));
         return new DocumentParse(document, resolved.schemaVersionId());
     }
 

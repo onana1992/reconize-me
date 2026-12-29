@@ -7,16 +7,24 @@ import type { Messages } from "../lib/messages";
 import presence from "../public/media/close-presence.jpg";
 
 /*
- * Fermeture de l'accueil.
+ * Fermeture de l'accueil, reprise telle quelle sur la vérification d'identité.
  *
  * La page reste blanche. La carte est un panneau d'encre : le titre et les
  * deux actions à gauche, une photographie à droite. `alt` vide : l'image est
  * décorative, elle ne présente personne comme un client (RG-BRAND-11).
  */
 
-export function HomeClose({ locale, copy }: { locale: Locale; copy: Messages["home"] }) {
+export function HomeClose({
+  locale,
+  copy,
+  className,
+}: {
+  locale: Locale;
+  copy: Messages["home"];
+  className?: string;
+}) {
   return (
-    <Band tone="paper" labelledBy="home-close-title" className="rm-close-band">
+    <Band tone="paper" labelledBy="home-close-title" className={["rm-close-band", className].filter(Boolean).join(" ")}>
       <Reveal>
         <div className="rm-close">
           <div className="rm-close-copy">

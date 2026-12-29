@@ -107,7 +107,7 @@ export function SignalList({
         <li className="rm-signal" key={signal.code ?? signal.name} data-state={signal.state}>
           <span className="rm-signal-name">
             {signal.name}
-            <span className="rm-sr-only"> — {stateLabels[signal.state]}</span>
+            <span className="rm-sr-only">, {stateLabels[signal.state]}</span>
           </span>
           {signal.code ? <code className="rm-signal-code">{signal.code}</code> : null}
         </li>

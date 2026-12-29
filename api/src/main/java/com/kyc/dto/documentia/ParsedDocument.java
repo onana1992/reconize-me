@@ -13,7 +13,32 @@ public record ParsedDocument(
         List<Zone> zones,
         List<ExtractedField> fields,
         List<String> indicators,
-        Map<String, Object> extractedIdentity) {
+        Map<String, Object> extractedIdentity,
+        Typography typography) {
+
+    /** Lecture sans contrôle typographique. */
+    public ParsedDocument(
+            boolean documentDetected,
+            String detection,
+            Quality quality,
+            Classification classification,
+            String rawText,
+            List<Zone> zones,
+            List<ExtractedField> fields,
+            List<String> indicators,
+            Map<String, Object> extractedIdentity) {
+        this(
+                documentDetected,
+                detection,
+                quality,
+                classification,
+                rawText,
+                zones,
+                fields,
+                indicators,
+                extractedIdentity,
+                null);
+    }
 
     public ParsedDocument withIdentity(Map<String, Object> identity) {
         return new ParsedDocument(
@@ -25,7 +50,8 @@ public record ParsedDocument(
                 zones,
                 fields,
                 indicators,
-                identity);
+                identity,
+                typography);
     }
 
     public record Quality(

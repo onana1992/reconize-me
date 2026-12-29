@@ -193,6 +193,37 @@ class DocumentAnalysisParserTest {
     }
 
     @Test
+    void brokenTypographyDoesNotLoseTheReading() {
+        ParsedDocument parsed = parser.parse("""
+                {
+                  "detection": "DOCUMENT_PRESENT",
+                  "classification": { "code": "QUEBEC_DRIVER_LICENSE", "version": "2024", "confidence": 0.94 },
+                  "fields": [ { "field": "lastName", "value": "ONANA ONDOA", "confidence": 0.9 } ],
+                  "typography": { "labels": "coherent", "values": "none" }
+                }
+                """).document();
+        assertEquals("ONANA ONDOA", parsed.fields().get(0).value());
+        assertNull(parsed.typography());
+        assertTrue(parsed.indicators().isEmpty());
+    }
+
+    @Test
+    void typographySurvivesTheIdentityStep() {
+        ParsedDocument parsed = parser.parse("""
+                {
+                  "detection": "DOCUMENT_PRESENT",
+                  "classification": { "code": "QUEBEC_DRIVER_LICENSE", "version": "2024", "confidence": 0.94 },
+                  "fields": [ { "field": "lastName", "value": "ONANA ONDOA", "confidence": 0.9 } ],
+                  "typography": { "values": [
+                    { "field": "lastName", "status": "incoherent", "severity": "strong", "word": 2, "deviation": "different_size" }
+                  ] }
+                }
+                """).document();
+        assertEquals(0.0, parsed.withIdentity(java.util.Map.of()).typography().valuesScore());
+        assertTrue(parsed.indicators().isEmpty());
+    }
+
+    @Test
     void explicitBackBindsTheBackEdition() {
         UUID front = UUID.fromString("018f5a00-0000-7000-8000-0000000000a2");
         UUID back = UUID.fromString("018f5a00-0000-7000-8000-0000000000c2");

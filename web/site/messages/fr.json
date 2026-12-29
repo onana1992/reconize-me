@@ -2,7 +2,7 @@
   "meta": {
     "siteName": "Recogniz-Me",
     "baseline": "Une identité reconnue comme réelle.",
-    "titleTemplate": "%s — Recogniz-Me"
+    "titleTemplate": "%s | Recogniz-Me"
   },
   "a11y": {
     "skipToContent": "Aller au contenu",
@@ -101,7 +101,7 @@
     },
     "vendors": {
       "title": "Nos traitements sous-traités, nommés",
-      "note": "D’autres mettent ici les logos de leurs clients. Nous mettons la liste de ce que nous ne faisons pas nous-mêmes — c’est plus utile, et c’est vérifiable dans notre accord de traitement.",
+      "note": "D’autres mettent ici les logos de leurs clients. Nous mettons la liste de ce que nous ne faisons pas nous-mêmes, c’est plus utile, et c’est vérifiable dans notre accord de traitement.",
       "items": [
         { "role": "Lecture du document", "service": "OpenAI, vision documentaire" },
         { "role": "Présence réelle", "service": "AWS Rekognition Face Liveness" },
@@ -123,7 +123,7 @@
     },
     "metricsEyebrow": "Les chiffres",
     "metricsTitle": "Quatre chiffres que nous pouvons tenir",
-    "metricsLead": "Vous ne lirez pas de taux de précision sur cette page. Un taux se mesure sur un volume que nous n’avons pas encore traité, et l’annoncer avant serait une invention. Voici, à la place, des propriétés du produit — invariables et contrôlables sur pièce.",
+    "metricsLead": "Vous ne lirez pas de taux de précision sur cette page. Un taux se mesure sur un volume que nous n’avons pas encore traité, et l’annoncer avant serait une invention. Voici, à la place, des propriétés du produit, invariables et contrôlables sur pièce.",
     "metrics": [
       {
         "value": "1",
@@ -172,8 +172,8 @@
         "body": "Répondre aux exigences KYC et réglementaires tout en assurant la traçabilité des vérifications."
       }
     ],
-    "servicesTitle": "De l’identité au criblage",
-    "servicesLead": "Trois services qui s’enchaînent pour sécuriser l’entrée en relation : vérifier qui est la personne, la reconnaître ensuite, puis la confronter aux listes.",
+    "servicesTitle": "Vérification d’identité, authentification biométrique, criblage AML",
+    "servicesLead": "Trois services Recogniz-Me pour l’entrée en relation et les opérations sensibles.",
     "servicesTabsLabel": "Services",
     "services": [
       {
@@ -185,23 +185,23 @@
         "cards": [
           {
             "glyph": "frame",
-            "title": "Capturer la pièce",
-            "body": "Le client cadre son document. Le parcours détecte le flou, le reflet et la coupe, et demande une reprise sur place."
+            "title": "Initialisation",
+            "body": "Votre système crée la vérification. Le client reçoit un lien et ouvre le parcours sur son téléphone."
           },
           {
             "glyph": "ledger",
-            "title": "Lire le document",
-            "body": "Le type de pièce est reconnu. Les champs utiles — nom, naissance, numéro, expiration — sont extraits."
+            "title": "Document IA",
+            "body": "Le moteur lit la pièce automatiquement. Le type de document est reconnu, et les champs utiles sont extraits."
           },
           {
             "glyph": "match",
-            "title": "Confirmer le visage",
-            "body": "Un selfie vérifie la présence réelle et la correspondance avec le portrait de la pièce."
+            "title": "Biométrie IA",
+            "body": "Le moteur confirme la présence réelle et la correspondance du visage avec le portrait de la pièce."
           },
           {
             "glyph": "shield",
-            "title": "Recevoir la décision",
-            "body": "Issue claire — approuvée, refusée ou à revoir — avec les motifs conservés au dossier."
+            "title": "Décision motivée",
+            "body": "Issue claire : approuvée, refusée ou à revoir, avec les motifs conservés au dossier."
           }
         ]
       },
@@ -214,23 +214,23 @@
         "cards": [
           {
             "glyph": "link",
-            "title": "S’appuyer sur la référence",
-            "body": "Le visage de référence est rattaché à une identité déjà vérifiée. Aucun nouveau dossier à constituer."
+            "title": "Initialisation",
+            "body": "Votre système ouvre l’authentification. Le client reçoit un lien et ouvre le parcours sur son téléphone."
           },
           {
             "glyph": "match",
-            "title": "Comparer le visage",
-            "body": "Un selfie court confirme que la personne présente est celle déjà connue de votre organisation."
+            "title": "Référence",
+            "body": "Le contrôle s’appuie sur le visage déjà enrôlé pour cette personne. Aucune pièce n’est redemandée."
           },
           {
             "glyph": "frame",
-            "title": "Écarter le leurre",
-            "body": "Le contrôle bloque la photo d’écran et le portrait imprimé présenté à la caméra."
+            "title": "Biométrie IA",
+            "body": "Le moteur confirme la présence réelle et compare le visage à la référence de cette personne."
           },
           {
             "glyph": "shield",
-            "title": "Recevoir la confirmation",
-            "body": "Même forme que la vérification d’identité : une issue claire et des motifs au dossier."
+            "title": "Décision motivée",
+            "body": "Issue claire : approuvée, refusée ou à revoir, avec les motifs conservés au dossier."
           }
         ]
       },
@@ -239,7 +239,7 @@
         "nav": "Criblage AML",
         "badge": "AML",
         "title": "Cribler avant d’engager la relation",
-        "summary": "Sanctions, personnes exposées et presse défavorable — avec une trace relisible pour le dossier de conformité.",
+        "summary": "Sanctions, personnes exposées et presse défavorable, avec une trace relisible pour le dossier de conformité.",
         "cards": [
           {
             "glyph": "shield",
@@ -291,7 +291,7 @@
           "Dossier relisible pour la conformité et le contentieux",
           "Parcours sur mobile, sans application à installer"
         ],
-        "aside": "La souscription et le sinistre. Deux moments où une identité douteuse coûte cher — et où une friction inutile fait perdre un client."
+        "aside": "La souscription et le sinistre. Deux moments où une identité douteuse coûte cher et où une friction inutile fait perdre un client."
       },
       {
         "key": "telecom",
@@ -315,7 +315,7 @@
           "Blocage des comptes synthétiques et des pièces falsifiées",
           "Sandbox pour tester le parcours avant la mise en live"
         ],
-        "aside": "Le premier paiement et le premier retrait. C’est là que la plateforme engage sa responsabilité — et sa réputation."
+        "aside": "Le premier paiement et le premier retrait. C’est là que la plateforme engage sa responsabilité et sa réputation."
       },
       {
         "key": "mobility",
@@ -450,7 +450,7 @@
     "journeyVerdict": "Identité confirmée",
     "coverageEyebrow": "Couverture",
     "coverageTitle": "Les documents pris en charge, dans le monde",
-    "coverageLead": "Des milliers de pièces, dans plus de 200 pays — le même parcours, quel que soit le marché.",
+    "coverageLead": "Des milliers de pièces, dans plus de 200 pays. Le même parcours, quel que soit le marché.",
     "coverageMetrics": [
       { "value": "200+", "label": "pays" },
       { "value": "12 000+", "label": "documents" },
@@ -549,7 +549,7 @@
     ],
     "stepsEyebrow": "Le parcours",
     "stepsTitle": "Trois étapes, une seule intégration à écrire",
-    "stepsLead": "Vous créez, votre client capture, vous décidez de la suite. Le reste — cadrage, reprises, langues — est notre affaire.",
+    "stepsLead": "Vous créez, votre client capture, vous décidez de la suite. Le reste, cadrage, reprises, langues, est notre affaire.",
     "steps": {
       "create": {
         "title": "Vous créez une vérification",
@@ -616,11 +616,11 @@
       "rejectedTitle": "Contrôle bloquant",
       "rejectedBody": "Document hors corridor, pièce expirée, visage différent, ou plafond d’essais atteint.",
       "reasonsLabel": "Raisons renvoyées avec la décision",
-      "note": "Les raisons sont des codes en anglais, sans donnée personnelle : elles se journalisent et se montrent à votre équipe support sans précaution particulière. Leur liste est documentée et versionnée avec l’API — nous ne la présentons pas comme figée tant qu’elle ne l’est pas."
+      "note": "Les raisons sont des codes en anglais, sans donnée personnelle : elles se journalisent et se montrent à votre équipe support sans précaution particulière. Leur liste est documentée et versionnée avec l’API. Nous ne la présentons pas comme figée tant qu’elle ne l’est pas."
     },
     "architectureEyebrow": "L’architecture",
     "architectureTitle": "Trois surfaces, une seule source de vérité",
-    "architectureLead": "Vous branchez ce dont vous avez besoin. Le lien hébergé sans écrire d’interface, l’API si vous pilotez tout, la console pour votre équipe — les trois lisent la même vérification.",
+    "architectureLead": "Vous branchez ce dont vous avez besoin. Le lien hébergé sans écrire d’interface, l’API si vous pilotez tout, la console pour votre équipe. Les trois lisent la même vérification.",
     "architectureTabsLabel": "Surfaces de l’architecture",
     "architecture": [
       {
@@ -729,7 +729,7 @@
       ]
     },
     "devRequestLabel": "Créer une vérification",
-    "devResponseLabel": "Réponse — le lien à envoyer à votre client",
+    "devResponseLabel": "Réponse : le lien à envoyer à votre client",
     "trustEyebrow": "Données",
     "trustTitle": "Ce qui est déjà en place",
     "trustLead": "Des choix techniques vérifiables. Vous ne trouverez pas de logo de certification sur ce site, parce que nous n’en avons obtenu aucun.",
@@ -767,174 +767,485 @@
     ]
   },
   "idv": {
-    "metaTitle": "Vérification d’identité et de document",
-    "metaDescription": "Parcours de vérification hébergé, comparaison du visage à la pièce d’identité, décision motivée en quelques minutes. Corridor de documents testé et environnement sandbox gratuit.",
-    "eyebrow": "Produit disponible",
-    "heroLead": "Votre client photographie sa pièce d’identité et son visage. Vous recevez une décision motivée, et de quoi la justifier plus tard.",
-    "heroFacts": [
-      {
-        "title": "Parcours hébergé",
-        "body": "Nous tenons la capture, les reprises et les langues. Vous n’écrivez aucune interface."
-      },
-      {
-        "title": "Décision en quelques minutes",
-        "body": "Le traitement est asynchrone. Le statut devient terminal quand la décision est rendue."
-      },
-      {
-        "title": "Corridor testé",
-        "body": "Une liste courte de pays et de types de documents, parce qu’elle correspond à ce qui est réellement lu."
-      }
-    ],
-    "numerals": {
-      "problem": "01",
-      "journey": "02",
-      "decision": "03",
-      "corridor": "04",
-      "integration": "05"
+    "metaTitle": "Vérification d’identité à distance",
+    "metaDescription": "Pièce d’identité, présence réelle et comparaison du visage dans un seul parcours. Une décision motivée, relisible par votre conformité. Sandbox gratuit.",
+    "title": "Vérifiez l’identité de vos clients à distance",
+    "lead": "Une pièce d’identité, un visage, une personne réellement présente. Vous recevez une décision motivée que votre équipe peut relire, expliquer et défendre.",
+    "heroNote": "Sandbox gratuit, sans carte bancaire.",
+    "capture": {
+      "step": "Pièce d’identité · recto",
+      "title": "Photographiez le recto",
+      "documentLabel": "Pièce d’identité fictive, cadrée pour la photo",
+      "decision": "Motifs conservés au dossier"
     },
-    "problemEyebrow": "Le problème",
-    "problemTitle": "À distance, un nom saisi ne prouve rien",
-    "problemBody": "Il faut relier trois choses : un document authentique, un visage présent, et la même personne derrière les deux. Une seule des trois ne suffit pas.",
-    "insufficientTitle": "Ce qui ne prouve rien tout seul",
-    "insufficient": [
-      "Un formulaire d’identité rempli à la main",
-      "Une photo de pièce d’identité envoyée par e-mail",
-      "Un selfie sans document auquel le comparer"
-    ],
-    "insufficientNote": "Chacun de ces éléments s’emprunte, se rephotographie ou se retouche. C’est leur recoupement qui fait la preuve.",
-    "journeyEyebrow": "Le parcours",
-    "journeyTitle": "Ce que vit votre client",
-    "journeyLead": "Hébergé par nous, sur son téléphone, en français ou en anglais selon son navigateur.",
-    "journeyNote": "Le parcours n’est pas habillé aux couleurs de votre organisation : c’est hors périmètre aujourd’hui, et nous ne le vendons pas comme une option existante.",
-    "journeySteps": {
-      "consent": {
-        "title": "Consentement",
-        "body": "Le traitement est expliqué et accepté avant la première photo. Un refus est enregistré et clôt la vérification.",
-        "note": "La version du texte accepté et la date sont conservées."
-      },
-      "document": {
-        "title": "Capture de la pièce",
-        "body": "Cadrage guidé, contrôle de netteté et de lisibilité immédiat. Une photo inexploitable est reprise sur place plutôt que refusée plus tard.",
-        "docKind": "Pièce d’identité",
-        "docLabel": "Illustration : une pièce d’identité schématique, avec sa zone photo, ses champs et sa bande de lecture optique. Aucune pièce réelle, aucun visage.",
-        "docFields": "Champs à lire"
-      },
-      "face": {
-        "title": "Capture du visage",
-        "body": "Un selfie, avec un contrôle de présence pour écarter la photo d’écran et le portrait imprimé présenté à la caméra.",
-        "note": "Aucun visage n’est enrôlé pour une réutilisation ultérieure : ce serait le produit d’authentification biométrique, qui n’existe pas encore."
-      },
-      "analysis": {
-        "title": "Analyse",
-        "body": "Lecture des champs, contrôles de cohérence, comparaison du visage, puis application des règles de décision.",
-        "signalsLabel": "Signaux de l’analyse",
-        "signalFields": "Champs d’identité lus sur la pièce",
-        "signalMrz": "Bande de lecture optique cohérente",
-        "signalExpiry": "Pièce en cours de validité",
-        "signalFace": "Visage correspondant à la photo du document"
-      }
+    "sample": {
+      "state": "approved",
+      "stateLabel": "Approuvée",
+      "title": "Identité confirmée",
+      "summary": "Les contrôles concordent. Les motifs sont conservés avec le dossier.",
+      "signalsLabel": "Signaux du dossier",
+      "signals": [
+        { "name": "Pièce reconnue et lisible", "state": "pass" },
+        { "name": "Pièce en cours de validité", "state": "pass" },
+        { "name": "Personne réellement présente", "state": "pass" },
+        { "name": "Visage conforme au portrait", "state": "pass" }
+      ]
     },
-    "decisionEyebrow": "La décision",
-    "decisionTitle": "Ce que dit chaque issue",
-    "decisionLead": "Quatre suites possibles, dont une qui n’est pas une décision : la reprise.",
-    "decisionAside": "La zone grise n’est pas un défaut du produit. C’est le cas où seule votre équipe peut trancher.",
-    "decisionNote": "Les raisons sont persistées avec le dossier, en codes anglais stables et sans donnée personnelle.",
-    "decisions": {
-      "approved": "La pièce est prise en charge, lisible et en cours de validité, et le visage correspond à celui du document.",
-      "rejected": "Un contrôle bloquant a échoué : consentement refusé, document hors corridor, pièce expirée, visage différent, ou plafond d’essais atteint. La raison accompagne la décision.",
-      "review": "Le résultat est ambigu — comparaison limite, bande de lecture partielle. Votre analyste tranche depuis la console.",
-      "recapture": "Ce n’est pas une décision, c’est une demande : la photo est inexploitable ou une face manque, et le parcours redonne la main à votre client."
+    "steps": {
+      "title": "Le parcours, étape par étape",
+      "lead": "De l’ouverture du lien à la décision, chaque étape ajoute une preuve au dossier : consentement, pièce, visage, puis issue motivée.",
+      "stepLabel": "Étapes",
+      "recordLabel": "Au dossier",
+      "items": [
+        {
+          "glyph": "link",
+          "title": "Initialisation",
+          "body": "Votre système crée la vérification par API, ou votre équipe la lance depuis la console. Le client reçoit un lien et l’ouvre dans son navigateur, sans application à installer.",
+          "records": [
+            "Votre référence interne",
+            "Date de création",
+            "Échéance du lien"
+          ]
+        },
+        {
+          "glyph": "shield",
+          "title": "Consentement",
+          "body": "Le traitement est expliqué avant toute photo. Si la personne refuse, le parcours s’arrête et aucune image n’est prise.",
+          "records": [
+            "Réponse de la personne",
+            "Heure de la réponse",
+            "Version du texte accepté"
+          ]
+        },
+        {
+          "glyph": "frame",
+          "title": "Document IA",
+          "body": "Le moteur reconnaît le type de pièce, contrôle la qualité de l’image et extrait les champs utiles. Une photo inexploitable est reprise sur place, pendant que le client est encore là.",
+          "records": [
+            "Champs lus sur la pièce",
+            "Signaux documentaires",
+            "Reprises de photo"
+          ]
+        },
+        {
+          "glyph": "match",
+          "title": "Biométrie IA",
+          "body": "Le moteur confirme la présence réelle, puis compare le visage au portrait de la pièce.",
+          "records": [
+            "Résultat de présence",
+            "Résultat de la comparaison"
+          ]
+        },
+        {
+          "glyph": "ledger",
+          "title": "Décision motivée",
+          "body": "Les règles de décision s’appliquent aux signaux réunis. Vous recevez une issue claire et les motifs qui l’ont produite.",
+          "records": [
+            "Décision",
+            "Motifs de la décision",
+            "Version des règles appliquées"
+          ]
+        }
+      ]
     },
-    "corridorEyebrow": "Documents",
-    "corridorTitle": "Le corridor, tel qu’il est",
-    "corridorLead": "La liste est courte parce qu’elle est testée. Elle s’allongera quand un corridor sera réellement validé, pas avant.",
-    "corridorColumns": {
-      "country": "Pays",
-      "document": "Document",
-      "reading": "Lecture"
+    "checks": {
+      "title": "Six contrôles pour une décision fiable",
+      "lead": "Chaque contrôle produit un résultat clair, conservé au dossier et consultable par votre équipe.",
+      "items": [
+        {
+          "glyph": "frame",
+          "title": "Qualité de l’image",
+          "body": "Netteté, reflets et cadrage sont évalués dès la capture. Une image inexploitable donne lieu à une nouvelle prise, sans être assimilée à une fraude."
+        },
+        {
+          "glyph": "ledger",
+          "title": "Lecture des champs",
+          "body": "Nom, date de naissance, numéro, autorité de délivrance et date d’expiration sont extraits automatiquement. Toute donnée obligatoire manquante est soumise à votre équipe."
+        },
+        {
+          "glyph": "console",
+          "title": "Validité et cohérence",
+          "body": "La date d’expiration est systématiquement vérifiée. Si la pièce comporte une bande de lecture optique, ses données sont rapprochées des champs imprimés."
+        },
+        {
+          "glyph": "shield",
+          "title": "Authenticité visuelle",
+          "body": "L’apparence de la pièce est contrôlée pour les documents pris en charge. Un écart notable est conservé au dossier."
+        },
+        {
+          "glyph": "match",
+          "title": "Présence et visage",
+          "body": "La présence réelle de la personne est confirmée avant toute comparaison avec le portrait. Une ressemblance incertaine est soumise à l’examen de votre équipe."
+        },
+        {
+          "glyph": "api",
+          "title": "Appareil et session",
+          "body": "Navigateur automatisé, caméra virtuelle et tentatives répétées sur un même appareil sont relevés et complètent l’analyse de la pièce."
+        }
+      ]
     },
-    "corridorRows": [
-      {
-        "country": "Canada",
-        "document": "Permis de conduire du Québec (recto)",
-        "reading": "Nom, naissance, numéro, expiration"
-      }
-    ],
-    "corridorNote": "Un document hors de cette liste est refusé, avec la raison correspondante. Pas de MRZ exigée sur ce corridor. Le sandbox utilise une fixture stub (passeport FR fictif) qui n’est pas la liste publiée.",
-    "integrationEyebrow": "Intégrer",
-    "integrationTitle": "Deux voies, une seule à écrire",
-    "integrationLead": "Le lien hébergé suffit à la plupart des intégrations. L’API sert à piloter et à lire.",
-    "integration": {
-      "hostedTitle": "Lien hébergé",
-      "hostedBody": "Vous créez la vérification et envoyez le lien reçu. Le parcours, les reprises, les langues et les contrôles de qualité sont notre affaire. C’est la voie la plus rapide, et celle que nous recommandons.",
-      "apiTitle": "API",
-      "apiBody": "Vous lisez les statuts et les décisions depuis votre back-office, et vous déclenchez vos propres traitements à la notification."
-    },
-    "sandboxEyebrow": "Sandbox",
-    "sandboxTitle": "Écrivez votre intégration avant d’avoir un client",
-    "sandboxBody": "Tout compte démarre avec une clé sandbox. L’environnement sandbox rend des résultats déterministes : vous rejouez vos cas — approuvé, refusé, à revoir — sans débiter le crédit et sans données réelles.",
-    "sandbox": [
-      "Une clé sandbox dès la création du compte",
-      "Des cas reproductibles pour vos tests automatisés",
-      "Aucune donnée personnelle réelle à manipuler pour intégrer",
-      "Le passage en live ne change que la clé"
-    ]
+    "faq": {
+      "title": "Questions fréquentes",
+      "items": [
+        {
+          "term": "Quelles pièces sont prises en charge ?",
+          "detail": "Consultez la liste des pièces acceptées. Une pièce qui n’y figure pas est refusée, avec le motif indiqué au dossier.",
+          "linkLabel": "Voir les pays et pièces supportées",
+          "linkRoute": "supportedDocuments"
+        },
+        {
+          "term": "Que voit mon client si sa photo est mauvaise ?",
+          "detail": "Le parcours lui demande de la reprendre immédiatement. Une photo floue n’est pas une décision, et elle n’est pas comptée comme une tentative de fraude."
+        },
+        {
+          "term": "Qui décide quand le dossier est à revoir ?",
+          "detail": "Votre équipe. L’analyste voit les champs lus, les signaux et les images, puis approuve ou refuse. Son intervention est enregistrée avec le dossier."
+        },
+        {
+          "term": "Utilisez-vous les pièces de nos clients pour entraîner vos modèles ?",
+          "detail": "Non. Recogniz-Me n’entraîne aucun modèle avec les pièces, les visages ou les identités de vos clients."
+        },
+        {
+          "term": "La vérification suffit-elle à ma conformité ?",
+          "detail": "Elle vous donne un dossier motivé et relisible. La décision d’entrer en relation et vos obligations réglementaires restent les vôtres."
+        },
+        {
+          "term": "Puis-je essayer avant de passer en production ?",
+          "detail": "Oui. Le sandbox est gratuit, sans carte bancaire. Il répond aux mêmes appels que la production, sur des données de test."
+        }
+      ]
+    }
   },
   "biometric": {
     "metaTitle": "Authentification biométrique",
-    "metaDescription": "Ré-authentifier un client déjà vérifié par son visage. Produit annoncé sur la feuille de route Recogniz-Me : il n’est pas disponible et n’est pas vendu.",
-    "eyebrow": "Feuille de route",
-    "noticeTitle": "Ce produit n’est pas disponible",
-    "noticeBody": "Il ne peut être ni acheté, ni activé, ni appelé par l’API. Cette page existe pour que vous sachiez où va le produit, pas pour vous le vendre aujourd’hui.",
-    "ideaEyebrow": "L’idée",
-    "problemTitle": "Reconnaître quelqu’un qu’on a déjà vérifié",
-    "problemBody": "Une fois une personne vérifiée, lui redemander sa pièce d’identité à chaque opération sensible coûte cher — à elle comme à vous.",
-    "problemDetail": "Reconnaître son visage suffirait à rétablir la confiance en quelques secondes : à la connexion depuis un nouvel appareil, avant un virement, ou après une réinitialisation de mot de passe. C’est le produit que nous voulons construire ensuite.",
-    "plannedTitle": "Les contrôles prévus",
-    "plannedLead": "Ils sont listés à l’état « en attente », parce qu’aucun n’est implémenté. Aucun code d’API n’existe encore pour eux, et nous n’en inventerons pas pour faire joli.",
-    "planned": [
-      "Rattacher un visage de référence à une identité déjà vérifiée",
-      "Confirmer une personne connue avant une opération sensible",
-      "Distinguer une personne présente d’une photo montrée à la caméra",
-      "Renvoyer une confirmation motivée, dans la même forme que la vérification d’identité"
-    ],
-    "notYetTitle": "Ce que nous ne promettons pas",
-    "notYet": [
-      "Aucune date d’ouverture n’est annoncée",
-      "Aucun tarif n’est publié",
-      "Aucun engagement de performance ne serait honnête à ce stade"
-    ],
-    "ctaTitle": "Ce sujet vous concerne ?",
-    "ctaBody": "Dites-nous votre cas d’usage. Nous prévenons les personnes intéressées quand le produit ouvre, et leurs contraintes orientent l’ordre des travaux.",
-    "availableInstead": "En attendant, c’est la vérification d’identité qui est disponible, et elle couvre l’entrée en relation."
+    "metaDescription": "Confirmez qu’un client déjà vérifié est bien celui qui agit. Présence réelle et comparaison à sa référence, sans redemander de pièce d’identité.",
+    "title": "Reconnaissez un client déjà vérifié, par son visage",
+    "lead": "Avant un virement, un changement de coordonnées ou une reprise d’accès, confirmez que la bonne personne est là. Aucune pièce n’est redemandée.",
+    "capture": {
+      "step": "Présence · visage",
+      "title": "Regardez la caméra",
+      "portraitLabel": "Portrait fictif, cadré pour la capture",
+      "decision": "Motifs conservés avec la session"
+    },
+    "sample": {
+      "caption": "Exemple de session, données fictives",
+      "state": "approved",
+      "stateLabel": "Approuvée",
+      "title": "C’est bien la même personne",
+      "summary": "La présence est confirmée et le visage correspond à la référence de ce client.",
+      "signalsLabel": "Signaux de la session",
+      "signals": [
+        { "name": "Consentement recueilli", "state": "pass" },
+        { "name": "Référence active", "state": "pass" },
+        { "name": "Personne réellement présente", "state": "pass" },
+        { "name": "Visage conforme à la référence", "state": "pass" }
+      ]
+    },
+    "steps": {
+      "title": "Le parcours, étape par étape",
+      "lead": "Un lien, un consentement, un contrôle du visage : la session confirme que c’est bien la personne déjà vérifiée, et vous rend une issue claire.",
+      "stepLabel": "Étapes",
+      "recordLabel": "Au dossier",
+      "items": [
+        {
+          "glyph": "link",
+          "title": "Ouverture",
+          "body": "Votre système ouvre la session avec la référence interne du client. Sans enrôlement actif, aucune session n’est créée. Il reçoit un lien valable une heure et ouvre le parcours sur son téléphone.",
+          "records": [
+            "Votre référence interne",
+            "Date d’ouverture",
+            "Échéance du lien"
+          ]
+        },
+        {
+          "glyph": "shield",
+          "title": "Consentement",
+          "body": "La personne accepte le traitement de son visage avant l’ouverture de la caméra. Un refus clôt la session sans capture.",
+          "records": [
+            "Réponse de la personne",
+            "Heure de la réponse",
+            "Version du texte accepté"
+          ]
+        },
+        {
+          "glyph": "frame",
+          "title": "Biométrie IA",
+          "body": "Le moteur confirme la présence réelle, puis compare le visage à la référence de cette personne.",
+          "records": [
+            "Résultat de présence",
+            "Résultat de la comparaison"
+          ]
+        },
+        {
+          "glyph": "ledger",
+          "title": "Décision motivée",
+          "body": "Vous recevez une issue nette, approuvée ou refusée, avec les motifs. Votre système autorise ou bloque l’opération.",
+          "records": [
+            "Décision",
+            "Motifs de la décision",
+            "Version de la politique appliquée"
+          ]
+        }
+      ]
+    },
+    "uses": {
+      "title": "Quand utiliser l’Authentification biométrique",
+      "lead": "Une session contre la référence déjà enrôlée, dès qu’une opération exige de confirmer la personne présente.",
+      "items": [
+        {
+          "glyph": "shield",
+          "title": "Confirmation d’une opération sensible",
+          "body": "Avant un virement, un paiement ou une autre action à risque, la session confirme que c’est bien le titulaire qui l’autorise."
+        },
+        {
+          "glyph": "ledger",
+          "title": "Changement de coordonnées",
+          "body": "E-mail, téléphone ou bénéficiaire : l’action n’est confirmée que si le visage correspond à la référence déjà enrôlée."
+        },
+        {
+          "glyph": "link",
+          "title": "Restauration de mot de passe ou compte bloqué",
+          "body": "La personne reprend l’accès par son visage, sans redemander sa pièce d’identité."
+        },
+        {
+          "glyph": "frame",
+          "title": "Nouvel appareil",
+          "body": "Une connexion depuis un appareil inhabituel demande une preuve de présence, pas seulement un mot de passe."
+        }
+      ]
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "items": [
+        {
+          "term": "Comment un client est-il enrôlé ?",
+          "detail": "Après une vérification d’identité approuvée en production, si vous avez activé l’enrôlement et transmis votre référence client. Un visage ne peut pas être ajouté à la main : chaque référence remonte à une identité vérifiée."
+        },
+        {
+          "term": "Que conservez-vous du visage ?",
+          "detail": "Une représentation technique du visage enrôlé, utilisée pour la comparaison. L’image de la vérification d’origine reste dans ce dossier d’identité ; elle n’est pas relue pendant une authentification. L’image prise pendant une session est supprimée à la fin."
+        },
+        {
+          "term": "Pouvez-vous identifier un inconnu ?",
+          "detail": "Non. La session répond à une seule question : est-ce bien la personne annoncée ? Elle ne cherche pas à qui appartient un visage."
+        },
+        {
+          "term": "Que faire si mon client refuse le contrôle du visage ?",
+          "detail": "La session se clôt sans capture. Prévoyez une autre voie, comme votre support ou un passage en agence. Le consentement n’a de valeur que si le refus est possible."
+        },
+        {
+          "term": "Supprimer le dossier d’identité supprime-t-il la référence ?",
+          "detail": "Non, ce sont deux éléments distincts. Pour faire disparaître la référence faciale, révoquez l’enrôlement."
+        },
+        {
+          "term": "Existe-t-il un sandbox ?",
+          "detail": "Pas pour ce service. Une référence naît d’une identité réellement vérifiée, donc l’authentification fonctionne sur une intégration de production."
+        }
+      ]
+    }
   },
   "aml": {
     "metaTitle": "Criblage AML",
-    "metaDescription": "Criblage sanctions, personnes politiquement exposées et presse défavorable. Produit annoncé sur la feuille de route Recogniz-Me : il n’est pas disponible et n’est pas vendu.",
-    "eyebrow": "Feuille de route",
-    "noticeTitle": "Ce produit n’est pas disponible",
-    "noticeBody": "Il ne peut être ni acheté, ni activé, ni appelé par l’API. Cette page existe pour que vous sachiez où va le produit, pas pour vous le vendre aujourd’hui.",
-    "ideaEyebrow": "L’idée",
-    "problemTitle": "Savoir si vous avez le droit d’entrer en relation",
-    "problemBody": "Vérifier qu’une identité est réelle ne dit pas si la réglementation vous autorise à ouvrir un compte à cette personne.",
-    "problemDetail": "Le criblage répond à cette seconde question, en confrontant une identité déjà vérifiée à des listes de sanctions, à des registres de personnes politiquement exposées et à la presse. C’est un produit de conformité, pas un produit de détection de fraude.",
-    "plannedTitle": "Les contrôles prévus",
-    "plannedLead": "Ils sont listés à l’état « en attente ». Les sources de données ne sont pas arrêtées, donc rien n’est implémenté et rien n’est promis.",
-    "planned": [
-      "Confronter une identité vérifiée aux listes de sanctions internationales",
-      "Signaler une personne politiquement exposée, ou un proche",
-      "Remonter la presse défavorable rattachée à la personne",
-      "Conserver la trace de chaque criblage pour votre dossier de conformité"
-    ],
-    "notYetTitle": "Ce que nous ne promettons pas",
-    "notYet": [
-      "Aucune date d’ouverture n’est annoncée",
-      "Aucun tarif n’est publié",
-      "Aucune couverture de listes n’est annoncée, faute de sources arrêtées"
-    ],
-    "ctaTitle": "Ce sujet vous concerne ?",
-    "ctaBody": "Dites-nous quelles obligations vous incombent. Ce sont elles qui décideront de la forme de ce produit, et de son rang dans nos priorités.",
-    "availableInstead": "En attendant, la vérification d’identité est disponible : c’est elle qui produit l’identité vérifiée sur laquelle un criblage viendra se brancher."
+    "metaDescription": "Sanctions, personnes politiquement exposées, proches, exclusions et infractions. Des correspondances expliquées, qualifiées par votre équipe et conservées.",
+    "title": "Criblez une personne avant de vous engager",
+    "lead": "Sanctions, personnes politiquement exposées et proches, confrontés à l’identité de votre client. Chaque correspondance arrive avec sa source et ce qui la motive.",
+    "heroNote": "Sandbox gratuit, sur des personnes fictives.",
+    "capture": {
+      "step": "Criblage · fiche",
+      "title": "Une fiche à qualifier",
+      "recordLabel": "Fiche fictive, pour illustrer une correspondance",
+      "specimen": "Spécimen",
+      "decision": "Motifs conservés au dossier"
+    },
+    "sample": {
+      "caption": "Exemple de criblage, données fictives",
+      "state": "review",
+      "stateLabel": "Correspondance possible",
+      "title": "Une fiche à qualifier",
+      "summary": "Le nom et l’année de naissance concordent. La nationalité diffère.",
+      "signalsLabel": "Résultat par catégorie",
+      "signals": [
+        { "name": "Sanctions", "state": "pass" },
+        { "name": "Personnes politiquement exposées", "state": "watch" },
+        { "name": "Proches et associés", "state": "pass" },
+        { "name": "Exclusions et infractions", "state": "pass" }
+      ]
+    },
+    "specimen": {
+      "label": "Fiche fictive de criblage",
+      "mark": "Spécimen",
+      "state": "Correspondance possible",
+      "traits": [
+        "Nom · concorde",
+        "Naissance · concorde",
+        "Nationalité · diffère"
+      ]
+    },
+    "steps": {
+      "title": "Le parcours, étape par étape",
+      "lead": "De la soumission du nom à la qualification, chaque étape ajoute une preuve au dossier : identité, correspondance, explication, puis conclusion.",
+      "stepLabel": "Étapes",
+      "recordLabel": "Au dossier",
+      "items": [
+        {
+          "glyph": "api",
+          "title": "Initialisation",
+          "body": "Vous transmettez le nom de la personne et, si vous les avez, sa date de naissance, sa nationalité, son pays de résidence et son numéro de pièce. Plus l’identité est complète, plus le résultat est précis.",
+          "records": [
+            "Identité soumise",
+            "Votre référence interne",
+            "Date du criblage"
+          ]
+        },
+        {
+          "glyph": "match",
+          "title": "Correspondance",
+          "body": "Le moteur interroge la source, tient compte des alias et ne garde que les fiches au-dessus de votre seuil.",
+          "records": [
+            "Source consultée",
+            "Heure de consultation",
+            "Version de la politique"
+          ]
+        },
+        {
+          "glyph": "ledger",
+          "title": "Explication",
+          "body": "Chaque fiche indique sa catégorie, les listes d’où elle vient, son score et les traits qui concordent ou divergent.",
+          "records": [
+            "Fiches retenues",
+            "Traits comparés",
+            "Catégorie et listes"
+          ]
+        },
+        {
+          "glyph": "shield",
+          "title": "Qualification",
+          "body": "Votre analyste confirme ou écarte la correspondance avec un motif, et une note s’il le souhaite. L’issue du criblage est recalculée aussitôt.",
+          "records": [
+            "Conclusion",
+            "Motif, auteur et date",
+            "Issue recalculée"
+          ]
+        }
+      ]
+    },
+    "checks": {
+      "title": "Ce que le criblage recherche",
+      "lead": "Cinq catégories, que vous activez selon vos obligations. Une même personne peut relever de plusieurs d’entre elles.",
+      "items": [
+        {
+          "glyph": "shield",
+          "title": "Sanctions",
+          "body": "Personnes visées par des mesures restrictives ou un gel d’avoirs, et personnes qui leur sont liées."
+        },
+        {
+          "glyph": "console",
+          "title": "Personnes politiquement exposées",
+          "body": "Personnes qui exercent ou ont exercé une fonction publique importante, à examiner avec une vigilance adaptée."
+        },
+        {
+          "glyph": "match",
+          "title": "Proches et associés",
+          "body": "Famille et relations d’affaires connues d’une personne exposée."
+        },
+        {
+          "glyph": "ledger",
+          "title": "Exclusions",
+          "body": "Personnes écartées de marchés publics ou de financements par une autorité."
+        },
+        {
+          "glyph": "frame",
+          "title": "Infractions",
+          "body": "Personnes associées à des faits criminels dans les données consultées."
+        },
+        {
+          "glyph": "api",
+          "title": "Traits comparés",
+          "body": "Nom et alias, date de naissance, nationalité, numéro de pièce. Chaque accord et chaque écart est affiché."
+        }
+      ]
+    },
+    "sources": {
+      "title": "Les sources du criblage",
+      "lead": "Le criblage confronte la personne à 509 sources : listes officielles et registres de vigilance. Chaque correspondance nomme ensuite les listes d’où elle vient.",
+      "families": [
+        {
+          "glyph": "shield",
+          "title": "Sanctions",
+          "body": "Personnes visées par des mesures restrictives ou un gel d’avoirs.",
+          "lists": [
+            "ONU",
+            "OFAC",
+            "Union européenne",
+            "Canada",
+            "Royaume-Uni",
+            "France",
+            "Suisse",
+            "Australie"
+          ]
+        },
+        {
+          "glyph": "console",
+          "title": "Personnes politiquement exposées",
+          "body": "Fonctions publiques importantes, d’après les parlements, les gouvernements et les registres nationaux.",
+          "lists": [
+            "Parlements",
+            "Gouvernements",
+            "Chefs d’État",
+            "Wikidata"
+          ]
+        },
+        {
+          "glyph": "match",
+          "title": "Proches et associés",
+          "body": "Famille et relations d’affaires connues d’une personne exposée, lorsque la source les porte.",
+          "lists": [
+            "Famille",
+            "Relations d’affaires"
+          ]
+        },
+        {
+          "glyph": "ledger",
+          "title": "Exclusions",
+          "body": "Personnes écartées de marchés publics ou de financements par une autorité.",
+          "lists": [
+            "Banque mondiale",
+            "Banque africaine de développement",
+            "Banque asiatique de développement",
+            "Banque interaméricaine de développement"
+          ]
+        }
+      ]
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "items": [
+        {
+          "term": "D’où viennent les données ?",
+          "detail": "Des listes de sanctions officielles et des données sur les personnes politiquement exposées. Les listes concernées sont nommées dans chaque fiche."
+        },
+        {
+          "term": "Comment traitez-vous les homonymes ?",
+          "detail": "Un nom identique ne suffit pas à confirmer. La date de naissance, la nationalité et le numéro de pièce sont comparés, et les écarts sont affichés. Si vous écartez une fiche, cette conclusion est rappelée lors d’un prochain criblage de la même personne."
+        },
+        {
+          "term": "Le criblage est-il continu ?",
+          "detail": "Non. Chaque criblage décrit la situation à une date précise. Vous le relancez selon votre calendrier, par API ou depuis la console."
+        },
+        {
+          "term": "Puis-je cribler une société ?",
+          "detail": "Pas aujourd’hui. Le service crible des personnes physiques, y compris les dirigeants et bénéficiaires dont vous connaissez l’identité."
+        },
+        {
+          "term": "Une correspondance bloque-t-elle mon client ?",
+          "detail": "Le criblage vous remet un résultat, il ne ferme aucun compte. Vous décidez de la suite selon vos procédures."
+        },
+        {
+          "term": "Le service remplit-il mes obligations de lutte contre le blanchiment ?",
+          "detail": "Il en couvre une partie : la recherche, l’explication et la trace. L’analyse de risque, les déclarations et la décision finale restent de votre responsabilité."
+        }
+      ]
+    }
   },
   "pricing": {
     "metaTitle": "Tarifs",
@@ -1081,7 +1392,7 @@
       "Nom, date de naissance, numéro de pièce",
       "Image de document ou de visage",
       "Mot de passe, secret de clé d’API, jeton de lien hébergé",
-      "Numéro de carte bancaire — nous n’en stockons aucun"
+      "Numéro de carte bancaire : nous n’en stockons aucun"
     ],
     "retentionEyebrow": "Conservation",
     "retentionTitle": "Durées de conservation",
@@ -1122,109 +1433,290 @@
   },
   "docs": {
     "metaTitle": "Documentation",
-    "metaDescription": "Démarrer avec l’API Recogniz-Me : créer un compte, obtenir une clé sandbox, lancer une première vérification et lire la décision.",
+    "metaDescription": "Intégrer Recogniz-Me : clés d’API, vérification d’identité, authentification biométrique, criblage AML, notifications et erreurs.",
     "eyebrow": "Documentation",
-    "title": "Première vérification en trois appels",
-    "lead": "Cette page suffit à intégrer le parcours hébergé. La référence complète des champs vit dans la spécification OpenAPI.",
-    "heroNote": "Les exemples fonctionnent tels quels avec une clé sandbox.",
-    "requestLabel": "Créer une vérification",
-    "responseLabel": "Réponse — le lien à envoyer à votre client",
-    "authEyebrow": "Authentification",
-    "authTitle": "Une clé, deux environnements",
-    "authBody": "Toutes les requêtes portent votre clé en jeton Bearer. Une clé commençant par ky_test_ travaille en sandbox, une clé ky_live_ sur des données réelles. C’est la seule différence entre vos deux environnements.",
-    "authPoints": [
-      "Le secret d’une clé n’est affiché qu’une fois, à sa création.",
-      "Une clé live est refusée si le solde ne couvre pas une vérification.",
-      "Le cookie de session de la console n’authentifie jamais l’API publique."
-    ],
-    "numerals": {
-      "quickstart": "01",
-      "endpoints": "02",
-      "statuses": "03"
-    },
-    "quickstartEyebrow": "Démarrage",
-    "quickstartTitle": "Trois appels, dans l’ordre",
-    "quickstartLead": "Un compte, une création, une lecture. Rien d’autre n’est nécessaire pour un premier parcours complet.",
-    "step1Title": "Obtenir une clé sandbox",
-    "step1Body": "Créez un compte : une clé sandbox est émise à la vérification de votre adresse e-mail. Le secret n’est affiché qu’une fois — mettez-le dans votre gestionnaire de secrets, pas dans votre code.",
-    "step2Title": "Créer une vérification",
-    "step2Body": "La réponse contient l’identifiant de la vérification et le lien à envoyer à votre client. L’en-tête d’idempotence protège vos reprises réseau : rejouer le même appel ne crée pas de doublon.",
-    "step3Title": "Lire la décision",
-    "step3Body": "Interrogez la vérification, ou attendez la notification que nous enverrons à votre point d’entrée. Le statut est terminal quand il vaut approuvée, refusée, expirée ou annulée.",
-    "endpointsEyebrow": "API",
-    "endpointsTitle": "Points d’entrée",
-    "endpointsLead": "Quatre appels au périmètre actuel. Les envois de médias passent par des URL signées et par les routes du parcours, jamais par votre clé.",
-    "endpointsColumns": {
-      "endpoint": "Appel",
-      "role": "Rôle"
-    },
-    "endpointsRows": [
-      {
-        "endpoint": "POST /v1/verifications",
-        "role": "Créer une vérification et obtenir le lien du parcours"
-      },
-      {
-        "endpoint": "GET /v1/verifications",
-        "role": "Lister les vérifications de votre organisation"
-      },
-      {
-        "endpoint": "GET /v1/verifications/{id}",
-        "role": "Lire une vérification et son statut"
-      },
-      {
-        "endpoint": "POST /v1/verifications/{id}/cancel",
-        "role": "Annuler une vérification que le client n’a pas encore commencée"
-      }
-    ],
-    "statusesEyebrow": "Cycle de vie",
-    "statusesTitle": "Statuts",
-    "statusesLead": "Un statut terminal ne change plus. Tout le reste est transitoire, et vous pouvez l’afficher tel quel à votre équipe.",
-    "statusesColumns": {
+    "title": "Intégrer Recogniz-Me",
+    "lead": "Cette page décrit les appels utiles pour brancher les trois produits. La référence complète des champs vit dans la spécification OpenAPI.",
+    "tocLabel": "Sur cette page",
+    "openapiLink": "Ouvrir la spécification OpenAPI",
+    "columns": {
+      "call": "Appel",
+      "role": "Rôle",
       "status": "Statut",
-      "meaning": "Signification"
+      "meaning": "Signification",
+      "outcome": "Issue",
+      "field": "Champ",
+      "detail": "Détail"
     },
-    "statusesRows": [
-      {
-        "status": "created",
-        "meaning": "Le lien est émis, votre client ne l’a pas encore ouvert"
-      },
-      {
-        "status": "pending_consent",
-        "meaning": "Le parcours est ouvert, le consentement n’est pas encore donné"
-      },
-      {
-        "status": "pending_applicant",
-        "meaning": "Consentement donné, captures en cours"
-      },
-      {
-        "status": "processing",
-        "meaning": "Analyse en cours"
-      },
-      {
-        "status": "approved",
-        "meaning": "Décision favorable — statut terminal"
-      },
-      {
-        "status": "rejected",
-        "meaning": "Décision défavorable, raisons fournies — statut terminal"
-      },
-      {
-        "status": "review",
-        "meaning": "En attente d’un arbitrage de votre équipe"
-      },
-      {
-        "status": "expired",
-        "meaning": "Le lien n’a pas été utilisé à temps — statut terminal"
-      }
-    ],
-    "errorsBody": "Les erreurs suivent une forme unique : un code stable, un message lisible, et l’identifiant de requête à nous transmettre en cas de doute. Une ressource appartenant à une autre organisation renvoie 404, jamais 403.",
-    "openapiEyebrow": "Référence",
-    "openapiTitle": "La spécification est servie par l’API",
-    "openapiBody": "Elle est donc toujours à jour par rapport à la version que vous appelez, contrairement à une page de documentation recopiée à la main.",
-    "openapiSchema": "Schéma OpenAPI",
-    "openapiExplorer": "Explorateur interactif",
-    "closingTitle": "Prêt à écrire le premier appel",
-    "closingBody": "Créez votre compte pour obtenir la clé sandbox, puis revenez copier la commande."
+    "heads": {
+      "create": "Créer",
+      "fields": "Champs",
+      "calls": "Appels",
+      "list": "Liste",
+      "decision": "Décision",
+      "review": "Revue",
+      "media": "Médias",
+      "export": "Export",
+      "statuses": "Statuts",
+      "documents": "Pièces acceptées",
+      "session": "Session",
+      "cases": "Cas d’essai",
+      "outcomes": "Issues",
+      "hits": "Correspondances",
+      "disposition": "Qualification",
+      "rules": "Règles",
+      "payload": "Corps",
+      "verify": "Vérifier la signature",
+      "codes": "Codes"
+    },
+    "start": {
+      "id": "demarrer",
+      "title": "Démarrer",
+      "lead": "Un compte, une clé, un premier appel. Le reste de la page détaille chaque produit.",
+      "steps": [
+        {
+          "title": "Obtenir une clé",
+          "body": "Créez un compte. Une clé sandbox est émise dès que votre adresse e-mail est vérifiée. Le secret n’est affiché qu’une fois : placez-le dans votre gestionnaire de secrets, pas dans le code."
+        },
+        {
+          "title": "Créer une ressource",
+          "body": "Selon le produit, vous créez une vérification, une session d’authentification ou un criblage. Les deux premiers renvoient un lien hébergé à transmettre à votre client."
+        },
+        {
+          "title": "Lire le résultat",
+          "body": "Interrogez la ressource, ou attendez la notification lorsque le produit en émet une. Un statut terminal ne change plus."
+        }
+      ]
+    },
+    "auth": {
+      "id": "authentification",
+      "title": "Authentification",
+      "lead": "Toutes les requêtes portent votre clé en jeton Bearer. Une clé ky_test_ travaille en sandbox. Une clé ky_live_ travaille sur des données réelles. Chaque produit a sa propre intégration, donc sa propre clé.",
+      "points": [
+        "Le cookie de session de la console n’authentifie jamais l’API publique.",
+        "Une clé live est refusée si le solde ne couvre pas l’appel facturé.",
+        "Les corps JSON portent Content-Type: application/json.",
+        "L’en-tête Idempotency-Key protège vos reprises : rejouer le même appel, avec le même corps, ne crée pas de doublon.",
+        "La clé d’idempotence fait 8 à 64 caractères imprimables. Elle reste valable 24 heures.",
+        "Rejouer la même clé avec un corps différent renvoie un conflit.",
+        "Créer une session biométrique exige Idempotency-Key. Pour l’identité et le criblage, l’en-tête est facultatif."
+      ],
+      "requestLabel": "En-tête d’authentification"
+    },
+    "identity": {
+      "id": "identite",
+      "title": "Vérification d’identité",
+      "lead": "Vous créez une vérification, vous envoyez le lien à votre client, puis vous lisez la décision. Le lien expire au bout d’une heure.",
+      "requestLabel": "Créer une vérification",
+      "responseLabel": "Réponse : le lien à envoyer",
+      "endpointsLead": "Les médias se lisent par une URL signée de courte durée. Votre client n’envoie jamais ses captures avec votre clé.",
+      "endpoints": [
+        { "call": "POST /v1/verifications", "role": "Créer une vérification et obtenir le lien du parcours" },
+        { "call": "GET /v1/verifications", "role": "Lister les vérifications de l’intégration" },
+        { "call": "GET /v1/verifications/{id}", "role": "Lire une vérification, son statut et sa décision" },
+        { "call": "POST /v1/verifications/{id}/cancel", "role": "Annuler une vérification encore ouverte" },
+        { "call": "POST /v1/verifications/{id}/review", "role": "Approuver ou refuser un dossier en revue" },
+        { "call": "GET /v1/verifications/{id}/media/{kind}", "role": "Obtenir une URL temporaire vers une capture acceptée" },
+        { "call": "POST /v1/verifications/export", "role": "Exporter jusqu’à 10 dossiers encore conservés, JSON et captures" }
+      ],
+      "fieldsLead": "Le corps de création est facultatif. Ces champs aident à retrouver le dossier et à préremplir le parcours.",
+      "fields": [
+        { "field": "external_id", "detail": "Votre référence interne. Conservée sur la fiche, et obligatoire plus tard pour l’enrôlement biométrique." },
+        { "field": "applicant.first_name", "detail": "Prénom déclaré, s’il est déjà connu." },
+        { "field": "applicant.last_name", "detail": "Nom déclaré, s’il est déjà connu." },
+        { "field": "applicant.email", "detail": "Adresse e-mail du client, si vous la transmettez." },
+        { "field": "metadata", "detail": "Objet libre, renvoyé tel quel sur la fiche." }
+      ],
+      "decisionLead": "Une fois le parcours terminé, la fiche porte la décision et ce qui la motive.",
+      "decisionFields": [
+        { "field": "status", "detail": "État du parcours. approved, declined, expired et cancelled sont terminaux." },
+        { "field": "decision", "detail": "approved ou declined, lorsque la décision est rendue." },
+        { "field": "decision_reasons", "detail": "Raisons stables de la décision, à conserver avec le dossier." },
+        { "field": "extracted_identity", "detail": "Champs lus sur la pièce, lorsque l’analyse a abouti." },
+        { "field": "hosted_url", "detail": "Lien à envoyer au client. Il expire au bout d’une heure." }
+      ],
+      "reviewLead": "Si le statut vaut review, votre équipe tranche. Le corps porte decision, approved ou declined.",
+      "reviewLabel": "Trancher un dossier en revue",
+      "listLead": "La liste accepte status, cursor et limit. limit vaut 20 par défaut, 100 au plus. La réponse porte items et next_cursor.",
+      "mediaLead": "kind vaut document, document_back ou selfie. La réponse porte une URL et expires_at. Cette URL est temporaire.",
+      "exportLead": "L’export prend ids, jusqu’à 10 identifiants. scope, s’il est présent, vaut partial. La réponse est une archive ZIP.",
+      "statusesLead": "Un statut terminal ne change plus. Les autres décrivent l’avancement du parcours.",
+      "statuses": [
+        { "status": "created", "meaning": "Le lien est émis, votre client ne l’a pas encore ouvert" },
+        { "status": "pending_consent", "meaning": "Le parcours est ouvert, le consentement n’est pas encore donné" },
+        { "status": "pending_applicant", "meaning": "Consentement donné, captures en cours" },
+        { "status": "document", "meaning": "Capture de la pièce en cours" },
+        { "status": "recapture_requested", "meaning": "Une capture doit être reprise" },
+        { "status": "selfie", "meaning": "Capture du visage en cours" },
+        { "status": "processing", "meaning": "Analyse en cours" },
+        { "status": "review", "meaning": "En attente d’un arbitrage de votre équipe" },
+        { "status": "approved", "meaning": "Décision favorable, statut terminal" },
+        { "status": "declined", "meaning": "Décision défavorable, raisons fournies, statut terminal" },
+        { "status": "expired", "meaning": "Le lien n’a pas été utilisé à temps, statut terminal" },
+        { "status": "cancelled", "meaning": "Vérification annulée, statut terminal" }
+      ],
+      "documentsLead": "Les pièces actuellement acceptées sont listées à part.",
+      "documentsLink": "Voir les pays et pièces supportées"
+    },
+    "biometric": {
+      "id": "biometrie",
+      "title": "Authentification biométrique",
+      "lead": "La session confirme que la personne présente est bien celle déjà vérifiée. Elle exige une intégration de production : ce service n’a pas de sandbox.",
+      "noticeTitle": "Pas de sandbox",
+      "noticeBody": "Une référence naît d’une vérification d’identité approuvée en production, avec votre référence client. Un visage ne s’ajoute pas à la main.",
+      "enrollTitle": "Enrôlement",
+      "enrollBody": "Après une identité approuvée, si l’enrôlement est actif et que external_id est présent, la référence est créée. Vous la lisez ensuite par cette référence, ou par son identifiant. La révoquer empêche toute nouvelle session. Un enrôlement vaut active ou revoked. S’il n’y a jamais eu de référence, la lecture par external_id répond absent.",
+      "sessionLead": "La création exige external_id, un enrôlement encore actif et Idempotency-Key. Sans référence, l’appel est refusé. Le lien expire au bout d’une heure, comme pour l’identité.",
+      "listLead": "La liste accepte status, external_id, cursor et limit. limit vaut 20 par défaut, 100 au plus. La réponse porte data et next_cursor.",
+      "mediaLead": "kind vaut selfie pour la capture de session, ou reference pour le visage de la vérification d’origine. La réponse porte une URL et expires_at.",
+      "requestLabel": "Créer une session",
+      "endpoints": [
+        { "call": "POST /v1/authentications", "role": "Créer une session et obtenir le lien hébergé" },
+        { "call": "GET /v1/authentications", "role": "Lister les sessions de l’intégration" },
+        { "call": "GET /v1/authentications/{id}", "role": "Lire une session et son issue" },
+        { "call": "POST /v1/authentications/{id}/cancel", "role": "Annuler une session encore ouverte" },
+        { "call": "POST /v1/authentications/{id}/review", "role": "Trancher une session en revue" },
+        { "call": "GET /v1/authentications/{id}/media/{kind}", "role": "Obtenir une URL temporaire vers le selfie de session ou la référence" },
+        { "call": "GET /v1/enrollments?external_id=", "role": "Retrouver l’enrôlement d’un client" },
+        { "call": "GET /v1/enrollments/{id}", "role": "Lire un enrôlement" },
+        { "call": "POST /v1/enrollments/{id}/revoke", "role": "Révoquer une référence encore active" }
+      ],
+      "statusesLead": "La fiche porte aussi reasons lorsque la session se clôt.",
+      "statuses": [
+        { "status": "created", "meaning": "Le lien est émis" },
+        { "status": "pending_consent", "meaning": "Le parcours est ouvert, le consentement n’est pas encore donné" },
+        { "status": "selfie", "meaning": "Capture du visage en cours" },
+        { "status": "recapture_requested", "meaning": "La capture du visage doit être reprise" },
+        { "status": "processing", "meaning": "Comparaison en cours" },
+        { "status": "review", "meaning": "En attente d’un arbitrage de votre équipe" },
+        { "status": "approved", "meaning": "La personne est reconnue, statut terminal" },
+        { "status": "declined", "meaning": "La session est refusée, raisons fournies, statut terminal" },
+        { "status": "failed", "meaning": "La session n’a pas pu aboutir, statut terminal" },
+        { "status": "expired", "meaning": "Le lien n’a pas été utilisé à temps, statut terminal" },
+        { "status": "cancelled", "meaning": "Session annulée, statut terminal" }
+      ]
+    },
+    "aml": {
+      "id": "criblage",
+      "title": "Criblage AML",
+      "lead": "Vous soumettez une personne. Le service renvoie une issue, les correspondances retenues et, pour chacune, les listes d’où elle vient. Seules les personnes physiques sont acceptées.",
+      "sandboxTitle": "Sandbox",
+      "sandboxBody": "La clé de test n’interroge aucune liste officielle. Elle compare le nom à des personnes fictives, pour brancher l’appel et lire les issues. Une clé live interroge les listes lorsque le criblage live est en service ; sinon l’appel répond engine_unavailable.",
+      "requestLabel": "Créer un criblage sandbox",
+      "responseLabel": "Réponse : une correspondance confirmée",
+      "casesLead": "Ces personnes fictives servent à rejouer les trois issues en sandbox.",
+      "cases": [
+        { "field": "Ivan Sanctionexample, 1971-04-12", "detail": "confirmed_match, sanction confirmée par le nom et la date" },
+        { "field": "Ivan Sanctionexample, sans date", "detail": "potential_match, le nom seul ne confirme pas" },
+        { "field": "Ivan Sanctionexample, 1999-01-01", "detail": "clear, l’année de naissance diverge" },
+        { "field": "Nora Potentialexample", "detail": "potential_match, personne politiquement exposée" },
+        { "field": "Leo Potentialexample, 2005-01-20", "detail": "potential_match, proche d’une personne exposée" },
+        { "field": "Mina Debarexample, 1990-06-01", "detail": "potential_match, exclusion d’un marché public" },
+        { "field": "Ada Clear, 1990-01-01", "detail": "clear" }
+      ],
+      "hitLead": "Chaque correspondance porte le score, les traits comparés, les listes d’origine et la qualification.",
+      "hitFields": [
+        { "field": "category, categories", "detail": "sanction, pep, rca, debarment ou crime, selon les catégories de votre politique." },
+        { "field": "score", "detail": "Score de correspondance, entre 0 et 1." },
+        { "field": "listed_name, matched_name, aliases", "detail": "Nom listé, nom rapproché et alias." },
+        { "field": "datasets", "detail": "Listes d’où vient la fiche. C’est la source à citer." },
+        { "field": "features", "detail": "Traits qui concordent ou divergent : nom, date, nationalité, numéro." },
+        { "field": "disposition", "detail": "unreviewed, true_positive ou false_positive." },
+        { "field": "prior_disposition", "detail": "Qualification déjà posée sur la même personne, lors d’un criblage antérieur." }
+      ],
+      "dispositionLead": "Votre analyste confirme ou écarte chaque correspondance. reason est obligatoire. note est facultative, 500 caractères au plus. L’issue du dossier est recalculée.",
+      "dispositions": [
+        { "field": "true_positive", "detail": "Motifs : same_person, listed_alias." },
+        { "field": "false_positive", "detail": "Motifs : different_person, date_of_birth_conflict, nationality_conflict, name_only." }
+      ],
+      "dispositionLabel": "Qualifier une correspondance",
+      "listLead": "La liste accepte status, outcome, external_id, cursor et limit. limit vaut 20 par défaut, 100 au plus. La réponse porte data et next_cursor.",
+      "statusesLead": "Le criblage est synchrone. completed porte une issue. failed signifie que la source n’a pas pu être lue : ce n’est jamais un clear.",
+      "statuses": [
+        { "status": "completed", "meaning": "Le criblage a abouti, l’issue est lisible" },
+        { "status": "failed", "meaning": "La consultation a échoué, aucune issue n’est inventée" }
+      ],
+      "endpoints": [
+        { "call": "POST /v1/screenings", "role": "Créer un criblage et recevoir le résultat" },
+        { "call": "GET /v1/screenings", "role": "Lister les criblages de l’intégration" },
+        { "call": "GET /v1/screenings/{id}", "role": "Lire un criblage et ses correspondances" },
+        { "call": "POST /v1/screenings/{id}/hits/{hitId}/disposition", "role": "Confirmer ou écarter une correspondance, avec un motif" }
+      ],
+      "outcomes": [
+        { "outcome": "clear", "meaning": "Aucune correspondance retenue, ou toutes écartées" },
+        { "outcome": "potential_match", "meaning": "Une fiche ressemble au nom soumis : un analyste doit regarder" },
+        { "outcome": "confirmed_match", "meaning": "Une sanction est confirmée par le nom et un second trait fort" }
+      ],
+      "fieldsLead": "first_name et last_name sont obligatoires. Plus l’identité est complète, plus le résultat est précis.",
+      "fields": [
+        { "field": "first_name, last_name", "detail": "Prénom et nom de la personne. Les deux sont requis." },
+        { "field": "middle_name", "detail": "Deuxième prénom, s’il est connu." },
+        { "field": "date_of_birth", "detail": "Date de naissance, au format AAAA-MM-JJ." },
+        { "field": "nationality", "detail": "Nationalité, pour comparer les traits." },
+        { "field": "country_of_residence", "detail": "Pays de résidence, conservé au dossier." },
+        { "field": "id_number", "detail": "Numéro de pièce, s’il est connu." },
+        { "field": "id_type", "detail": "passport, national_id ou other." },
+        { "field": "external_id", "detail": "Votre référence interne." },
+        { "field": "type", "detail": "person. Seules les personnes physiques sont acceptées." }
+      ]
+    },
+    "webhooks": {
+      "id": "notifications",
+      "title": "Notifications",
+      "lead": "Vous enregistrez une URL HTTPS sur l’intégration. Aujourd’hui, la notification publique porte sur la décision d’une vérification d’identité.",
+      "points": [
+        "L’événement envoyé est verification.completed.",
+        "Chaque livraison porte X-RecognizMe-Event et X-RecognizMe-Signature.",
+        "La signature a la forme t=…,v1=…. Elle est le HMAC SHA-256 de t.corps, avec le secret du webhook.",
+        "Le secret n’est montré qu’à la création ou à la rotation.",
+        "Répondez par un code 2xx. Sinon la livraison est retentée.",
+        "Pour l’authentification biométrique et le criblage, lisez le résultat par l’API.",
+        "Le corps d’enregistrement porte url, une adresse HTTPS de 2048 caractères au plus."
+      ],
+      "payloadLabel": "Corps d’une notification",
+      "verifyLead": "Vérifiez la signature avant de traiter l’événement.",
+      "verifyPoints": [
+        "Lisez le corps brut, sans le reformater.",
+        "Séparez t et v1 dans X-RecognizMe-Signature.",
+        "Calculez le HMAC SHA-256 de t.corps, avec le secret du webhook.",
+        "Comparez le résultat à v1. S’ils diffèrent, refusez la livraison."
+      ],
+      "endpoints": [
+        { "call": "PUT /v1/webhooks", "role": "Créer ou mettre à jour l’URL de notification" },
+        { "call": "GET /v1/webhooks", "role": "Lire l’URL et le préfixe du secret" },
+        { "call": "DELETE /v1/webhooks", "role": "Supprimer l’URL de notification" },
+        { "call": "POST /v1/webhooks/rotate", "role": "Régénérer le secret, affiché une seule fois" },
+        { "call": "POST /v1/webhooks/deliveries/{eventId}/retry", "role": "Relancer une livraison" }
+      ]
+    },
+    "errors": {
+      "id": "erreurs",
+      "title": "Erreurs",
+      "lead": "Les erreurs suivent une forme unique : un code stable, un message lisible, et l’identifiant de requête à nous transmettre en cas de doute.",
+      "points": [
+        "Une ressource d’une autre organisation renvoie 404, jamais 403.",
+        "Un corps invalide renvoie 400, avec le champ en cause lorsque c’est possible.",
+        "Une clé absente ou refusée renvoie 401.",
+        "details précise le champ en cause lorsque la validation échoue."
+      ],
+      "codesLead": "Quelques codes utiles à traiter dans votre intégration.",
+      "codes": [
+        { "field": "validation_error", "detail": "Corps, paramètre ou en-tête invalide. HTTP 400." },
+        { "field": "idempotency_key_conflict", "detail": "Même Idempotency-Key, corps différent." },
+        { "field": "no_enrollment", "detail": "Aucune référence active pour cet external_id." },
+        { "field": "engine_unavailable", "detail": "Le criblage live n’est pas en service." },
+        { "field": "insufficient_credit", "detail": "Le solde ne couvre pas l’appel live." },
+        { "field": "ssrf_denied", "detail": "L’URL de notification n’est pas autorisée." }
+      ],
+      "requestLabel": "Forme d’une erreur"
+    },
+    "reference": {
+      "id": "reference",
+      "title": "Référence",
+      "lead": "La spécification est servie par l’API. Elle suit donc la version que vous appelez.",
+      "schema": "Schéma OpenAPI",
+      "explorer": "Explorateur interactif"
+    }
   },
   "contact": {
     "metaTitle": "Contact",
@@ -1416,6 +1908,19 @@
       "requestTitle": "Obtenir la version signable",
       "requestBody": "Cette trame sert à préparer votre revue interne. Demandez-nous la version à signer, adaptée à votre périmètre."
     }
+  },
+  "supportedDocuments": {
+    "metaTitle": "Pays et pièces supportées",
+    "metaDescription": "Les pièces d’identité actuellement prises en charge par Recogniz-Me pour la vérification à distance.",
+    "title": "Pays et pièces supportées",
+    "lead": "Voici les pièces actuellement acceptées dans le parcours de vérification d’identité.",
+    "columns": { "country": "Pays", "document": "Pièce", "sides": "Faces" },
+    "rows": [
+      { "country": "Canada", "document": "Permis de conduire du Québec", "sides": "Recto et verso" },
+      { "country": "Canada", "document": "Carte de résident permanent", "sides": "Recto et verso" },
+      { "country": "Cameroun", "document": "Passeport", "sides": "Page d’identité" }
+    ],
+    "note": "Une pièce hors liste est refusée avec son motif, jamais devinée. Vous avez besoin d’une autre pièce ? Écrivez-nous."
   },
   "notFound": {
     "metaTitle": "Page introuvable",

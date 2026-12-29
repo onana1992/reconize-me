@@ -118,6 +118,7 @@ class LiveDecisionQcTest {
         assertEquals("fake", stored.getModelId());
         assertTrue(stored.getFieldsJson().contains("TREMBLAY"));
         assertTrue(stored.getScoresJson().contains("overallScore"));
+        assertTrue(stored.getTypographyJson().contains("\"valuesScore\":1.0"));
     }
 
     @TestConfiguration
