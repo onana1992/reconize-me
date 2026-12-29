@@ -62,13 +62,15 @@ class VisionAttemptsTest {
                         List.of())));
         assertTrue(prompt.contains("UNKNOWN"));
         assertTrue(prompt.contains("Do not choose the nearest entry."));
+        assertTrue(prompt.contains("For lastName and firstName, copy every printed word of that field, including a repeated word."));
         assertTrue(prompt.contains("QUEBEC_DRIVER_LICENSE"));
         assertTrue(prompt.contains("CAMEROON_NATIONAL_ID"));
         assertTrue(prompt.contains("2016"));
         assertTrue(prompt.contains("fields: expirationDate"));
         assertTrue(prompt.contains("title Permis de conduire"));
-        assertFalse(prompt.contains("Expire le"));
-        assertFalse(prompt.contains("Valide le"));
+        assertTrue(prompt.contains("Expire le"));
+        assertTrue(prompt.contains("Valide le"));
+        assertTrue(prompt.contains("reading: The left date after Valide le"));
         assertTrue(VisionPrompt.fromCatalog(List.of(), "BACK").contains("Capture side: BACK"));
     }
 
@@ -164,9 +166,10 @@ class VisionAttemptsTest {
 
         assertTrue(prompt.contains("three-line machine-readable zone"));
         assertTrue(prompt.contains("fields: documentNumber, expirationDate, mrz"));
-        assertFalse(prompt.contains("the PD number printed above the machine-readable zone"));
-        assertFalse(prompt.contains("positions 9-14"));
-        assertFalse(prompt.contains("later optional date"));
+        assertTrue(prompt.contains("the PD number printed above the machine-readable zone"));
+        assertTrue(prompt.contains("positions 9-14"));
+        assertTrue(prompt.contains("later optional date"));
+        assertTrue(prompt.contains("reading: Canada permanent resident card back."));
     }
 
     @Test

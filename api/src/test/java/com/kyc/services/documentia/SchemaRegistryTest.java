@@ -60,6 +60,15 @@ class SchemaRegistryTest {
                 .orElseThrow();
         assertFalse(schema.marks().isEmpty());
         assertTrue(schema.reading().contains("REPUBLIQUE DU CAMEROUN"));
+        assertTrue(schema.reading().contains("Copy every given name word from field 2, including a repeated given name."));
+        assertTrue(schema.fields().stream().anyMatch(field ->
+                "lastName".equals(field.name())
+                        && field.hint() != null
+                        && field.hint().contains("copy every printed word, including a repeated surname")));
+        assertTrue(schema.fields().stream().anyMatch(field ->
+                "firstName".equals(field.name())
+                        && field.hint() != null
+                        && field.hint().contains("copy every printed word, including a repeated given name")));
     }
 
     @Test

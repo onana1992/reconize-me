@@ -269,7 +269,7 @@ public class IdvDecisionEngine {
             if (issue == null || "REVIEW".equals(issue)) {
                 issue = "REJECT";
             }
-            reasons.add("MRZ_MISMATCH");
+            reasons.add(mrzReason(facts));
         }
         if (facts.missingRequired()) {
             issue = issue == null ? "REVIEW" : issue;
@@ -277,7 +277,7 @@ public class IdvDecisionEngine {
         }
         if (facts.mrzFailed() && !facts.mrzRefusal()) {
             issue = issue == null ? "REVIEW" : issue;
-            reasons.add("MRZ_MISMATCH");
+            reasons.add(mrzReason(facts));
         }
         if (facts.lowOcr()) {
             issue = issue == null ? "REVIEW" : issue;
@@ -323,7 +323,53 @@ public class IdvDecisionEngine {
             String band,
             boolean hasError,
             boolean hasWarning,
-            Map<String, Object> extractedIdentity) {}
+            Map<String, Object> extractedIdentity,
+            String mrzStatus) {
+
+        public VisionFacts(
+                boolean readable,
+                String captureReason,
+                boolean expired,
+                boolean unknown,
+                boolean wrongSide,
+                boolean missingRequired,
+                boolean mrzFailed,
+                boolean mrzRefusal,
+                boolean lowOcr,
+                boolean suspicious,
+                String band,
+                boolean hasError,
+                boolean hasWarning,
+                Map<String, Object> extractedIdentity) {
+            this(
+                    readable,
+                    captureReason,
+                    expired,
+                    unknown,
+                    wrongSide,
+                    missingRequired,
+                    mrzFailed,
+                    mrzRefusal,
+                    lowOcr,
+                    suspicious,
+                    band,
+                    hasError,
+                    hasWarning,
+                    extractedIdentity,
+                    null);
+        }
+    }
+
+    static String mrzReason(VisionFacts facts) {
+        if (facts == null || facts.mrzStatus() == null) {
+            return "MRZ_MISMATCH";
+        }
+        return switch (facts.mrzStatus()) {
+            case "UNAVAILABLE" -> "MRZ_UNREADABLE";
+            case "FAILED" -> "MRZ_CHECK_FAILED";
+            default -> "MRZ_MISMATCH";
+        };
+    }
 
     public record VisionVerdict(String issue, Result result) {}
 

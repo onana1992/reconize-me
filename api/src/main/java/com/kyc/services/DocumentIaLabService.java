@@ -469,7 +469,8 @@ public class DocumentIaLabService {
                 band,
                 facts.hasError(),
                 facts.hasWarning(),
-                facts.extractedIdentity());
+                facts.extractedIdentity(),
+                facts.mrzStatus());
     }
 
     private static DocumentDecision toDecision(IdvDecisionEngine.VisionVerdict verdict) {

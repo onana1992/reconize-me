@@ -96,6 +96,8 @@ public final class MrzEngine {
                             field.confidence(),
                             "MRZ".equals(field.source()) ? "MRZ" : "VISUAL_AND_MRZ",
                             field.validationStatus()));
+                } else if (namePrefix(field.field(), visual, mrzKey)) {
+                    fields.add(fromMrz(field, mrzKey));
                 } else if (td3) {
                     mismatch = true;
                     fields.add(fromMrz(field, mrzKey, "MISMATCH"));
@@ -382,6 +384,30 @@ public final class MrzEngine {
                 || "firstName".equals(field)
                 || "dateOfBirth".equals(field)
                 || "expirationDate".equals(field);
+    }
+
+    /**
+     * Un nom visuel qui reprend seulement le début du nom MRZ est une lecture incomplète.
+     * La bande aux chiffres valides fournit alors le nom entier.
+     */
+    private static boolean namePrefix(String field, String visual, String mrzKey) {
+        if (!"lastName".equals(field) && !"firstName".equals(field)) {
+            return false;
+        }
+        if (visual == null || mrzKey == null) {
+            return false;
+        }
+        String[] seen = visual.trim().split("\\s+");
+        String[] expected = mrzKey.trim().split("\\s+");
+        if (seen.length == 0 || seen.length >= expected.length || seen[0].isBlank()) {
+            return false;
+        }
+        for (int i = 0; i < seen.length; i++) {
+            if (!seen[i].equals(expected[i])) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static List<String> block(String text, int width, int count) {

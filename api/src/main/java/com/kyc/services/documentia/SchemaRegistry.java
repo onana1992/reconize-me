@@ -65,8 +65,8 @@ public class SchemaRegistry implements SchemaCatalog {
               "reading": "Canada permanent resident card front, issued by the Government of Canada. The printed title is Permanent Resident Card or Carte de résident permanent. Use CANADA_PERMANENT_RESIDENT only when that title is visible. A hospital card, a university card, a health card, or any other card is not this document.",
               "marks": ["title Permanent Resident Card or Carte de résident permanent", "issued by the Government of Canada"],
               "fields": [
-                {"name": "lastName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "surname on the Name/Nom line; it may contain two words"},
-                {"name": "firstName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "given names on the line under the surname"},
+                {"name": "lastName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "surname on the Name/Nom line; copy every printed word, including a repeated name"},
+                {"name": "firstName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "given names on the line under the surname; copy every printed word, including a repeated given name"},
                 {"name": "documentNumber", "type": "DOCUMENT_NUMBER", "required": true, "hint": "labeled ID No; this is not the PD number on the back"},
                 {"name": "dateOfBirth", "type": "DATE", "required": true, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd"], "hint": "labeled Date of birth; the card prints a bilingual date such as 09 APR /AVR 92; write yyyy-MM-dd, and a past year 92 is 1992"},
                 {"name": "expirationDate", "type": "DATE", "required": true, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd"], "hint": "labeled Expiry; write yyyy-MM-dd, and a year 30 is 2030"},
@@ -91,8 +91,8 @@ public class SchemaRegistry implements SchemaCatalog {
               "marks": ["three-line machine-readable zone", "PD number printed above that zone"],
               "fields": [
                 {"name": "documentNumber", "type": "DOCUMENT_NUMBER", "required": true, "hint": "the PD number printed above the machine-readable zone; do not use the front ID No"},
-                {"name": "lastName", "type": "NAME", "required": false, "normalizer": "ICAO_NAME", "hint": "every surname letter before <<, including a leading O. Write spaces, no <, and do not drop a letter that looked like 0"},
-                {"name": "firstName", "type": "NAME", "required": false, "normalizer": "ICAO_NAME", "hint": "given names after <<, written with spaces and with no < character"},
+                {"name": "lastName", "type": "NAME", "required": false, "normalizer": "ICAO_NAME", "hint": "every surname letter before <<, including a leading O. Write spaces, no <, and do not drop a letter that looked like 0. Copy every printed word, including a repeated name"},
+                {"name": "firstName", "type": "NAME", "required": false, "normalizer": "ICAO_NAME", "hint": "given names after <<, written with spaces and with no < character; copy every printed word, including a repeated given name"},
                 {"name": "dateOfBirth", "type": "DATE", "required": false, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd"], "hint": "birth date from the MRZ; write yyyy-MM-dd"},
                 {"name": "expirationDate", "type": "DATE", "required": false, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd"], "hint": "second MRZ line positions 9-14, counted from 1: year, month, day. Write yyyy-MM-dd. A year 30 is 2030. The day is positions 13-14, not the optional date later on the line"},
                 {"name": "sex", "type": "SEX", "required": false, "hint": "sex letter from the MRZ"},
@@ -118,12 +118,12 @@ public class SchemaRegistry implements SchemaCatalog {
               "side": "FRONT",
               "mrzFormat": "TD3",
               "issuingJurisdiction": "CMR",
-              "reading": "Cameroon passport data page, 2021 series. The title is REPUBLIQUE DU CAMEROUN / REPUBLIC OF CAMEROON. Type is PP and the country code box is CMR. The passport number is at the upper right. A chip symbol is at the upper right. The photo is on the left. Fields are numbered in French and English: 1 surname, 2 given names, 3 nationality, 4 date of birth, 5 sex, 6 place of birth, 7 date of issue, 8 date of expiry, 9 occupation, 10 height, 11 CAN, 12 place of issue. Printed dates use dots, such as 15.08.1990; write yyyy-MM-dd. The machine-readable zone is two lines of exactly 44 characters. The first line starts with P<CMR. Use CAMEROON_PASSPORT only when that title and the PP/CMR boxes are visible. Another country's passport is not this document.",
+              "reading": "Cameroon passport data page, 2021 series. The title is REPUBLIQUE DU CAMEROUN / REPUBLIC OF CAMEROON. Type is PP and the country code box is CMR. The passport number is at the upper right. A chip symbol is at the upper right. The photo is on the left. Fields are numbered in French and English: 1 surname, 2 given names, 3 nationality, 4 date of birth, 5 sex, 6 place of birth, 7 date of issue, 8 date of expiry, 9 occupation, 10 height, 11 CAN, 12 place of issue. Printed dates use dots, such as 15.08.1990; write yyyy-MM-dd. The machine-readable zone is two lines of exactly 44 characters. The first line starts with PPCMR. Copy every surname word from field 1, including a repeated surname. Copy every given name word from field 2, including a repeated given name. Use CAMEROON_PASSPORT only when that title and the PP/CMR boxes are visible. Another country's passport is not this document.",
               "marks": ["title REPUBLIQUE DU CAMEROUN / REPUBLIC OF CAMEROON", "type PP and country code CMR", "chip symbol at the upper right", "photo on the left", "two-line machine-readable zone"],
               "fields": [
                 {"name": "documentNumber", "type": "DOCUMENT_NUMBER", "required": true, "hint": "labeled No de passeport / Passport no. at the upper right; this is not the CAN"},
-                {"name": "lastName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "field 1, Nom / Surname; it may contain two words"},
-                {"name": "firstName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "field 2, Prénoms / Given names"},
+                {"name": "lastName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "field 1, Nom / Surname; copy every printed word, including a repeated surname"},
+                {"name": "firstName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "field 2, Prénoms / Given names; copy every printed word, including a repeated given name"},
                 {"name": "nationality", "type": "NATIONALITY", "required": true, "hint": "field 3, Nationalité / Nationality; write the alpha-3 CMR, not the adjective Camerounaise"},
                 {"name": "dateOfBirth", "type": "DATE", "required": true, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd", "dd.MM.yyyy"], "hint": "field 4, Date de naissance / Date of birth; the page prints dd.MM.yyyy; write yyyy-MM-dd"},
                 {"name": "sex", "type": "SEX", "required": true, "formats": ["M", "F"], "hint": "field 5, Sexe / Sex, the letter M or F"},
@@ -134,7 +134,7 @@ public class SchemaRegistry implements SchemaCatalog {
                 {"name": "height", "type": "STRING", "required": false, "hint": "field 10, Taille / Height, as printed, such as 1.80 m"},
                 {"name": "can", "type": "STRING", "required": false, "hint": "field 11, CAN, digits only; this is not the passport number"},
                 {"name": "placeOfIssue", "type": "STRING", "required": false, "hint": "field 12, Lieu de délivrance / Place of issue"},
-                {"name": "mrz", "type": "MRZ", "required": true, "hint": "two lines of exactly 44 characters, separated by a newline. The first line starts with P<CMR. Keep every < filler."}
+                {"name": "mrz", "type": "MRZ", "required": true, "hint": "two lines of exactly 44 characters, separated by a newline. The first line starts with PPCMR. Keep every < filler."}
               ],
               "rules": [
                 {"level": "L3", "code": "DOB_AFTER_ISSUE", "expression": "dateOfBirth > dateOfIssue", "severity": "ERROR"},
@@ -154,11 +154,11 @@ public class SchemaRegistry implements SchemaCatalog {
               "side": "FRONT",
               "mrzFormat": "NONE",
               "issuingJurisdiction": "QC",
-              "reading": "Quebec driver license front. The title is Permis de conduire, the Quebec wordmark is at the upper left, the photo is on the left, and a fleur-de-lis is on the right. The large number under the title is documentNumber. The surname is the line directly under that number. The given names are the next line. The date labeled Date de naissance (A-M-J) is dateOfBirth. On the bottom line, read left to right: the date after Valide le is dateOfIssue, the date after Expire le is expirationDate. These two dates are different. expirationDate is never the Valide le date. The footer about the yearly payment on the birthday is not a date field.",
+              "reading": "Quebec driver license front. The title is Permis de conduire, the Quebec wordmark is at the upper left, the photo is on the left, and a fleur-de-lis is on the right. The large number under the title is documentNumber. The surname is the line directly under that number. Copy every printed surname word, including a repeated name. The given names are the next line. Copy every printed given name word, including a repeated given name. The date labeled Date de naissance (A-M-J) is dateOfBirth. On the bottom line, read left to right: the date after Valide le is dateOfIssue, the date after Expire le is expirationDate. These two dates are different. expirationDate is never the Valide le date. The footer about the yearly payment on the birthday is not a date field.",
               "marks": ["title Permis de conduire", "Quebec wordmark at the upper left", "photo on the left, fleur-de-lis on the right"],
               "fields": [
-                {"name": "firstName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "given names on the line under the surname"},
-                {"name": "lastName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "surname on the line directly under the document number; it may contain two words"},
+                {"name": "firstName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "given names on the line under the surname; copy every printed word, including a repeated given name"},
+                {"name": "lastName", "type": "NAME", "required": true, "normalizer": "ICAO_NAME", "hint": "surname on the line directly under the document number; copy every printed word, including a repeated name"},
                 {"name": "dateOfBirth", "type": "DATE", "required": true, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd", "yyyy/MM/dd", "dd/MM/yyyy", "MM/dd/yyyy"], "hint": "date labeled Date de naissance (A-M-J); write yyyy-MM-dd"},
                 {"name": "documentNumber", "type": "DOCUMENT_NUMBER", "required": true, "hint": "large number under the title Permis de conduire"},
                 {"name": "dateOfIssue", "type": "DATE", "required": true, "normalizer": "ISO_DATE", "formats": ["yyyy-MM-dd", "yyyy/MM/dd", "dd/MM/yyyy", "MM/dd/yyyy"], "hint": "left date on the bottom line, the date after Valide le"},

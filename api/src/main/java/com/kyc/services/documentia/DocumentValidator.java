@@ -96,7 +96,8 @@ public final class DocumentValidator {
                 null,
                 hasError,
                 hasWarning,
-                identity);
+                identity,
+                mrz == null ? null : mrz.status());
         return new Prepared(List.copyOf(issues), List.copyOf(indicators), facts, project(edition, document, fields, expired, mrz));
     }
 
