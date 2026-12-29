@@ -6,14 +6,15 @@ import { SITE_URL } from "../lib/site-config";
 export const dynamic = "force-static";
 
 /*
- * Le sitemap ne porte que les pages servies : l'accueil, les trois produits
- * et la liste des pièces prises en charge.
+ * Le sitemap ne porte que les pages servies : l'accueil, les trois produits,
+ * la documentation et la liste des pièces prises en charge.
  */
 const SERVED = [
   "home",
   "identityVerification",
   "biometricAuthentication",
   "amlScreening",
+  "docs",
   "supportedDocuments",
 ] as const;
 

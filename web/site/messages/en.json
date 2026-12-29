@@ -1433,109 +1433,290 @@
   },
   "docs": {
     "metaTitle": "Documentation",
-    "metaDescription": "Getting started with the Recogniz-Me API: create an account, get a sandbox key, run a first verification and read the decision.",
+    "metaDescription": "Integrate Recogniz-Me: API keys, identity verification, biometric authentication, AML screening, notifications and errors.",
     "eyebrow": "Documentation",
-    "title": "Your first verification in three calls",
-    "lead": "This page is enough to integrate the hosted flow. The complete field reference lives in the OpenAPI specification.",
-    "heroNote": "The examples work as they are with a sandbox key.",
-    "requestLabel": "Create a verification",
-    "responseLabel": "Response: the link to send your customer",
-    "authEyebrow": "Authentication",
-    "authTitle": "One key, two environments",
-    "authBody": "Every request carries your key as a Bearer token. A key starting with ky_test_ works in the sandbox, a ky_live_ key on real data. That is the only difference between your two environments.",
-    "authPoints": [
-      "A key’s secret is shown once, when it is created.",
-      "A live key is refused if the balance does not cover a verification.",
-      "The console session cookie never authenticates the public API."
-    ],
-    "numerals": {
-      "quickstart": "01",
-      "endpoints": "02",
-      "statuses": "03"
-    },
-    "quickstartEyebrow": "Getting started",
-    "quickstartTitle": "Three calls, in order",
-    "quickstartLead": "An account, a creation, a read. Nothing else is needed for a first complete flow.",
-    "step1Title": "Get a sandbox key",
-    "step1Body": "Create an account: a sandbox key is issued once your email address is verified. The secret is shown only once. Put it in your secret manager, not in your code.",
-    "step2Title": "Create a verification",
-    "step2Body": "The response holds the verification identifier and the link to send your customer. The idempotency header protects your network retries: replaying the same call does not create a duplicate.",
-    "step3Title": "Read the decision",
-    "step3Body": "Poll the verification, or wait for the notification we will send to your endpoint. The status is terminal once it reads approved, rejected, expired or cancelled.",
-    "endpointsEyebrow": "API",
-    "endpointsTitle": "Endpoints",
-    "endpointsLead": "Four calls in the current scope. Media uploads go through signed URLs and the flow’s own routes, never through your key.",
-    "endpointsColumns": {
-      "endpoint": "Call",
-      "role": "Role"
-    },
-    "endpointsRows": [
-      {
-        "endpoint": "POST /v1/verifications",
-        "role": "Create a verification and get the flow link"
-      },
-      {
-        "endpoint": "GET /v1/verifications",
-        "role": "List your organisation’s verifications"
-      },
-      {
-        "endpoint": "GET /v1/verifications/{id}",
-        "role": "Read a verification and its status"
-      },
-      {
-        "endpoint": "POST /v1/verifications/{id}/cancel",
-        "role": "Cancel a verification your customer has not started yet"
-      }
-    ],
-    "statusesEyebrow": "Lifecycle",
-    "statusesTitle": "Statuses",
-    "statusesLead": "A terminal status never changes again. Everything else is transitional, and you can show it to your team as it is.",
-    "statusesColumns": {
+    "title": "Integrate Recogniz-Me",
+    "lead": "This page describes the calls needed to connect the three products. The complete field reference lives in the OpenAPI specification.",
+    "tocLabel": "On this page",
+    "openapiLink": "Open the OpenAPI specification",
+    "columns": {
+      "call": "Call",
+      "role": "Role",
       "status": "Status",
-      "meaning": "Meaning"
+      "meaning": "Meaning",
+      "outcome": "Outcome",
+      "field": "Field",
+      "detail": "Detail"
     },
-    "statusesRows": [
-      {
-        "status": "created",
-        "meaning": "The link is issued, your customer has not opened it yet"
-      },
-      {
-        "status": "pending_consent",
-        "meaning": "The flow is open, consent has not been given yet"
-      },
-      {
-        "status": "pending_applicant",
-        "meaning": "Consent given, captures under way"
-      },
-      {
-        "status": "processing",
-        "meaning": "Analysis under way"
-      },
-      {
-        "status": "approved",
-        "meaning": "Favourable decision, terminal status"
-      },
-      {
-        "status": "rejected",
-        "meaning": "Unfavourable decision, reasons provided, terminal status"
-      },
-      {
-        "status": "review",
-        "meaning": "Waiting for your team to decide"
-      },
-      {
-        "status": "expired",
-        "meaning": "The link was not used in time, terminal status"
-      }
-    ],
-    "errorsBody": "Errors follow a single shape: a stable code, a readable message, and the request identifier to pass on to us if in doubt. A resource belonging to another organisation returns 404, never 403.",
-    "openapiEyebrow": "Reference",
-    "openapiTitle": "The specification is served by the API",
-    "openapiBody": "It is therefore always in step with the version you are calling, unlike a documentation page copied out by hand.",
-    "openapiSchema": "OpenAPI schema",
-    "openapiExplorer": "Interactive explorer",
-    "closingTitle": "Ready to write the first call",
-    "closingBody": "Create your account to get the sandbox key, then come back and copy the command."
+    "heads": {
+      "create": "Create",
+      "fields": "Fields",
+      "calls": "Calls",
+      "list": "List",
+      "decision": "Decision",
+      "review": "Review",
+      "media": "Media",
+      "export": "Export",
+      "statuses": "Statuses",
+      "documents": "Accepted documents",
+      "session": "Session",
+      "cases": "Test cases",
+      "outcomes": "Outcomes",
+      "hits": "Matches",
+      "disposition": "Qualification",
+      "rules": "Rules",
+      "payload": "Body",
+      "verify": "Verify the signature",
+      "codes": "Codes"
+    },
+    "start": {
+      "id": "demarrer",
+      "title": "Getting started",
+      "lead": "An account, a key, a first call. The rest of the page covers each product.",
+      "steps": [
+        {
+          "title": "Get a key",
+          "body": "Create an account. A sandbox key is issued once your email address is verified. The secret is shown only once: put it in your secret manager, not in the code."
+        },
+        {
+          "title": "Create a resource",
+          "body": "Depending on the product, you create a verification, an authentication session or a screening. The first two return a hosted link to send your customer."
+        },
+        {
+          "title": "Read the result",
+          "body": "Poll the resource, or wait for the notification when the product sends one. A terminal status never changes again."
+        }
+      ]
+    },
+    "auth": {
+      "id": "authentification",
+      "title": "Authentication",
+      "lead": "Every request carries your key as a Bearer token. A ky_test_ key works in the sandbox. A ky_live_ key works on real data. Each product has its own integration, and therefore its own key.",
+      "points": [
+        "The console session cookie never authenticates the public API.",
+        "A live key is refused if the balance does not cover the billed call.",
+        "JSON bodies carry Content-Type: application/json.",
+        "The Idempotency-Key header protects your retries: replaying the same call, with the same body, does not create a duplicate.",
+        "The idempotency key is 8 to 64 printable characters. It remains valid for 24 hours.",
+        "Replaying the same key with a different body returns a conflict.",
+        "Creating a biometric session requires Idempotency-Key. For identity and screening, the header is optional."
+      ],
+      "requestLabel": "Authentication header"
+    },
+    "identity": {
+      "id": "identite",
+      "title": "Identity verification",
+      "lead": "You create a verification, send the link to your customer, then read the decision. The link expires after one hour.",
+      "requestLabel": "Create a verification",
+      "responseLabel": "Response: the link to send",
+      "endpointsLead": "Media is read through a short-lived signed URL. Your customer never uploads captures with your key.",
+      "endpoints": [
+        { "call": "POST /v1/verifications", "role": "Create a verification and get the flow link" },
+        { "call": "GET /v1/verifications", "role": "List the integration’s verifications" },
+        { "call": "GET /v1/verifications/{id}", "role": "Read a verification, its status and its decision" },
+        { "call": "POST /v1/verifications/{id}/cancel", "role": "Cancel a verification that is still open" },
+        { "call": "POST /v1/verifications/{id}/review", "role": "Approve or decline a record in review" },
+        { "call": "GET /v1/verifications/{id}/media/{kind}", "role": "Get a temporary URL to an accepted capture" },
+        { "call": "POST /v1/verifications/export", "role": "Export up to 10 dossiers still retained, JSON and captures" }
+      ],
+      "fieldsLead": "The create body is optional. These fields help you find the record and prefill the flow.",
+      "fields": [
+        { "field": "external_id", "detail": "Your internal reference. Kept on the record, and required later for biometric enrollment." },
+        { "field": "applicant.first_name", "detail": "Declared first name, if already known." },
+        { "field": "applicant.last_name", "detail": "Declared last name, if already known." },
+        { "field": "applicant.email", "detail": "The customer’s email address, if you send it." },
+        { "field": "metadata", "detail": "A free-form object, returned as-is on the record." }
+      ],
+      "decisionLead": "Once the flow is finished, the record carries the decision and what motivates it.",
+      "decisionFields": [
+        { "field": "status", "detail": "State of the flow. approved, declined, expired and cancelled are terminal." },
+        { "field": "decision", "detail": "approved or declined, once the decision is issued." },
+        { "field": "decision_reasons", "detail": "Stable reasons for the decision, to keep with the record." },
+        { "field": "extracted_identity", "detail": "Fields read from the document, when analysis succeeded." },
+        { "field": "hosted_url", "detail": "Link to send to the customer. It expires after one hour." }
+      ],
+      "reviewLead": "If the status is review, your team decides. The body carries decision, approved or declined.",
+      "reviewLabel": "Decide a record in review",
+      "listLead": "The list accepts status, cursor and limit. limit defaults to 20, and is 100 at most. The response carries items and next_cursor.",
+      "mediaLead": "kind is document, document_back or selfie. The response carries a URL and expires_at. That URL is temporary.",
+      "exportLead": "The export takes ids, up to 10 identifiers. scope, if present, is partial. The response is a ZIP archive.",
+      "statusesLead": "A terminal status never changes again. The others describe progress through the flow.",
+      "statuses": [
+        { "status": "created", "meaning": "The link is issued, your customer has not opened it yet" },
+        { "status": "pending_consent", "meaning": "The flow is open, consent has not been given yet" },
+        { "status": "pending_applicant", "meaning": "Consent given, captures under way" },
+        { "status": "document", "meaning": "Document capture under way" },
+        { "status": "recapture_requested", "meaning": "A capture must be taken again" },
+        { "status": "selfie", "meaning": "Face capture under way" },
+        { "status": "processing", "meaning": "Analysis under way" },
+        { "status": "review", "meaning": "Waiting for your team to decide" },
+        { "status": "approved", "meaning": "Favourable decision, terminal status" },
+        { "status": "declined", "meaning": "Unfavourable decision, reasons provided, terminal status" },
+        { "status": "expired", "meaning": "The link was not used in time, terminal status" },
+        { "status": "cancelled", "meaning": "Verification cancelled, terminal status" }
+      ],
+      "documentsLead": "The documents currently accepted are listed separately.",
+      "documentsLink": "See supported countries and documents"
+    },
+    "biometric": {
+      "id": "biometrie",
+      "title": "Biometric authentication",
+      "lead": "The session confirms that the person present is the one already verified. It requires a production integration: this service has no sandbox.",
+      "noticeTitle": "No sandbox",
+      "noticeBody": "A reference is born from an identity verification approved in production, with your customer reference. A face cannot be added by hand.",
+      "enrollTitle": "Enrollment",
+      "enrollBody": "After an approved identity, if enrollment is on and external_id is present, the reference is created. You then read it by that reference, or by its identifier. Revoking it blocks any new session. An enrollment is active or revoked. If there has never been a reference, the lookup by external_id returns absent.",
+      "sessionLead": "Creation requires external_id, an enrollment that is still active, and Idempotency-Key. Without a reference, the call is refused. The link expires after one hour, as for identity.",
+      "listLead": "The list accepts status, external_id, cursor and limit. limit defaults to 20, and is 100 at most. The response carries data and next_cursor.",
+      "mediaLead": "kind is selfie for the session capture, or reference for the face from the original verification. The response carries a URL and expires_at.",
+      "requestLabel": "Create a session",
+      "endpoints": [
+        { "call": "POST /v1/authentications", "role": "Create a session and get the hosted link" },
+        { "call": "GET /v1/authentications", "role": "List the integration’s sessions" },
+        { "call": "GET /v1/authentications/{id}", "role": "Read a session and its outcome" },
+        { "call": "POST /v1/authentications/{id}/cancel", "role": "Cancel a session that is still open" },
+        { "call": "POST /v1/authentications/{id}/review", "role": "Decide a session in review" },
+        { "call": "GET /v1/authentications/{id}/media/{kind}", "role": "Get a temporary URL to the session selfie or the reference" },
+        { "call": "GET /v1/enrollments?external_id=", "role": "Find a customer’s enrollment" },
+        { "call": "GET /v1/enrollments/{id}", "role": "Read an enrollment" },
+        { "call": "POST /v1/enrollments/{id}/revoke", "role": "Revoke a reference that is still active" }
+      ],
+      "statusesLead": "The record also carries reasons when the session closes.",
+      "statuses": [
+        { "status": "created", "meaning": "The link is issued" },
+        { "status": "pending_consent", "meaning": "The flow is open, consent has not been given yet" },
+        { "status": "selfie", "meaning": "Face capture under way" },
+        { "status": "recapture_requested", "meaning": "The face capture must be taken again" },
+        { "status": "processing", "meaning": "Comparison under way" },
+        { "status": "review", "meaning": "Waiting for your team to decide" },
+        { "status": "approved", "meaning": "The person is recognised, terminal status" },
+        { "status": "declined", "meaning": "The session is declined, reasons provided, terminal status" },
+        { "status": "failed", "meaning": "The session could not complete, terminal status" },
+        { "status": "expired", "meaning": "The link was not used in time, terminal status" },
+        { "status": "cancelled", "meaning": "Session cancelled, terminal status" }
+      ]
+    },
+    "aml": {
+      "id": "criblage",
+      "title": "AML screening",
+      "lead": "You submit a person. The service returns an outcome, the matches kept and, for each one, the lists it comes from. Only natural persons are accepted.",
+      "sandboxTitle": "Sandbox",
+      "sandboxBody": "The test key does not query any official list. It compares the name with fictitious people, so you can connect the call and read the outcomes. A live key queries the lists when live screening is in service; otherwise the call returns engine_unavailable.",
+      "requestLabel": "Create a sandbox screening",
+      "responseLabel": "Response: a confirmed match",
+      "casesLead": "These fictitious people let you replay the three outcomes in the sandbox.",
+      "cases": [
+        { "field": "Ivan Sanctionexample, 1971-04-12", "detail": "confirmed_match, sanction confirmed by the name and the date" },
+        { "field": "Ivan Sanctionexample, no date", "detail": "potential_match, the name alone does not confirm" },
+        { "field": "Ivan Sanctionexample, 1999-01-01", "detail": "clear, the year of birth diverges" },
+        { "field": "Nora Potentialexample", "detail": "potential_match, politically exposed person" },
+        { "field": "Leo Potentialexample, 2005-01-20", "detail": "potential_match, relative of an exposed person" },
+        { "field": "Mina Debarexample, 1990-06-01", "detail": "potential_match, public-procurement exclusion" },
+        { "field": "Ada Clear, 1990-01-01", "detail": "clear" }
+      ],
+      "hitLead": "Each match carries the score, the compared traits, the source lists and the qualification.",
+      "hitFields": [
+        { "field": "category, categories", "detail": "sanction, pep, rca, debarment or crime, according to your policy categories." },
+        { "field": "score", "detail": "Match score, between 0 and 1." },
+        { "field": "listed_name, matched_name, aliases", "detail": "Listed name, matched name and aliases." },
+        { "field": "datasets", "detail": "Lists the record comes from. That is the source to cite." },
+        { "field": "features", "detail": "Traits that agree or diverge: name, date, nationality, number." },
+        { "field": "disposition", "detail": "unreviewed, true_positive or false_positive." },
+        { "field": "prior_disposition", "detail": "Qualification already set on the same person, in an earlier screening." }
+      ],
+      "dispositionLead": "Your analyst confirms or dismisses each match. reason is required. note is optional, 500 characters at most. The record outcome is recomputed.",
+      "dispositions": [
+        { "field": "true_positive", "detail": "Reasons: same_person, listed_alias." },
+        { "field": "false_positive", "detail": "Reasons: different_person, date_of_birth_conflict, nationality_conflict, name_only." }
+      ],
+      "dispositionLabel": "Qualify a match",
+      "listLead": "The list accepts status, outcome, external_id, cursor and limit. limit defaults to 20, and is 100 at most. The response carries data and next_cursor.",
+      "statusesLead": "Screening is synchronous. completed carries an outcome. failed means the source could not be read: it is never a clear.",
+      "statuses": [
+        { "status": "completed", "meaning": "Screening succeeded, the outcome is readable" },
+        { "status": "failed", "meaning": "The lookup failed, no outcome is invented" }
+      ],
+      "endpoints": [
+        { "call": "POST /v1/screenings", "role": "Create a screening and receive the result" },
+        { "call": "GET /v1/screenings", "role": "List the integration’s screenings" },
+        { "call": "GET /v1/screenings/{id}", "role": "Read a screening and its matches" },
+        { "call": "POST /v1/screenings/{id}/hits/{hitId}/disposition", "role": "Confirm or dismiss a match, with a reason" }
+      ],
+      "outcomes": [
+        { "outcome": "clear", "meaning": "No match kept, or every match dismissed" },
+        { "outcome": "potential_match", "meaning": "A record resembles the submitted name: an analyst must look" },
+        { "outcome": "confirmed_match", "meaning": "A sanction is confirmed by the name and a second strong trait" }
+      ],
+      "fieldsLead": "first_name and last_name are required. The more complete the identity, the more precise the result.",
+      "fields": [
+        { "field": "first_name, last_name", "detail": "The person’s first name and last name. Both are required." },
+        { "field": "middle_name", "detail": "Middle name, if known." },
+        { "field": "date_of_birth", "detail": "Date of birth, in YYYY-MM-DD form." },
+        { "field": "nationality", "detail": "Nationality, used to compare traits." },
+        { "field": "country_of_residence", "detail": "Country of residence, kept on the record." },
+        { "field": "id_number", "detail": "Document number, if known." },
+        { "field": "id_type", "detail": "passport, national_id or other." },
+        { "field": "external_id", "detail": "Your internal reference." },
+        { "field": "type", "detail": "person. Only natural persons are accepted." }
+      ]
+    },
+    "webhooks": {
+      "id": "notifications",
+      "title": "Notifications",
+      "lead": "You register an HTTPS URL on the integration. Today, the public notification covers the decision of an identity verification.",
+      "points": [
+        "The event sent is verification.completed.",
+        "Every delivery carries X-RecognizMe-Event and X-RecognizMe-Signature.",
+        "The signature has the form t=…,v1=…. It is the HMAC SHA-256 of t.body, with the webhook secret.",
+        "The secret is shown only at creation or rotation.",
+        "Reply with a 2xx code. Otherwise the delivery is retried.",
+        "For biometric authentication and screening, read the result through the API.",
+        "The registration body carries url, an HTTPS address of 2048 characters at most."
+      ],
+      "payloadLabel": "Body of a notification",
+      "verifyLead": "Verify the signature before you process the event.",
+      "verifyPoints": [
+        "Read the raw body, without reformatting it.",
+        "Split t and v1 in X-RecognizMe-Signature.",
+        "Compute the HMAC SHA-256 of t.body, with the webhook secret.",
+        "Compare the result with v1. If they differ, refuse the delivery."
+      ],
+      "endpoints": [
+        { "call": "PUT /v1/webhooks", "role": "Create or update the notification URL" },
+        { "call": "GET /v1/webhooks", "role": "Read the URL and the secret prefix" },
+        { "call": "DELETE /v1/webhooks", "role": "Delete the notification URL" },
+        { "call": "POST /v1/webhooks/rotate", "role": "Regenerate the secret, shown only once" },
+        { "call": "POST /v1/webhooks/deliveries/{eventId}/retry", "role": "Retry a delivery" }
+      ]
+    },
+    "errors": {
+      "id": "erreurs",
+      "title": "Errors",
+      "lead": "Errors follow a single shape: a stable code, a readable message, and the request identifier to pass on to us if in doubt.",
+      "points": [
+        "A resource belonging to another organisation returns 404, never 403.",
+        "An invalid body returns 400, with the field concerned when that is possible.",
+        "A missing or refused key returns 401.",
+        "details names the field concerned when validation fails."
+      ],
+      "codesLead": "A few codes worth handling in your integration.",
+      "codes": [
+        { "field": "validation_error", "detail": "Invalid body, parameter or header. HTTP 400." },
+        { "field": "idempotency_key_conflict", "detail": "Same Idempotency-Key, different body." },
+        { "field": "no_enrollment", "detail": "No active reference for this external_id." },
+        { "field": "engine_unavailable", "detail": "Live screening is not in service." },
+        { "field": "insufficient_credit", "detail": "The balance does not cover the live call." },
+        { "field": "ssrf_denied", "detail": "The notification URL is not allowed." }
+      ],
+      "requestLabel": "Shape of an error"
+    },
+    "reference": {
+      "id": "reference",
+      "title": "Reference",
+      "lead": "The specification is served by the API. It therefore follows the version you are calling.",
+      "schema": "OpenAPI schema",
+      "explorer": "Interactive explorer"
+    }
   },
   "contact": {
     "metaTitle": "Contact",

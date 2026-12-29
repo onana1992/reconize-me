@@ -18,8 +18,8 @@ import { Reveal } from "./reveal";
  * des dictionnaires. Chaque affirmation y décrit un comportement de l'API :
  * une promesse qui n'a pas de code derrière elle n'a pas sa place ici.
  *
- * Le second bouton ouvre un courriel, et non `/contact` ou `/docs` : ces pages
- * ne sont pas servies.
+ * Le second bouton ouvre un courriel, et non `/contact` : cette page
+ * n’est pas servie.
  */
 
 /** `capture` ne sert qu'à l'ouverture propre à la vérification d'identité. */

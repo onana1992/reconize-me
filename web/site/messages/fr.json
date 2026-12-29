@@ -1433,109 +1433,290 @@
   },
   "docs": {
     "metaTitle": "Documentation",
-    "metaDescription": "Démarrer avec l’API Recogniz-Me : créer un compte, obtenir une clé sandbox, lancer une première vérification et lire la décision.",
+    "metaDescription": "Intégrer Recogniz-Me : clés d’API, vérification d’identité, authentification biométrique, criblage AML, notifications et erreurs.",
     "eyebrow": "Documentation",
-    "title": "Première vérification en trois appels",
-    "lead": "Cette page suffit à intégrer le parcours hébergé. La référence complète des champs vit dans la spécification OpenAPI.",
-    "heroNote": "Les exemples fonctionnent tels quels avec une clé sandbox.",
-    "requestLabel": "Créer une vérification",
-    "responseLabel": "Réponse : le lien à envoyer à votre client",
-    "authEyebrow": "Authentification",
-    "authTitle": "Une clé, deux environnements",
-    "authBody": "Toutes les requêtes portent votre clé en jeton Bearer. Une clé commençant par ky_test_ travaille en sandbox, une clé ky_live_ sur des données réelles. C’est la seule différence entre vos deux environnements.",
-    "authPoints": [
-      "Le secret d’une clé n’est affiché qu’une fois, à sa création.",
-      "Une clé live est refusée si le solde ne couvre pas une vérification.",
-      "Le cookie de session de la console n’authentifie jamais l’API publique."
-    ],
-    "numerals": {
-      "quickstart": "01",
-      "endpoints": "02",
-      "statuses": "03"
-    },
-    "quickstartEyebrow": "Démarrage",
-    "quickstartTitle": "Trois appels, dans l’ordre",
-    "quickstartLead": "Un compte, une création, une lecture. Rien d’autre n’est nécessaire pour un premier parcours complet.",
-    "step1Title": "Obtenir une clé sandbox",
-    "step1Body": "Créez un compte : une clé sandbox est émise à la vérification de votre adresse e-mail. Le secret n’est affiché qu’une fois. Mettez-le dans votre gestionnaire de secrets, pas dans votre code.",
-    "step2Title": "Créer une vérification",
-    "step2Body": "La réponse contient l’identifiant de la vérification et le lien à envoyer à votre client. L’en-tête d’idempotence protège vos reprises réseau : rejouer le même appel ne crée pas de doublon.",
-    "step3Title": "Lire la décision",
-    "step3Body": "Interrogez la vérification, ou attendez la notification que nous enverrons à votre point d’entrée. Le statut est terminal quand il vaut approuvée, refusée, expirée ou annulée.",
-    "endpointsEyebrow": "API",
-    "endpointsTitle": "Points d’entrée",
-    "endpointsLead": "Quatre appels au périmètre actuel. Les envois de médias passent par des URL signées et par les routes du parcours, jamais par votre clé.",
-    "endpointsColumns": {
-      "endpoint": "Appel",
-      "role": "Rôle"
-    },
-    "endpointsRows": [
-      {
-        "endpoint": "POST /v1/verifications",
-        "role": "Créer une vérification et obtenir le lien du parcours"
-      },
-      {
-        "endpoint": "GET /v1/verifications",
-        "role": "Lister les vérifications de votre organisation"
-      },
-      {
-        "endpoint": "GET /v1/verifications/{id}",
-        "role": "Lire une vérification et son statut"
-      },
-      {
-        "endpoint": "POST /v1/verifications/{id}/cancel",
-        "role": "Annuler une vérification que le client n’a pas encore commencée"
-      }
-    ],
-    "statusesEyebrow": "Cycle de vie",
-    "statusesTitle": "Statuts",
-    "statusesLead": "Un statut terminal ne change plus. Tout le reste est transitoire, et vous pouvez l’afficher tel quel à votre équipe.",
-    "statusesColumns": {
+    "title": "Intégrer Recogniz-Me",
+    "lead": "Cette page décrit les appels utiles pour brancher les trois produits. La référence complète des champs vit dans la spécification OpenAPI.",
+    "tocLabel": "Sur cette page",
+    "openapiLink": "Ouvrir la spécification OpenAPI",
+    "columns": {
+      "call": "Appel",
+      "role": "Rôle",
       "status": "Statut",
-      "meaning": "Signification"
+      "meaning": "Signification",
+      "outcome": "Issue",
+      "field": "Champ",
+      "detail": "Détail"
     },
-    "statusesRows": [
-      {
-        "status": "created",
-        "meaning": "Le lien est émis, votre client ne l’a pas encore ouvert"
-      },
-      {
-        "status": "pending_consent",
-        "meaning": "Le parcours est ouvert, le consentement n’est pas encore donné"
-      },
-      {
-        "status": "pending_applicant",
-        "meaning": "Consentement donné, captures en cours"
-      },
-      {
-        "status": "processing",
-        "meaning": "Analyse en cours"
-      },
-      {
-        "status": "approved",
-        "meaning": "Décision favorable, statut terminal"
-      },
-      {
-        "status": "rejected",
-        "meaning": "Décision défavorable, raisons fournies, statut terminal"
-      },
-      {
-        "status": "review",
-        "meaning": "En attente d’un arbitrage de votre équipe"
-      },
-      {
-        "status": "expired",
-        "meaning": "Le lien n’a pas été utilisé à temps, statut terminal"
-      }
-    ],
-    "errorsBody": "Les erreurs suivent une forme unique : un code stable, un message lisible, et l’identifiant de requête à nous transmettre en cas de doute. Une ressource appartenant à une autre organisation renvoie 404, jamais 403.",
-    "openapiEyebrow": "Référence",
-    "openapiTitle": "La spécification est servie par l’API",
-    "openapiBody": "Elle est donc toujours à jour par rapport à la version que vous appelez, contrairement à une page de documentation recopiée à la main.",
-    "openapiSchema": "Schéma OpenAPI",
-    "openapiExplorer": "Explorateur interactif",
-    "closingTitle": "Prêt à écrire le premier appel",
-    "closingBody": "Créez votre compte pour obtenir la clé sandbox, puis revenez copier la commande."
+    "heads": {
+      "create": "Créer",
+      "fields": "Champs",
+      "calls": "Appels",
+      "list": "Liste",
+      "decision": "Décision",
+      "review": "Revue",
+      "media": "Médias",
+      "export": "Export",
+      "statuses": "Statuts",
+      "documents": "Pièces acceptées",
+      "session": "Session",
+      "cases": "Cas d’essai",
+      "outcomes": "Issues",
+      "hits": "Correspondances",
+      "disposition": "Qualification",
+      "rules": "Règles",
+      "payload": "Corps",
+      "verify": "Vérifier la signature",
+      "codes": "Codes"
+    },
+    "start": {
+      "id": "demarrer",
+      "title": "Démarrer",
+      "lead": "Un compte, une clé, un premier appel. Le reste de la page détaille chaque produit.",
+      "steps": [
+        {
+          "title": "Obtenir une clé",
+          "body": "Créez un compte. Une clé sandbox est émise dès que votre adresse e-mail est vérifiée. Le secret n’est affiché qu’une fois : placez-le dans votre gestionnaire de secrets, pas dans le code."
+        },
+        {
+          "title": "Créer une ressource",
+          "body": "Selon le produit, vous créez une vérification, une session d’authentification ou un criblage. Les deux premiers renvoient un lien hébergé à transmettre à votre client."
+        },
+        {
+          "title": "Lire le résultat",
+          "body": "Interrogez la ressource, ou attendez la notification lorsque le produit en émet une. Un statut terminal ne change plus."
+        }
+      ]
+    },
+    "auth": {
+      "id": "authentification",
+      "title": "Authentification",
+      "lead": "Toutes les requêtes portent votre clé en jeton Bearer. Une clé ky_test_ travaille en sandbox. Une clé ky_live_ travaille sur des données réelles. Chaque produit a sa propre intégration, donc sa propre clé.",
+      "points": [
+        "Le cookie de session de la console n’authentifie jamais l’API publique.",
+        "Une clé live est refusée si le solde ne couvre pas l’appel facturé.",
+        "Les corps JSON portent Content-Type: application/json.",
+        "L’en-tête Idempotency-Key protège vos reprises : rejouer le même appel, avec le même corps, ne crée pas de doublon.",
+        "La clé d’idempotence fait 8 à 64 caractères imprimables. Elle reste valable 24 heures.",
+        "Rejouer la même clé avec un corps différent renvoie un conflit.",
+        "Créer une session biométrique exige Idempotency-Key. Pour l’identité et le criblage, l’en-tête est facultatif."
+      ],
+      "requestLabel": "En-tête d’authentification"
+    },
+    "identity": {
+      "id": "identite",
+      "title": "Vérification d’identité",
+      "lead": "Vous créez une vérification, vous envoyez le lien à votre client, puis vous lisez la décision. Le lien expire au bout d’une heure.",
+      "requestLabel": "Créer une vérification",
+      "responseLabel": "Réponse : le lien à envoyer",
+      "endpointsLead": "Les médias se lisent par une URL signée de courte durée. Votre client n’envoie jamais ses captures avec votre clé.",
+      "endpoints": [
+        { "call": "POST /v1/verifications", "role": "Créer une vérification et obtenir le lien du parcours" },
+        { "call": "GET /v1/verifications", "role": "Lister les vérifications de l’intégration" },
+        { "call": "GET /v1/verifications/{id}", "role": "Lire une vérification, son statut et sa décision" },
+        { "call": "POST /v1/verifications/{id}/cancel", "role": "Annuler une vérification encore ouverte" },
+        { "call": "POST /v1/verifications/{id}/review", "role": "Approuver ou refuser un dossier en revue" },
+        { "call": "GET /v1/verifications/{id}/media/{kind}", "role": "Obtenir une URL temporaire vers une capture acceptée" },
+        { "call": "POST /v1/verifications/export", "role": "Exporter jusqu’à 10 dossiers encore conservés, JSON et captures" }
+      ],
+      "fieldsLead": "Le corps de création est facultatif. Ces champs aident à retrouver le dossier et à préremplir le parcours.",
+      "fields": [
+        { "field": "external_id", "detail": "Votre référence interne. Conservée sur la fiche, et obligatoire plus tard pour l’enrôlement biométrique." },
+        { "field": "applicant.first_name", "detail": "Prénom déclaré, s’il est déjà connu." },
+        { "field": "applicant.last_name", "detail": "Nom déclaré, s’il est déjà connu." },
+        { "field": "applicant.email", "detail": "Adresse e-mail du client, si vous la transmettez." },
+        { "field": "metadata", "detail": "Objet libre, renvoyé tel quel sur la fiche." }
+      ],
+      "decisionLead": "Une fois le parcours terminé, la fiche porte la décision et ce qui la motive.",
+      "decisionFields": [
+        { "field": "status", "detail": "État du parcours. approved, declined, expired et cancelled sont terminaux." },
+        { "field": "decision", "detail": "approved ou declined, lorsque la décision est rendue." },
+        { "field": "decision_reasons", "detail": "Raisons stables de la décision, à conserver avec le dossier." },
+        { "field": "extracted_identity", "detail": "Champs lus sur la pièce, lorsque l’analyse a abouti." },
+        { "field": "hosted_url", "detail": "Lien à envoyer au client. Il expire au bout d’une heure." }
+      ],
+      "reviewLead": "Si le statut vaut review, votre équipe tranche. Le corps porte decision, approved ou declined.",
+      "reviewLabel": "Trancher un dossier en revue",
+      "listLead": "La liste accepte status, cursor et limit. limit vaut 20 par défaut, 100 au plus. La réponse porte items et next_cursor.",
+      "mediaLead": "kind vaut document, document_back ou selfie. La réponse porte une URL et expires_at. Cette URL est temporaire.",
+      "exportLead": "L’export prend ids, jusqu’à 10 identifiants. scope, s’il est présent, vaut partial. La réponse est une archive ZIP.",
+      "statusesLead": "Un statut terminal ne change plus. Les autres décrivent l’avancement du parcours.",
+      "statuses": [
+        { "status": "created", "meaning": "Le lien est émis, votre client ne l’a pas encore ouvert" },
+        { "status": "pending_consent", "meaning": "Le parcours est ouvert, le consentement n’est pas encore donné" },
+        { "status": "pending_applicant", "meaning": "Consentement donné, captures en cours" },
+        { "status": "document", "meaning": "Capture de la pièce en cours" },
+        { "status": "recapture_requested", "meaning": "Une capture doit être reprise" },
+        { "status": "selfie", "meaning": "Capture du visage en cours" },
+        { "status": "processing", "meaning": "Analyse en cours" },
+        { "status": "review", "meaning": "En attente d’un arbitrage de votre équipe" },
+        { "status": "approved", "meaning": "Décision favorable, statut terminal" },
+        { "status": "declined", "meaning": "Décision défavorable, raisons fournies, statut terminal" },
+        { "status": "expired", "meaning": "Le lien n’a pas été utilisé à temps, statut terminal" },
+        { "status": "cancelled", "meaning": "Vérification annulée, statut terminal" }
+      ],
+      "documentsLead": "Les pièces actuellement acceptées sont listées à part.",
+      "documentsLink": "Voir les pays et pièces supportées"
+    },
+    "biometric": {
+      "id": "biometrie",
+      "title": "Authentification biométrique",
+      "lead": "La session confirme que la personne présente est bien celle déjà vérifiée. Elle exige une intégration de production : ce service n’a pas de sandbox.",
+      "noticeTitle": "Pas de sandbox",
+      "noticeBody": "Une référence naît d’une vérification d’identité approuvée en production, avec votre référence client. Un visage ne s’ajoute pas à la main.",
+      "enrollTitle": "Enrôlement",
+      "enrollBody": "Après une identité approuvée, si l’enrôlement est actif et que external_id est présent, la référence est créée. Vous la lisez ensuite par cette référence, ou par son identifiant. La révoquer empêche toute nouvelle session. Un enrôlement vaut active ou revoked. S’il n’y a jamais eu de référence, la lecture par external_id répond absent.",
+      "sessionLead": "La création exige external_id, un enrôlement encore actif et Idempotency-Key. Sans référence, l’appel est refusé. Le lien expire au bout d’une heure, comme pour l’identité.",
+      "listLead": "La liste accepte status, external_id, cursor et limit. limit vaut 20 par défaut, 100 au plus. La réponse porte data et next_cursor.",
+      "mediaLead": "kind vaut selfie pour la capture de session, ou reference pour le visage de la vérification d’origine. La réponse porte une URL et expires_at.",
+      "requestLabel": "Créer une session",
+      "endpoints": [
+        { "call": "POST /v1/authentications", "role": "Créer une session et obtenir le lien hébergé" },
+        { "call": "GET /v1/authentications", "role": "Lister les sessions de l’intégration" },
+        { "call": "GET /v1/authentications/{id}", "role": "Lire une session et son issue" },
+        { "call": "POST /v1/authentications/{id}/cancel", "role": "Annuler une session encore ouverte" },
+        { "call": "POST /v1/authentications/{id}/review", "role": "Trancher une session en revue" },
+        { "call": "GET /v1/authentications/{id}/media/{kind}", "role": "Obtenir une URL temporaire vers le selfie de session ou la référence" },
+        { "call": "GET /v1/enrollments?external_id=", "role": "Retrouver l’enrôlement d’un client" },
+        { "call": "GET /v1/enrollments/{id}", "role": "Lire un enrôlement" },
+        { "call": "POST /v1/enrollments/{id}/revoke", "role": "Révoquer une référence encore active" }
+      ],
+      "statusesLead": "La fiche porte aussi reasons lorsque la session se clôt.",
+      "statuses": [
+        { "status": "created", "meaning": "Le lien est émis" },
+        { "status": "pending_consent", "meaning": "Le parcours est ouvert, le consentement n’est pas encore donné" },
+        { "status": "selfie", "meaning": "Capture du visage en cours" },
+        { "status": "recapture_requested", "meaning": "La capture du visage doit être reprise" },
+        { "status": "processing", "meaning": "Comparaison en cours" },
+        { "status": "review", "meaning": "En attente d’un arbitrage de votre équipe" },
+        { "status": "approved", "meaning": "La personne est reconnue, statut terminal" },
+        { "status": "declined", "meaning": "La session est refusée, raisons fournies, statut terminal" },
+        { "status": "failed", "meaning": "La session n’a pas pu aboutir, statut terminal" },
+        { "status": "expired", "meaning": "Le lien n’a pas été utilisé à temps, statut terminal" },
+        { "status": "cancelled", "meaning": "Session annulée, statut terminal" }
+      ]
+    },
+    "aml": {
+      "id": "criblage",
+      "title": "Criblage AML",
+      "lead": "Vous soumettez une personne. Le service renvoie une issue, les correspondances retenues et, pour chacune, les listes d’où elle vient. Seules les personnes physiques sont acceptées.",
+      "sandboxTitle": "Sandbox",
+      "sandboxBody": "La clé de test n’interroge aucune liste officielle. Elle compare le nom à des personnes fictives, pour brancher l’appel et lire les issues. Une clé live interroge les listes lorsque le criblage live est en service ; sinon l’appel répond engine_unavailable.",
+      "requestLabel": "Créer un criblage sandbox",
+      "responseLabel": "Réponse : une correspondance confirmée",
+      "casesLead": "Ces personnes fictives servent à rejouer les trois issues en sandbox.",
+      "cases": [
+        { "field": "Ivan Sanctionexample, 1971-04-12", "detail": "confirmed_match, sanction confirmée par le nom et la date" },
+        { "field": "Ivan Sanctionexample, sans date", "detail": "potential_match, le nom seul ne confirme pas" },
+        { "field": "Ivan Sanctionexample, 1999-01-01", "detail": "clear, l’année de naissance diverge" },
+        { "field": "Nora Potentialexample", "detail": "potential_match, personne politiquement exposée" },
+        { "field": "Leo Potentialexample, 2005-01-20", "detail": "potential_match, proche d’une personne exposée" },
+        { "field": "Mina Debarexample, 1990-06-01", "detail": "potential_match, exclusion d’un marché public" },
+        { "field": "Ada Clear, 1990-01-01", "detail": "clear" }
+      ],
+      "hitLead": "Chaque correspondance porte le score, les traits comparés, les listes d’origine et la qualification.",
+      "hitFields": [
+        { "field": "category, categories", "detail": "sanction, pep, rca, debarment ou crime, selon les catégories de votre politique." },
+        { "field": "score", "detail": "Score de correspondance, entre 0 et 1." },
+        { "field": "listed_name, matched_name, aliases", "detail": "Nom listé, nom rapproché et alias." },
+        { "field": "datasets", "detail": "Listes d’où vient la fiche. C’est la source à citer." },
+        { "field": "features", "detail": "Traits qui concordent ou divergent : nom, date, nationalité, numéro." },
+        { "field": "disposition", "detail": "unreviewed, true_positive ou false_positive." },
+        { "field": "prior_disposition", "detail": "Qualification déjà posée sur la même personne, lors d’un criblage antérieur." }
+      ],
+      "dispositionLead": "Votre analyste confirme ou écarte chaque correspondance. reason est obligatoire. note est facultative, 500 caractères au plus. L’issue du dossier est recalculée.",
+      "dispositions": [
+        { "field": "true_positive", "detail": "Motifs : same_person, listed_alias." },
+        { "field": "false_positive", "detail": "Motifs : different_person, date_of_birth_conflict, nationality_conflict, name_only." }
+      ],
+      "dispositionLabel": "Qualifier une correspondance",
+      "listLead": "La liste accepte status, outcome, external_id, cursor et limit. limit vaut 20 par défaut, 100 au plus. La réponse porte data et next_cursor.",
+      "statusesLead": "Le criblage est synchrone. completed porte une issue. failed signifie que la source n’a pas pu être lue : ce n’est jamais un clear.",
+      "statuses": [
+        { "status": "completed", "meaning": "Le criblage a abouti, l’issue est lisible" },
+        { "status": "failed", "meaning": "La consultation a échoué, aucune issue n’est inventée" }
+      ],
+      "endpoints": [
+        { "call": "POST /v1/screenings", "role": "Créer un criblage et recevoir le résultat" },
+        { "call": "GET /v1/screenings", "role": "Lister les criblages de l’intégration" },
+        { "call": "GET /v1/screenings/{id}", "role": "Lire un criblage et ses correspondances" },
+        { "call": "POST /v1/screenings/{id}/hits/{hitId}/disposition", "role": "Confirmer ou écarter une correspondance, avec un motif" }
+      ],
+      "outcomes": [
+        { "outcome": "clear", "meaning": "Aucune correspondance retenue, ou toutes écartées" },
+        { "outcome": "potential_match", "meaning": "Une fiche ressemble au nom soumis : un analyste doit regarder" },
+        { "outcome": "confirmed_match", "meaning": "Une sanction est confirmée par le nom et un second trait fort" }
+      ],
+      "fieldsLead": "first_name et last_name sont obligatoires. Plus l’identité est complète, plus le résultat est précis.",
+      "fields": [
+        { "field": "first_name, last_name", "detail": "Prénom et nom de la personne. Les deux sont requis." },
+        { "field": "middle_name", "detail": "Deuxième prénom, s’il est connu." },
+        { "field": "date_of_birth", "detail": "Date de naissance, au format AAAA-MM-JJ." },
+        { "field": "nationality", "detail": "Nationalité, pour comparer les traits." },
+        { "field": "country_of_residence", "detail": "Pays de résidence, conservé au dossier." },
+        { "field": "id_number", "detail": "Numéro de pièce, s’il est connu." },
+        { "field": "id_type", "detail": "passport, national_id ou other." },
+        { "field": "external_id", "detail": "Votre référence interne." },
+        { "field": "type", "detail": "person. Seules les personnes physiques sont acceptées." }
+      ]
+    },
+    "webhooks": {
+      "id": "notifications",
+      "title": "Notifications",
+      "lead": "Vous enregistrez une URL HTTPS sur l’intégration. Aujourd’hui, la notification publique porte sur la décision d’une vérification d’identité.",
+      "points": [
+        "L’événement envoyé est verification.completed.",
+        "Chaque livraison porte X-RecognizMe-Event et X-RecognizMe-Signature.",
+        "La signature a la forme t=…,v1=…. Elle est le HMAC SHA-256 de t.corps, avec le secret du webhook.",
+        "Le secret n’est montré qu’à la création ou à la rotation.",
+        "Répondez par un code 2xx. Sinon la livraison est retentée.",
+        "Pour l’authentification biométrique et le criblage, lisez le résultat par l’API.",
+        "Le corps d’enregistrement porte url, une adresse HTTPS de 2048 caractères au plus."
+      ],
+      "payloadLabel": "Corps d’une notification",
+      "verifyLead": "Vérifiez la signature avant de traiter l’événement.",
+      "verifyPoints": [
+        "Lisez le corps brut, sans le reformater.",
+        "Séparez t et v1 dans X-RecognizMe-Signature.",
+        "Calculez le HMAC SHA-256 de t.corps, avec le secret du webhook.",
+        "Comparez le résultat à v1. S’ils diffèrent, refusez la livraison."
+      ],
+      "endpoints": [
+        { "call": "PUT /v1/webhooks", "role": "Créer ou mettre à jour l’URL de notification" },
+        { "call": "GET /v1/webhooks", "role": "Lire l’URL et le préfixe du secret" },
+        { "call": "DELETE /v1/webhooks", "role": "Supprimer l’URL de notification" },
+        { "call": "POST /v1/webhooks/rotate", "role": "Régénérer le secret, affiché une seule fois" },
+        { "call": "POST /v1/webhooks/deliveries/{eventId}/retry", "role": "Relancer une livraison" }
+      ]
+    },
+    "errors": {
+      "id": "erreurs",
+      "title": "Erreurs",
+      "lead": "Les erreurs suivent une forme unique : un code stable, un message lisible, et l’identifiant de requête à nous transmettre en cas de doute.",
+      "points": [
+        "Une ressource d’une autre organisation renvoie 404, jamais 403.",
+        "Un corps invalide renvoie 400, avec le champ en cause lorsque c’est possible.",
+        "Une clé absente ou refusée renvoie 401.",
+        "details précise le champ en cause lorsque la validation échoue."
+      ],
+      "codesLead": "Quelques codes utiles à traiter dans votre intégration.",
+      "codes": [
+        { "field": "validation_error", "detail": "Corps, paramètre ou en-tête invalide. HTTP 400." },
+        { "field": "idempotency_key_conflict", "detail": "Même Idempotency-Key, corps différent." },
+        { "field": "no_enrollment", "detail": "Aucune référence active pour cet external_id." },
+        { "field": "engine_unavailable", "detail": "Le criblage live n’est pas en service." },
+        { "field": "insufficient_credit", "detail": "Le solde ne couvre pas l’appel live." },
+        { "field": "ssrf_denied", "detail": "L’URL de notification n’est pas autorisée." }
+      ],
+      "requestLabel": "Forme d’une erreur"
+    },
+    "reference": {
+      "id": "reference",
+      "title": "Référence",
+      "lead": "La spécification est servie par l’API. Elle suit donc la version que vous appelez.",
+      "schema": "Schéma OpenAPI",
+      "explorer": "Explorateur interactif"
+    }
   },
   "contact": {
     "metaTitle": "Contact",
