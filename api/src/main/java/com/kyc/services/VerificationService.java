@@ -60,6 +60,8 @@ public class VerificationService {
             "document_expired",
             "SUSPICIOUS_INDICATOR",
             "MRZ_MISMATCH",
+            "MRZ_UNREADABLE",
+            "MRZ_CHECK_FAILED",
             "unsupported_document",
             "DOCUMENT_UNKNOWN",
             "document_identity_incomplete");

@@ -722,6 +722,8 @@
         "documentUnknown": "Pièce non reconnue",
         "missingRequiredField": "Champ requis manquant",
         "mrzMismatch": "MRZ incohérente",
+        "mrzUnreadable": "MRZ illisible",
+        "mrzCheckFailed": "Contrôle MRZ en échec",
         "lowOcrConfidence": "Lecture peu fiable",
         "suspiciousIndicator": "Indicateur suspect",
         "lowConfidence": "Confiance insuffisante",

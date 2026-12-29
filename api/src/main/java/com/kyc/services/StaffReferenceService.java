@@ -430,7 +430,7 @@ public class StaffReferenceService {
     private static String schema(String code, String country, String type, String side, String version, MrzFormat mrz) {
         String mrzField = mrz == MrzFormat.NONE ? "" : ",{\"name\":\"mrz\",\"type\":\"MRZ\",\"required\":true}";
         return """
-                {"code":"%s","country":"%s","documentType":"%s","version":"%s","side":"%s","mrzFormat":"%s","fields":[{"name":"firstName","type":"NAME","required":true,"normalizer":"ICAO_NAME"},{"name":"lastName","type":"NAME","required":true,"normalizer":"ICAO_NAME"},{"name":"dateOfBirth","type":"DATE","required":true,"normalizer":"ISO_DATE","formats":["yyyy-MM-dd"]},{"name":"expirationDate","type":"DATE","required":true,"normalizer":"ISO_DATE","formats":["yyyy-MM-dd"]},{"name":"documentNumber","type":"DOCUMENT_NUMBER","required":true}%s],"rules":[]}
+                {"code":"%s","country":"%s","documentType":"%s","version":"%s","side":"%s","mrzFormat":"%s","fields":[{"name":"firstName","type":"NAME","required":true,"normalizer":"ICAO_NAME","hint":"copy every printed word, including a repeated given name"},{"name":"lastName","type":"NAME","required":true,"normalizer":"ICAO_NAME","hint":"copy every printed word, including a repeated name"},{"name":"dateOfBirth","type":"DATE","required":true,"normalizer":"ISO_DATE","formats":["yyyy-MM-dd"]},{"name":"expirationDate","type":"DATE","required":true,"normalizer":"ISO_DATE","formats":["yyyy-MM-dd"]},{"name":"documentNumber","type":"DOCUMENT_NUMBER","required":true}%s],"rules":[]}
                 """
                 .formatted(code, country, type, version, side, mrz.name(), mrzField)
                 .trim();

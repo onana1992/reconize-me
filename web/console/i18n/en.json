@@ -722,6 +722,8 @@
         "documentUnknown": "Unrecognized document",
         "missingRequiredField": "Required field missing",
         "mrzMismatch": "MRZ mismatch",
+        "mrzUnreadable": "MRZ unreadable",
+        "mrzCheckFailed": "MRZ check failed",
         "lowOcrConfidence": "Low reading confidence",
         "suspiciousIndicator": "Suspicious indicator",
         "lowConfidence": "Confidence too low",

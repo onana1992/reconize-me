@@ -151,7 +151,8 @@ public class DocumentAnalysisStore {
                             band,
                             facts.hasError(),
                             facts.hasWarning(),
-                            facts.extractedIdentity()),
+                            facts.extractedIdentity(),
+                            facts.mrzStatus()),
                     prepared.signals());
             boolean outside = outsideCorridor(classification, acceptedCodes, registry);
             IdvDecisionEngine.Result result =

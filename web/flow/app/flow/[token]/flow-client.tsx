@@ -612,8 +612,12 @@ function terminalFailure(
       return { icon: <IdCardIcon size={30} />, title: "outcome.frontFirst", lead: "outcome.frontFirstLead" };
     case "DOCUMENT_SIDE_MISMATCH":
       return { icon: <IdCardIcon size={30} />, title: "outcome.wrongSide", lead: "outcome.wrongSideLead" };
-    case "MRZ_MISMATCH":
+    case "MRZ_UNREADABLE":
       return { icon: <IdCardIcon size={30} />, title: "outcome.mrz", lead: "outcome.mrzLead" };
+    case "MRZ_CHECK_FAILED":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.mrzCheck", lead: "outcome.mrzCheckLead" };
+    case "MRZ_MISMATCH":
+      return { icon: <IdCardIcon size={30} />, title: "outcome.mrzMismatch", lead: "outcome.mrzMismatchLead" };
     case "alignment_failed":
       return { icon: <IdCardIcon size={30} />, title: "outcome.alignment", lead: "outcome.alignmentLead" };
     case "zone_unmeasured":
@@ -882,8 +886,12 @@ function hintForServerReason(reason: string | undefined): MessageKey {
       return "capture.unsupported";
     case "DOCUMENT_UNKNOWN":
       return "capture.unknown";
-    case "MRZ_MISMATCH":
+    case "MRZ_UNREADABLE":
       return "capture.mrz";
+    case "MRZ_CHECK_FAILED":
+      return "capture.mrzCheck";
+    case "MRZ_MISMATCH":
+      return "capture.mrzMismatch";
     case "alignment_failed":
       return "capture.alignment";
     case "zone_unmeasured":

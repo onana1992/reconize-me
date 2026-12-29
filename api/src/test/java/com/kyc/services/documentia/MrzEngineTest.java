@@ -87,6 +87,32 @@ class MrzEngineTest {
     }
 
     @Test
+    void aShortVisualSurnameKeepsTheCheckedMrzName() {
+        String line1 = "PPCMRONANA<ONANA<<JOSEPH<JUNIOR<<<<<<<<<<<<<";
+        String line2 = "AB632826<6CMR9204096M3111035<<<<<<<<<<<<<<08";
+        String mrz = line1 + "\n" + line2;
+        SchemaEdition cameroon = cameroonPassport();
+        ParsedDocument document = text(mrz, List.of(
+                new ExtractedField("lastName", "ONANA", null, "VISUAL_TEXT"),
+                new ExtractedField("firstName", "JOSEPH JUNIOR", null, "VISUAL_TEXT"),
+                new ExtractedField("documentNumber", "AB632826", null, "VISUAL_TEXT"),
+                new ExtractedField("dateOfBirth", "1992-04-09", null, "VISUAL_TEXT"),
+                new ExtractedField("expirationDate", "2031-11-03", null, "VISUAL_TEXT"),
+                new ExtractedField("sex", "M", null, "VISUAL_TEXT"),
+                new ExtractedField("mrz", mrz, null, "MRZ")));
+        MrzEngine.Outcome outcome = MrzEngine.read(
+                cameroon, document, FieldNormalizer.normalize(cameroon, document, TODAY), TODAY);
+        IdvDecisionEngine.VisionVerdict verdict = verdict(cameroon, document, outcome);
+
+        assertEquals("VALID", outcome.report().status());
+        assertEquals("ONANA ONANA", field(outcome, "lastName").normalizedValue());
+        assertEquals("MRZ", field(outcome, "lastName").source());
+        assertTrue(outcome.validation().stream().noneMatch(issue -> "mrz_mismatch".equals(issue.code())));
+        assertFalse("REJECT".equals(verdict.issue()));
+        assertTrue(verdict.result().reasons().stream().noneMatch(reason -> reason.startsWith("MRZ_")));
+    }
+
+    @Test
     void aTd3CheckDigitFailureIsARefusal() {
         String broken = "LBB8902C36UTO7408122F1204159ZE184226B<<<<<10";
         String mrz = TD3_LINE_1 + "\n" + broken;
@@ -98,7 +124,7 @@ class MrzEngineTest {
         assertTrue(outcome.validation().stream().anyMatch(issue -> error(issue, "mrz_check_digit_failed")));
         assertEquals("REJECT", verdict.issue());
         assertEquals(VerificationDecision.DECLINED, verdict.result().decision());
-        assertEquals("MRZ_MISMATCH", verdict.result().reasons().get(0));
+        assertEquals("MRZ_CHECK_FAILED", verdict.result().reasons().get(0));
     }
 
     @Test
@@ -111,7 +137,7 @@ class MrzEngineTest {
         assertTrue(outcome.validation().stream().anyMatch(issue -> error(issue, "mrz_unavailable")));
         assertEquals("REJECT", verdict.issue());
         assertEquals(VerificationDecision.DECLINED, verdict.result().decision());
-        assertEquals("MRZ_MISMATCH", verdict.result().reasons().get(0));
+        assertEquals("MRZ_UNREADABLE", verdict.result().reasons().get(0));
     }
 
     @Test

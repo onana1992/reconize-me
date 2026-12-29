@@ -252,6 +252,10 @@ export function tSignalCode(t: Translate, code: string): string {
       return t("console.verifications.signalCodes.missingRequiredField");
     case "MRZ_MISMATCH":
       return t("console.verifications.signalCodes.mrzMismatch");
+    case "MRZ_UNREADABLE":
+      return t("console.verifications.signalCodes.mrzUnreadable");
+    case "MRZ_CHECK_FAILED":
+      return t("console.verifications.signalCodes.mrzCheckFailed");
     case "LOW_OCR_CONFIDENCE":
       return t("console.verifications.signalCodes.lowOcrConfidence");
     case "SUSPICIOUS_INDICATOR":

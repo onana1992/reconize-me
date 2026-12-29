@@ -15,7 +15,7 @@ public final class VisionPrompt {
     public static String fromCatalog(List<Schema> schemas, String captureSide) {
         StringBuilder prompt = new StringBuilder();
         prompt.append(
-                "Return one JSON document matching the response schema. First decide whether the image is one of the documents below. Each entry is one side of one document. Assign its code only when the printed title and issuer are those of that entry. Do not choose the nearest entry. A name, a date, or a plastic card is not enough. A hospital card, a university card, a health card, or any other card is not a catalog document: set classification.code to UNKNOWN, classification.confidence to 0, and fields to an empty array. classification.side is FRONT or BACK for a catalog document, and UNKNOWN otherwise. classification.version is only the version token, such as 2024. Do not copy country, document type, side, or jurisdiction into version. Field names must be copied from the list of the chosen side:\n");
+                "Return one JSON document matching the response schema. First decide whether the image is one of the documents below. Each entry is one side of one document. Assign its code only when the printed title and issuer are those of that entry. Do not choose the nearest entry. A name, a date, or a plastic card is not enough. A hospital card, a university card, a health card, or any other card is not a catalog document: set classification.code to UNKNOWN, classification.confidence to 0, and fields to an empty array. classification.side is FRONT or BACK for a catalog document, and UNKNOWN otherwise. classification.version is only the version token, such as 2024. Do not copy country, document type, side, or jurisdiction into version. For lastName and firstName, copy every printed word of that field, including a repeated word. Field names must be copied from the list of the chosen side:\n");
         if (schemas != null) {
             for (Schema schema : schemas) {
                 if (!otherSide(captureSide, schema)) {
@@ -72,10 +72,14 @@ public final class VisionPrompt {
                 prompt.append("  ").append(mark.trim()).append('\n');
             }
         }
+        if (schema.reading() != null && !schema.reading().isBlank()) {
+            prompt.append("reading: ").append(schema.reading().trim()).append('\n');
+        }
         if (schema.fields() == null || schema.fields().isEmpty()) {
             return;
         }
         StringBuilder names = new StringBuilder();
+        StringBuilder hints = new StringBuilder();
         for (FieldPrompt field : schema.fields()) {
             if (field.name() == null || field.name().isBlank()) {
                 continue;
@@ -84,9 +88,15 @@ public final class VisionPrompt {
                 names.append(", ");
             }
             names.append(field.name());
+            if (field.hint() != null && !field.hint().isBlank()) {
+                hints.append("  ").append(field.name()).append(": ").append(field.hint().trim()).append('\n');
+            }
         }
         if (!names.isEmpty()) {
             prompt.append("fields: ").append(names).append('\n');
+        }
+        if (!hints.isEmpty()) {
+            prompt.append("hints:\n").append(hints);
         }
     }
 
