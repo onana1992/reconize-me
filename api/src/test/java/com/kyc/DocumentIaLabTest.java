@@ -395,6 +395,21 @@ class DocumentIaLabTest {
                 .andExpect(jsonPath("$.decision.reasons", hasSize(0)));
     }
 
+    /** Observation seule : un écart fort est rapporté sans changer la décision. */
+    @Test
+    void typographyIsReportedWithoutChangingTheDecision() throws Exception {
+        mockMvc.perform(post("/v1/document-ia/fixtures/quebec-typography")
+                        .param("until", "decide")
+                        .header("Authorization", "Bearer " + TEST))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.parsed.typography.labelsScore").value(1.0))
+                .andExpect(jsonPath("$.parsed.typography.valuesScore").value(0.0))
+                .andExpect(jsonPath("$.parsed.typography.values[?(@.field == 'lastName')].word").value(hasItem(2)))
+                .andExpect(jsonPath("$.indicators", hasSize(0)))
+                .andExpect(jsonPath("$.decision.issue").value("PASS"))
+                .andExpect(jsonPath("$.decision.verificationDecision").value("APPROVED"));
+    }
+
     @Test
     void canadaPermanentResidentBackIsApproved() throws Exception {
         mockMvc.perform(post("/v1/document-ia/fixtures/canada-pr-back")

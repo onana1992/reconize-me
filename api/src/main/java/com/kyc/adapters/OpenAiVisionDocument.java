@@ -36,7 +36,14 @@ public class OpenAiVisionDocument implements VisionDocumentPort {
             and source VISUAL_TEXT, MRZ, or VISUAL_AND_MRZ. The field name must be copied from the fields list of the chosen code and side. Do not rename a printed label. Do not compute check digits. \
             Write every date as yyyy-MM-dd. A two-digit year in the past is 19xx, and a year such as 30 is 20xx. \
             When the chosen side lists a field named mrz, copy it as printed lines separated by newlines and keep every <. On a name line a round letter is O, not 0. If the last line is one character short, add one final <. \
-            Example: {"detection":"DOCUMENT_PRESENT","classification":{"code":"QUEBEC_DRIVER_LICENSE","version":"2024","side":"FRONT","confidence":0.9},"fields":[{"field":"lastName","value":"TREMBLAY","confidence":0.9,"source":"VISUAL_TEXT"}]}""";
+            After fields, add typography as the last key. Read the fields first; typography never changes a field value or a confidence. Omit typography when the code is UNKNOWN. \
+            typography.labels compares the printed field labels of this side with each other. measured is the number of labels you could judge. Ignore bold. A second language in its own repeated style is normal. \
+            Each item of typography.labels.deviations has label, severity, and deviation. \
+            typography.values has one item for each item in fields, except mrz and barcode. Compare the words and characters of its printed value only with each other, never with a label or another field. For example, both words of a two-word surname must share one style. \
+            status is coherent, incoherent, unmeasured, or not_applicable. Use not_applicable for a single character, and unmeasured when the print is too small or blurred to judge. When in doubt, do not report a deviation. \
+            An incoherent value also has severity slight or strong, word as the position of the differing word starting at 1, and deviation. \
+            deviation is one of different_font, different_size, different_weight, different_slant, misaligned, irregular_spacing. Never copy a printed value into typography. \
+            Example: {"detection":"DOCUMENT_PRESENT","classification":{"code":"QUEBEC_DRIVER_LICENSE","version":"2024","side":"FRONT","confidence":0.9},"fields":[{"field":"lastName","value":"TREMBLAY","confidence":0.9,"source":"VISUAL_TEXT"}],"typography":{"labels":{"status":"coherent","measured":8,"deviations":[]},"values":[{"field":"lastName","status":"coherent"}]}}""";
 
     private final RestClient client;
     private final ObjectMapper mapper;
@@ -109,7 +116,7 @@ public class OpenAiVisionDocument implements VisionDocumentPort {
         return Map.of(
                 "model", model,
                 "temperature", 0,
-                "max_completion_tokens", 2048,
+                "max_completion_tokens", 4096,
                 "response_format", Map.of("type", "json_object"),
                 "messages", List.of(
                         Map.of("role", "system", "content", SYSTEM_PROMPT),

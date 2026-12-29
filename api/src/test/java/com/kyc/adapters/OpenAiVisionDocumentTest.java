@@ -68,6 +68,10 @@ class OpenAiVisionDocumentTest {
         assertTrue(system.contains("\"fields\":["));
         assertTrue(system.contains("yyyy-MM-dd"));
         assertTrue(system.contains("keep every <"));
+        assertTrue(system.contains("\"typography\":{\"labels\":"));
+        String example = system.substring(system.indexOf("Example: ") + "Example: ".length());
+        assertTrue(mapper.readTree(example).get("typography").get("values").isArray());
+        assertEquals(4096, body.get("max_completion_tokens").asInt());
         assertEquals("catalog prompt", body.get("messages").get(1).get("content").get(0).get("text").asText());
         JsonNode image = body.get("messages").get(1).get("content").get(1).get("image_url");
         assertTrue(image.get("url").asText().startsWith("data:image/png;base64,"));

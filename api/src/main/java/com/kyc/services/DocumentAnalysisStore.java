@@ -8,6 +8,7 @@ import com.kyc.dto.documentia.MrzReport;
 import com.kyc.dto.documentia.NormalizedField;
 import com.kyc.dto.documentia.ParsedDocument;
 import com.kyc.dto.documentia.ParsedDocument.Classification;
+import com.kyc.dto.documentia.Typography;
 import com.kyc.dto.documentia.ValidationIssue;
 import com.kyc.entities.VerificationDocumentAnalysis;
 import com.kyc.entities.VerificationDocumentAnalysisKey;
@@ -80,12 +81,16 @@ public class DocumentAnalysisStore {
                 json(view.validation()),
                 json(view.response().indicators()),
                 json(view.response().scores()),
+                json(parsed.typography()),
                 now));
+        Typography typography = parsed.typography();
         log.info(
-                "document-ia stored verificationId={} schemaVersionId={} side={} provider=vision_llm",
+                "document-ia stored verificationId={} schemaVersionId={} side={} provider=vision_llm typographyLabels={} typographyValues={}",
                 verificationId,
                 view.response().schemaVersionId(),
-                side);
+                side,
+                typography == null ? null : typography.labelsScore(),
+                typography == null ? null : typography.valuesScore());
     }
 
     public IdvDecisionEngine.Result replay(VerificationDocumentAnalysis row, SchemaRegistry registry, IdvDecisionEngine engine) {

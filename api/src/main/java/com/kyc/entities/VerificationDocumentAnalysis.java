@@ -65,6 +65,11 @@ public class VerificationDocumentAnalysis {
     @Column(name = "scores_json", columnDefinition = "text")
     private String scoresJson;
 
+    /** Observation seule : la décision rejouée ne lit pas ce bloc. */
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "typography_json", columnDefinition = "text")
+    private String typographyJson;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -81,6 +86,7 @@ public class VerificationDocumentAnalysis {
             String validationJson,
             String indicatorsJson,
             String scoresJson,
+            String typographyJson,
             Instant createdAt) {
         this.verificationId = verificationId;
         this.side = side;
@@ -94,6 +100,7 @@ public class VerificationDocumentAnalysis {
         this.validationJson = validationJson;
         this.indicatorsJson = indicatorsJson;
         this.scoresJson = scoresJson;
+        this.typographyJson = typographyJson;
         this.createdAt = createdAt;
     }
 }
