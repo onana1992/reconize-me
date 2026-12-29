@@ -378,10 +378,16 @@ function buildChecks(t: Translate, session: AuthenticationSession): Check[] {
   return checks.sort((a, b) => outcomeRank(a.outcome) - outcomeRank(b.outcome));
 }
 
+const AUTH_PASS_REASONS = new Set(["liveness_pass", "face_match_pass", "analyst_approved"]);
+
 function reasonLine(t: Translate, session: AuthenticationSession): string[] {
-  const reasons = session.reasons ?? [];
+  const reasons = (session.reasons ?? []).filter((code) => !AUTH_PASS_REASONS.has(code));
   const labels = reasons.map((code) => tAuthReason(t, code));
-  if (session.failure_reason && !reasons.includes(session.failure_reason)) {
+  if (
+    session.failure_reason &&
+    !AUTH_PASS_REASONS.has(session.failure_reason) &&
+    !reasons.includes(session.failure_reason)
+  ) {
     labels.push(tAuthReason(t, session.failure_reason));
   }
   return labels;
