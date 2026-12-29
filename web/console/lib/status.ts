@@ -191,6 +191,13 @@ export function tSignalOutcome(t: Translate, outcome: string): string {
   }
 }
 
+const PASS_REASONS = new Set(["liveness_pass", "face_match_pass", "authenticity_stub_pass"]);
+
+/** Motifs d'échec ou de revue. Les codes de succès restent dans la décision, hors de cette ligne. */
+export function decisionMotifs(reasons: string[] | null | undefined): string[] {
+  return (reasons ?? []).filter((reason) => !PASS_REASONS.has(reason));
+}
+
 export function tSignalCode(t: Translate, code: string): string {
   switch (code) {
     case "authenticity_stub_pass":

@@ -10,6 +10,7 @@ import { parseProduct } from "../../../../../lib/parse-product";
 import { requireMe, sessionCookieHeader } from "../../../../../lib/session";
 import {
   canCancelVerification,
+  decisionMotifs,
   formatUtc,
   signalOutcomeTone,
   tDecision,
@@ -70,7 +71,7 @@ export default async function VerificationDetailPage({
   const title =
     displayName(applicant?.first_name, applicant?.last_name, applicant?.email ?? "") ||
     t("console.verifications.untitled");
-  const reasons = verification.decision_reasons ?? [];
+  const reasons = decisionMotifs(verification.decision_reasons);
   const checks = visibleChecks(t, verification, locale);
   const passed = checks.filter((check) => check.outcome === "pass").length;
   const verdict = verdictFor(t, verification.status, verification.decision);
