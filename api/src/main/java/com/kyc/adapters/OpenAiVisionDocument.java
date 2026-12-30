@@ -8,6 +8,7 @@ import com.kyc.ports.VisionDocumentPort;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -21,7 +22,7 @@ import org.springframework.web.client.RestClientException;
 public class OpenAiVisionDocument implements VisionDocumentPort {
 
     static final String DEFAULT_ENDPOINT = "https://api.openai.com/v1/chat/completions";
-    static final String DEFAULT_MODEL = "gpt-4.1-mini";
+    static final String DEFAULT_MODEL = "gpt-6-luna";
     private static final Logger log = LoggerFactory.getLogger(OpenAiVisionDocument.class);
     private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(30);
     private static final String SYSTEM_PROMPT = """
@@ -127,16 +128,27 @@ public class OpenAiVisionDocument implements VisionDocumentPort {
 
     private Map<String, Object> request(String system, String prompt, String dataUrl, String detail, int maxTokens) {
         String chosen = "low".equals(detail) ? "low" : "high";
-        return Map.of(
-                "model", model,
-                "temperature", 0,
-                "max_completion_tokens", maxTokens,
-                "response_format", Map.of("type", "json_object"),
-                "messages", List.of(
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("model", model);
+        body.put("temperature", 0);
+        body.put("max_completion_tokens", maxTokens);
+        body.put("response_format", Map.of("type", "json_object"));
+        if (luna(model)) {
+            // Luna raisonne par défaut ; none garde temperature=0 et la latence basse.
+            body.put("reasoning_effort", "none");
+        }
+        body.put(
+                "messages",
+                List.of(
                         Map.of("role", "system", "content", system),
                         Map.of("role", "user", "content", List.of(
                                 Map.of("type", "text", "text", prompt),
                                 Map.of("type", "image_url", "image_url", Map.of("url", dataUrl, "detail", chosen))))));
+        return body;
+    }
+
+    private static boolean luna(String model) {
+        return model != null && model.startsWith("gpt-6-luna");
     }
 
     private String contentOf(String response) {

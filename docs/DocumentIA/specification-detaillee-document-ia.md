@@ -61,7 +61,7 @@ Le modèle ne produit **jamais** : de valeur normalisée, de chiffre de contrôl
 | Registre de schémas | Tables `document_definitions`, `_versions`, `document_fields`, `document_validation_rules` ; cycle `DRAFT → ACTIVE → RETIRED` ; validation à l’activation ; langage d’expression L3 fermé |
 | Intégration live | `HostedFlowService` : recto, verso conditionnel, rejeu des analyses persistées, biométrie, décision `vision-1` |
 | Sandbox | Intégration `test` : `StubDocumentAi`, **zéro appel vision** |
-| Fournisseurs | `fake` (fixture), `unavailable` (panne simulée), `openai` (`gpt-4.1-mini` par défaut) |
+| Fournisseurs | `fake` (fixture), `unavailable` (panne simulée), `openai` (`gpt-6-luna` par défaut) |
 | Documents seedés | Permis du Québec (recto + verso), passeport TD3 (spécimen ICAO `UT`), résident permanent du Canada (recto + verso TD1) |
 
 ### 1.3 Hors périmètre
@@ -933,7 +933,7 @@ Enveloppe d’erreur commune : `{ "error": { "code", "message", "details"? } }`.
 | Entrée | image (octets), `mediaType`, prompt texte |
 | Sortie | **chaîne** JSON brute (le parseur valide) |
 | Erreurs | `ProviderUnavailableException` (réseau, HTTP ≥ 400, contenu vide) ; codes internes `vision_unavailable`, `openai_http_<status>` |
-| OpenAI | `POST https://api.openai.com/v1/chat/completions` ; modèle par défaut `gpt-4.1-mini` ; `temperature=0` ; `max_completion_tokens=4096` ; `response_format=json_object` ; image en `data:` URL base64 ; timeout lecture 30 s, connexion 10 s |
+| OpenAI | `POST https://api.openai.com/v1/chat/completions` ; modèle par défaut `gpt-6-luna` ; `reasoning_effort=none` ; `temperature=0` ; `max_completion_tokens=4096` ; `response_format=json_object` ; image en `data:` URL base64 ; timeout lecture 30 s, connexion 10 s |
 
 ### 7.3 Contrat interne du flow live
 
@@ -1144,7 +1144,7 @@ Notation : `RG-<THÈME>-<n>`. Chaque règle est testable.
 | `kyc.document-ia.lab-enabled` | `false` | `true` (en dur) | Active les routes du banc |
 | `kyc.document-ia.provider` | `fake` (si absente) | `${KYC_DOCUMENT_IA_PROVIDER:fake}` | `fake`, `openai`, `unavailable` |
 | `kyc.document-ia.openai-api-key` | — | `${OPENAI_API_KEY:}` | Clé fournisseur (obligatoire si `openai`) |
-| `kyc.document-ia.openai-model` | `gpt-4.1-mini` | `${KYC_DOCUMENT_IA_OPENAI_MODEL:gpt-4.1-mini}` | Modèle de vision |
+| `kyc.document-ia.openai-model` | `gpt-6-luna` | `${KYC_DOCUMENT_IA_OPENAI_MODEL:gpt-6-luna}` | Modèle de vision |
 
 Constantes de code (versionnées `vision-1`) :
 
