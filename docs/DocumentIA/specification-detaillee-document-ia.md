@@ -1277,6 +1277,7 @@ Constantes de code (versionnées `vision-1`) :
 | `MRZ_MISMATCH` | L4 | `REVIEW` |
 | `LOW_OCR_CONFIDENCE` | Confiance requise `< 0,70` | `REVIEW` |
 | `SUSPICIOUS_INDICATOR` | L6 | `REVIEW` |
+| `TYPOGRAPHY_DEVIATION` | Écart typographique `incoherent` | `REVIEW` |
 | `LOW_CONFIDENCE` | Aucune cause mais bande insuffisante | `REVIEW` |
 | `capture_attempts_exceeded` | Flow (3 captures) | `DECLINED` |
 | `consent_declined` | Flow | `DECLINED` |
@@ -1297,6 +1298,7 @@ Dossier `api/src/main/resources/document-ia/`.
 | `quebec-low-confidence` | Classification à faible confiance, code conservé |
 | `quebec-unexpected-version` | Version non liée à une édition |
 | `quebec-alteration` | Indicateur `possible_alteration` ⇒ `REVIEW` |
+| `quebec-typography` | Écart typographique ⇒ `REVIEW` / `TYPOGRAPHY_DEVIATION` |
 | `quebec-driver-license` | Fixture du fournisseur `fake` / contrat du parseur |
 | `canada-pr-front`, `canada-pr-back` | Résident permanent CA (verso TD1 avec MRZ) |
 | `passport-td3` | Spécimen ICAO (MRZ recalculée ; expiration 2012 ⇒ expiré) |

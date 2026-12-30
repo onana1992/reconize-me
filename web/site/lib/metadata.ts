@@ -16,8 +16,32 @@ import { SITE_URL } from "./site-config";
 const OG_LOCALES: Record<Locale, string> = { fr: "fr_FR", en: "en_GB" };
 
 export function pageMetadata(locale: Locale, route: RouteKey, title: string, description: string): Metadata {
+  return localizedMetadata(locale, (other) => href(other, route), title, description);
+}
+
+/**
+ * Même dérivation pour une adresse qui n'est pas une entrée de `ROUTES` — un
+ * article de blog. `pathFor` rend le chemin de la page dans une langue donnée.
+ * `article` fait passer Open Graph du type `website` au type `article`.
+ */
+export function localizedMetadata(
+  locale: Locale,
+  pathFor: (locale: Locale) => string,
+  title: string,
+  description: string,
+  article?: { publishedTime: string },
+): Metadata {
   const messages = getMessages(locale);
-  const path = href(locale, route);
+  const path = pathFor(locale);
+  const shared = {
+    siteName: messages.meta.siteName,
+    locale: OG_LOCALES[locale],
+    alternateLocale: LOCALES.filter((other) => other !== locale).map((other) => OG_LOCALES[other]),
+    url: path,
+    title,
+    description,
+    images: [{ url: ogImage.src, width: ogImage.width, height: ogImage.height, alt: messages.meta.siteName }],
+  };
 
   return {
     title,
@@ -25,20 +49,13 @@ export function pageMetadata(locale: Locale, route: RouteKey, title: string, des
     alternates: {
       canonical: path,
       languages: {
-        ...Object.fromEntries(LOCALES.map((other) => [other, href(other, route)])),
-        "x-default": href(DEFAULT_LOCALE, route),
+        ...Object.fromEntries(LOCALES.map((other) => [other, pathFor(other)])),
+        "x-default": pathFor(DEFAULT_LOCALE),
       },
     },
-    openGraph: {
-      type: "website",
-      siteName: messages.meta.siteName,
-      locale: OG_LOCALES[locale],
-      alternateLocale: LOCALES.filter((other) => other !== locale).map((other) => OG_LOCALES[other]),
-      url: path,
-      title,
-      description,
-      images: [{ url: ogImage.src, width: ogImage.width, height: ogImage.height, alt: messages.meta.siteName }],
-    },
+    openGraph: article
+      ? { type: "article", publishedTime: article.publishedTime, ...shared }
+      : { type: "website", ...shared },
     twitter: {
       card: "summary_large_image",
       title,

@@ -726,6 +726,7 @@
         "mrzCheckFailed": "MRZ check failed",
         "lowOcrConfidence": "Low reading confidence",
         "suspiciousIndicator": "Suspicious indicator",
+        "typographyDeviation": "Typography deviation",
         "lowConfidence": "Confidence too low",
         "documentMismatch": "Front and back do not match",
         "faceMatchBorderline": "Uncertain face match",

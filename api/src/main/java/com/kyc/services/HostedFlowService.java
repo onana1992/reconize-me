@@ -112,6 +112,7 @@ public class HostedFlowService {
     private final EnrollmentService enrollments;
     private final OrganizationAccess organizationAccess;
     private final DeviceRiskService deviceRisk;
+    private final TypographyFollowUp typographyFollowUp;
 
     public HostedFlowService(
             VerificationRepository verifications,
@@ -141,7 +142,8 @@ public class HostedFlowService {
             AuthenticitySession authenticity,
             EnrollmentService enrollments,
             OrganizationAccess organizationAccess,
-            DeviceRiskService deviceRisk) {
+            DeviceRiskService deviceRisk,
+            TypographyFollowUp typographyFollowUp) {
         this.verifications = verifications;
         this.consents = consents;
         this.media = media;
@@ -171,6 +173,7 @@ public class HostedFlowService {
         this.enrollments = enrollments;
         this.organizationAccess = organizationAccess;
         this.deviceRisk = deviceRisk;
+        this.typographyFollowUp = typographyFollowUp;
     }
 
     @Transactional
@@ -489,6 +492,11 @@ public class HostedFlowService {
         try {
             BiometricAiPort.BiometricSignals signals =
                     liveBiometricAi.match(objectStorage.read(document.getObjectKey()), result);
+            typographyFollowUp.await(loaded.verification().getId());
+            if (typographyFollowUp.failed(loaded.verification().getId())) {
+                commit(loaded, engine.providerUnavailable(), IdvDecisionEngine.VISION_RULES_VERSION, now);
+                return finished(loaded, null);
+            }
             IdvDecisionEngine.Result documentDecision = authenticity.apply(
                     storedDocument(loaded.verification()), loaded.verification().getAuthenticityVerdict());
             if (!faceFollows(documentDecision)) {
@@ -730,6 +738,14 @@ public class HostedFlowService {
             if (!faceFollows(document)) {
                 return document;
             }
+            typographyFollowUp.await(verificationId);
+            if (typographyFollowUp.failed(verificationId)) {
+                return engine.providerUnavailable();
+            }
+            document = replayOrAnalyze(verificationId, documentBytes, now, applied);
+            if (!faceFollows(document)) {
+                return document;
+            }
             document = authenticity.apply(document, verification == null ? null : verification.getAuthenticityVerdict());
             if (!faceFollows(document)) {
                 return document;
@@ -761,6 +777,7 @@ public class HostedFlowService {
             return engine.providerUnavailable();
         }
         analyses.saveAccepted(verificationId, view, "FRONT", now);
+        typographyFollowUp.schedule(verificationId, "FRONT", documentBytes, "image/jpeg");
         var saved = analyses.find(verificationId, "FRONT");
         if (saved.isPresent()) {
             return analyses.replay(saved.get(), schemas, engine, applied.profile(), applied.acceptedCodes());
@@ -853,6 +870,7 @@ public class HostedFlowService {
                 return rejectCapture(loaded, item, attempt, now, captureReason(view));
             }
             analyses.saveAccepted(loaded.verification().getId(), view, side, now);
+            typographyFollowUp.schedule(loaded.verification().getId(), side, image, "image/jpeg");
             if (!view.accepted()) {
                 return retrySide(loaded, item, attempt, now, side, captureReason(view));
             }

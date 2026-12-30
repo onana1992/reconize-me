@@ -22,4 +22,10 @@ public class UnavailableVisionDocument implements VisionDocumentPort {
         attempts.incrementAndGet();
         throw new ProviderUnavailableException("vision_unavailable");
     }
+
+    @Override
+    public String completeTypography(byte[] image, String mediaType, String prompt, String detail) {
+        attempts.incrementAndGet();
+        throw new ProviderUnavailableException("vision_unavailable");
+    }
 }

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kyc.dto.documentia.DocumentParse;
 import com.kyc.dto.documentia.ParsedDocument;
+import com.kyc.dto.documentia.Typography;
 import com.kyc.dto.documentia.ParsedDocument.BoundingBox;
 import com.kyc.dto.documentia.ParsedDocument.Classification;
 import com.kyc.dto.documentia.ParsedDocument.ExtractedField;
@@ -85,6 +86,13 @@ public class DocumentAnalysisParser {
                 null,
                 TypographyReader.read(root.get("typography"), extracted));
         return new DocumentParse(document, resolved.schemaVersionId());
+    }
+
+    /** Lit une réponse typographique seule. Un JSON hors contrat est rejeté. */
+    public Typography readTypography(String json, List<ExtractedField> fields) {
+        JsonNode root = readObject(json);
+        JsonNode node = root.has("typography") ? root.get("typography") : root;
+        return TypographyReader.read(node, fields == null ? List.of() : fields);
     }
 
     private JsonNode readObject(String json) {

@@ -726,6 +726,7 @@
         "mrzCheckFailed": "Contrôle MRZ en échec",
         "lowOcrConfidence": "Lecture peu fiable",
         "suspiciousIndicator": "Indicateur suspect",
+        "typographyDeviation": "Écart typographique",
         "lowConfidence": "Confiance insuffisante",
         "documentMismatch": "Le recto et le verso ne correspondent pas",
         "faceMatchBorderline": "Correspondance des visages incertaine",

@@ -5,7 +5,6 @@ const RETIRED_PATHS = [
   "/services",
   "/company",
   "/security",
-  "/blog",
   "/contact",
   "/legal/terms",
   "/legal/privacy",

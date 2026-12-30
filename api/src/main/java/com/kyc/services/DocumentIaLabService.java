@@ -21,6 +21,7 @@ import com.kyc.services.documentia.InvalidModelJsonException;
 import com.kyc.services.documentia.MrzEngine;
 import com.kyc.services.documentia.SchemaEdition;
 import com.kyc.services.documentia.SchemaRegistry;
+import com.kyc.services.documentia.TypographyNeed;
 import com.kyc.services.documentia.VisionAttempts;
 import com.kyc.services.documentia.VisionPrompt;
 import com.kyc.web.ApiException;
@@ -133,7 +134,7 @@ public class DocumentIaLabService {
             throw ApiException.validation("Image could not be read", List.of(new ErrorDetail("file", "invalid")));
         }
         String mediaType = file.getContentType() == null ? "application/octet-stream" : file.getContentType();
-        return run(bytes, mediaType, until);
+        return run(bytes, mediaType, until, null, null, true);
     }
 
     public DocumentIaAnalysisResponse decideImage(byte[] bytes, String mediaType) {
@@ -150,7 +151,7 @@ public class DocumentIaLabService {
             throw new com.kyc.ports.ProviderUnavailableException("vision_unavailable");
         }
         String type = mediaType == null || mediaType.isBlank() ? "image/jpeg" : mediaType;
-        return run(bytes, type, "decide", captureSide, documentCode);
+        return run(bytes, type, "decide", captureSide, documentCode, false);
     }
 
     /** Lecture déjà établie, sans appel au modèle. La photo a prouvé le code-barres. */
@@ -172,16 +173,13 @@ public class DocumentIaLabService {
         }
     }
 
-    private DocumentIaAnalysisResponse run(byte[] bytes, String mediaType, String until) {
-        return run(bytes, mediaType, until, null, null);
-    }
-
-    private DocumentIaAnalysisResponse run(byte[] bytes, String mediaType, String until, String captureSide) {
-        return run(bytes, mediaType, until, captureSide, null);
-    }
-
     private DocumentIaAnalysisResponse run(
-            byte[] bytes, String mediaType, String until, String captureSide, String documentCode) {
+            byte[] bytes,
+            String mediaType,
+            String until,
+            String captureSide,
+            String documentCode,
+            boolean followTypography) {
         long start = System.nanoTime();
         DocumentImageQuality measured = qualityGate.assess(bytes);
         log.info(
@@ -210,10 +208,33 @@ public class DocumentIaLabService {
             return visionFailure(quality, result.failureCode(), until);
         }
         try {
+            DocumentParse parsed = followTypography
+                    ? withTypography(success.parsed(), bytes, mediaType, captureSide)
+                    : success.parsed();
             Object rawModel = objectMapper.readTree(success.raw());
-            return staged(until, quality, rawModel, success.parsed(), true, captureSide);
+            return staged(until, quality, rawModel, parsed, true, captureSide);
         } catch (IOException e) {
             return visionFailure(quality, "provider_unavailable", until);
+        }
+    }
+
+    /** Le banc attend la typographie. Le parcours live la lance ensuite, hors de cet appel. */
+    private DocumentParse withTypography(
+            DocumentParse parsed, byte[] bytes, String mediaType, String captureSide) {
+        if (parsed == null || !TypographyNeed.measure(parsed.document())) {
+            return parsed;
+        }
+        String prompt = VisionPrompt.typography(TypographyNeed.fieldNames(parsed.document()), captureSide);
+        try {
+            String raw = vision.completeTypography(bytes, mediaType, prompt, "high");
+            if (raw == null || raw.isBlank()) {
+                return parsed;
+            }
+            var typography = parser.readTypography(raw, parsed.document().fields());
+            return new DocumentParse(parsed.document().withTypography(typography), parsed.schemaVersionId());
+        } catch (RuntimeException e) {
+            log.info("document-ia typography skipped code={}", e.getClass().getSimpleName());
+            return parsed;
         }
     }
 
@@ -470,7 +491,8 @@ public class DocumentIaLabService {
                 facts.hasError(),
                 facts.hasWarning(),
                 facts.extractedIdentity(),
-                facts.mrzStatus());
+                facts.mrzStatus(),
+                facts.typographyDeviation());
     }
 
     private static DocumentDecision toDecision(IdvDecisionEngine.VisionVerdict verdict) {

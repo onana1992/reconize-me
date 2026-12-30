@@ -54,6 +54,20 @@ public record ParsedDocument(
                 typography);
     }
 
+    public ParsedDocument withTypography(Typography typography) {
+        return new ParsedDocument(
+                documentDetected,
+                detection,
+                quality,
+                classification,
+                rawText,
+                zones,
+                fields,
+                indicators,
+                extractedIdentity,
+                typography);
+    }
+
     public record Quality(
             boolean readable,
             boolean blur,

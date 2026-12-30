@@ -14,7 +14,7 @@ import java.util.Set;
 
 /**
  * Lit le bloc {@code typography} du modèle. Un bloc absent ou mal formé donne {@code null} :
- * il ne fait jamais échouer la lecture de la pièce.
+ * il ne fait jamais échouer la lecture de la pièce. Un écart lu envoie ensuite le dossier en revue.
  */
 final class TypographyReader {
 

@@ -87,7 +87,7 @@ class MrzEngineTest {
     }
 
     @Test
-    void aShortVisualSurnameKeepsTheCheckedMrzName() {
+    void aShortVisualSurnameIsARefusalWhenTheModelDroppedAWord() {
         String line1 = "PPCMRONANA<ONANA<<JOSEPH<JUNIOR<<<<<<<<<<<<<";
         String line2 = "AB632826<6CMR9204096M3111035<<<<<<<<<<<<<<08";
         String mrz = line1 + "\n" + line2;
@@ -104,12 +104,83 @@ class MrzEngineTest {
                 cameroon, document, FieldNormalizer.normalize(cameroon, document, TODAY), TODAY);
         IdvDecisionEngine.VisionVerdict verdict = verdict(cameroon, document, outcome);
 
-        assertEquals("VALID", outcome.report().status());
+        assertEquals("MISMATCH", outcome.report().status());
         assertEquals("ONANA ONANA", field(outcome, "lastName").normalizedValue());
-        assertEquals("MRZ", field(outcome, "lastName").source());
+        assertEquals("MISMATCH", field(outcome, "lastName").validationStatus());
+        assertTrue(outcome.validation().stream().anyMatch(issue -> gap(issue, "lastName")));
+        assertEquals("REJECT", verdict.issue());
+        assertEquals("MRZ_MISMATCH", verdict.result().reasons().get(0));
+    }
+
+    @Test
+    void aTruncatedMrzGivenNameKeepsThePrintedName() {
+        ParsedDocument document = document(List.of(
+                new ExtractedField("lastName", "ERIKSSON", null, "VISUAL_TEXT"),
+                new ExtractedField("firstName", "ANNA MARIA ELISABETH", null, "VISUAL_TEXT"),
+                new ExtractedField("documentNumber", "L898902C3", null, "VISUAL_TEXT"),
+                new ExtractedField("dateOfBirth", "1974-08-12", null, "VISUAL_TEXT"),
+                new ExtractedField("expirationDate", "2012-04-15", null, "VISUAL_TEXT"),
+                new ExtractedField("sex", "F", null, "VISUAL_TEXT"),
+                new ExtractedField("mrz", TD3_LINE_1 + "\n" + TD3_LINE_2, null, "MRZ")));
+        MrzEngine.Outcome outcome = MrzEngine.read(passport(), document, normalize(document), TODAY);
+
+        assertEquals("VALID", outcome.report().status());
+        assertEquals("ANNA MARIA ELISABETH", field(outcome, "firstName").normalizedValue());
+        assertEquals("VISUAL_AND_MRZ", field(outcome, "firstName").source());
         assertTrue(outcome.validation().stream().noneMatch(issue -> "mrz_mismatch".equals(issue.code())));
-        assertFalse("REJECT".equals(verdict.issue()));
-        assertTrue(verdict.result().reasons().stream().noneMatch(reason -> reason.startsWith("MRZ_")));
+    }
+
+    @Test
+    void aTruncatedMrzSurnameKeepsThePrintedName() {
+        ParsedDocument document = document(List.of(
+                new ExtractedField("lastName", "ERIKSSONBERG", null, "VISUAL_TEXT"),
+                new ExtractedField("firstName", "ANNA MARIA", null, "VISUAL_TEXT"),
+                new ExtractedField("documentNumber", "L898902C3", null, "VISUAL_TEXT"),
+                new ExtractedField("dateOfBirth", "1974-08-12", null, "VISUAL_TEXT"),
+                new ExtractedField("expirationDate", "2012-04-15", null, "VISUAL_TEXT"),
+                new ExtractedField("sex", "F", null, "VISUAL_TEXT"),
+                new ExtractedField("mrz", TD3_LINE_1 + "\n" + TD3_LINE_2, null, "MRZ")));
+        MrzEngine.Outcome outcome = MrzEngine.read(passport(), document, normalize(document), TODAY);
+
+        assertEquals("VALID", outcome.report().status());
+        assertEquals("ERIKSSONBERG", field(outcome, "lastName").normalizedValue());
+        assertEquals("VISUAL_AND_MRZ", field(outcome, "lastName").source());
+    }
+
+    @Test
+    void aHyphenatedPrintedNameMatchesTheMrz() {
+        ParsedDocument document = document(List.of(
+                new ExtractedField("lastName", "ERIKSSON", null, "VISUAL_TEXT"),
+                new ExtractedField("firstName", "ANNA-MARIA", null, "VISUAL_TEXT"),
+                new ExtractedField("documentNumber", "L898902C3", null, "VISUAL_TEXT"),
+                new ExtractedField("dateOfBirth", "1974-08-12", null, "VISUAL_TEXT"),
+                new ExtractedField("expirationDate", "2012-04-15", null, "VISUAL_TEXT"),
+                new ExtractedField("sex", "F", null, "VISUAL_TEXT"),
+                new ExtractedField("mrz", TD3_LINE_1 + "\n" + TD3_LINE_2, null, "MRZ")));
+        MrzEngine.Outcome outcome = MrzEngine.read(passport(), document, normalize(document), TODAY);
+
+        assertEquals("VALID", outcome.report().status());
+        assertEquals("ANNA-MARIA", field(outcome, "firstName").normalizedValue());
+        assertEquals("VISUAL_AND_MRZ", field(outcome, "firstName").source());
+    }
+
+    @Test
+    void aPrintedApostropheMatchesTheMrzSurname() {
+        String line1 = "P<UTOOBRIEN<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<<<";
+        String mrz = line1 + "\n" + TD3_LINE_2;
+        ParsedDocument document = text(mrz, List.of(
+                new ExtractedField("lastName", "O'BRIEN", null, "VISUAL_TEXT"),
+                new ExtractedField("firstName", "ANNA MARIA", null, "VISUAL_TEXT"),
+                new ExtractedField("documentNumber", "L898902C3", null, "VISUAL_TEXT"),
+                new ExtractedField("dateOfBirth", "1974-08-12", null, "VISUAL_TEXT"),
+                new ExtractedField("expirationDate", "2012-04-15", null, "VISUAL_TEXT"),
+                new ExtractedField("sex", "F", null, "VISUAL_TEXT"),
+                new ExtractedField("mrz", mrz, null, "MRZ")));
+        MrzEngine.Outcome outcome = MrzEngine.read(passport(), document, normalize(document), TODAY);
+
+        assertEquals("VALID", outcome.report().status());
+        assertEquals("O'BRIEN", field(outcome, "lastName").normalizedValue());
+        assertEquals("VISUAL_AND_MRZ", field(outcome, "lastName").source());
     }
 
     @Test

@@ -11,4 +11,12 @@ public interface VisionDocumentPort {
     default String complete(byte[] image, String mediaType, String prompt, String detail) {
         return complete(image, mediaType, prompt);
     }
+
+    /**
+     * Lecture typographique seule. {@code null} signifie que ce fournisseur ne la sépare pas :
+     * le bloc éventuellement présent dans la lecture d'identité suffit.
+     */
+    default String completeTypography(byte[] image, String mediaType, String prompt, String detail) {
+        return null;
+    }
 }

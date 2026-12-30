@@ -1922,6 +1922,22 @@
     ],
     "note": "A document outside the list is rejected with its reason, never guessed. Need another document? Write to us."
   },
+  "blog": {
+    "metaTitle": "Blog",
+    "metaDescription": "Identity verification, liveness, document reading and screening: in-depth articles for product, compliance and fraud teams.",
+    "eyebrow": "Blog",
+    "title": "Digital identity, explained plainly",
+    "lead": "In-depth articles on identity verification, biometrics and screening. Written for the product, compliance and fraud teams who have to decide, then explain their decisions.",
+    "featured": "Featured",
+    "allTitle": "All articles",
+    "read": "Read the article",
+    "minutes": "{minutes} min read",
+    "toc": "In this article",
+    "takeaways": "Key takeaways",
+    "back": "All articles",
+    "moreTitle": "Keep reading",
+    "productLabel": "The product behind this article"
+  },
   "notFound": {
     "metaTitle": "Page not found",
     "title": "This page does not exist",

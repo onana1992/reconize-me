@@ -260,6 +260,8 @@ export function tSignalCode(t: Translate, code: string): string {
       return t("console.verifications.signalCodes.lowOcrConfidence");
     case "SUSPICIOUS_INDICATOR":
       return t("console.verifications.signalCodes.suspiciousIndicator");
+    case "TYPOGRAPHY_DEVIATION":
+      return t("console.verifications.signalCodes.typographyDeviation");
     case "LOW_CONFIDENCE":
       return t("console.verifications.signalCodes.lowConfidence");
     case "DOCUMENT_MISMATCH":

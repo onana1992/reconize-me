@@ -27,4 +27,12 @@ public class FakeVisionDocument implements VisionDocumentPort {
         }
         return fixture;
     }
+
+    @Override
+    public String completeTypography(byte[] image, String mediaType, String prompt, String detail) {
+        if (image == null || image.length == 0 || prompt == null || prompt.isBlank()) {
+            throw new ProviderUnavailableException("vision_unavailable");
+        }
+        return "{\"typography\":{\"labels\":{\"status\":\"coherent\",\"measured\":2,\"deviations\":[]},\"values\":[]}}";
+    }
 }

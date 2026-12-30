@@ -77,6 +77,9 @@ public final class DocumentValidator {
         boolean mrzRefusal = mrzFailed && edition != null && edition.mrzFormat() == MrzFormat.TD3;
         boolean lowOcr = lowOcr(edition, fields, ocrReviewAt);
         boolean suspicious = suspicious(issues);
+        boolean typographyDeviation = document != null
+                && document.typography() != null
+                && document.typography().deviation();
         boolean hasError = issues.stream().anyMatch(issue -> "ERROR".equals(issue.severity()));
         boolean hasWarning = issues.stream().anyMatch(issue -> "WARNING".equals(issue.severity()));
         Map<String, Object> identity = document == null || document.extractedIdentity() == null
@@ -97,7 +100,8 @@ public final class DocumentValidator {
                 hasError,
                 hasWarning,
                 identity,
-                mrz == null ? null : mrz.status());
+                mrz == null ? null : mrz.status(),
+                typographyDeviation);
         return new Prepared(List.copyOf(issues), List.copyOf(indicators), facts, project(edition, document, fields, expired, mrz));
     }
 

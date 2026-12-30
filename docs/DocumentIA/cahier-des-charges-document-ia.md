@@ -482,6 +482,7 @@ L’évaluation suit cet ordre. La première ligne qui s’applique tranche.
 | Écart MRZ ou check digit en échec | `REVIEW` | `MRZ_MISMATCH` |
 | Confiance d’un champ requis &lt; 0,70 | `REVIEW` | `LOW_OCR_CONFIDENCE` |
 | Indicateur L6 en `WARNING` | `REVIEW` | `SUSPICIOUS_INDICATOR` |
+| Écart typographique | `REVIEW` | `TYPOGRAPHY_DEVIATION` |
 | Bande `HIGH_CONFIDENCE`, aucun `ERROR`, aucun `WARNING` | `PASS` | — |
 | Tout le reste | `REVIEW` | `LOW_CONFIDENCE` |
 

@@ -157,7 +157,7 @@ Un essai de capture. L’URL permanente n’existe pas. La lecture passe par une
 
 #### `verification_signals`
 
-Un signal n’est pas une décision. Codes du moteur : `liveness_pass`, `liveness_fail`, `face_match_pass`, `face_match_borderline`, `face_match_fail`, `document_expired`, `unsupported_document`, `document_fields_incomplete`, `mrz_unavailable`, `provider_unavailable`, `consent_declined`, `capture_attempts_exceeded`, et les raisons `vision-1` (`IMAGE_TOO_BLURRY`, `DOCUMENT_SIDE_MISMATCH`, `DOCUMENT_UNKNOWN`, `MISSING_REQUIRED_FIELD`, `MRZ_MISMATCH`, `LOW_OCR_CONFIDENCE`, `SUSPICIOUS_INDICATOR`, `LOW_CONFIDENCE`).
+Un signal n’est pas une décision. Codes du moteur : `liveness_pass`, `liveness_fail`, `face_match_pass`, `face_match_borderline`, `face_match_fail`, `document_expired`, `unsupported_document`, `document_fields_incomplete`, `mrz_unavailable`, `provider_unavailable`, `consent_declined`, `capture_attempts_exceeded`, et les raisons `vision-1` (`IMAGE_TOO_BLURRY`, `DOCUMENT_SIDE_MISMATCH`, `DOCUMENT_UNKNOWN`, `MISSING_REQUIRED_FIELD`, `MRZ_MISMATCH`, `LOW_OCR_CONFIDENCE`, `SUSPICIOUS_INDICATOR`, `TYPOGRAPHY_DEVIATION`, `LOW_CONFIDENCE`).
 
 | Colonne | Type | Contraintes |
 |---|---|---|
@@ -597,8 +597,9 @@ La première condition vraie fixe l’issue. Les conditions suivantes s’ajoute
 | 7 | MRZ en échec | Revue `MRZ_MISMATCH` |
 | 8 | Confiance d’un champ requis sous `ocr_review_at` | Revue `LOW_OCR_CONFIDENCE` |
 | 9 | Indicateur suspect | Revue `SUSPICIOUS_INDICATOR` |
-| 10 | Bande haute, aucune erreur, aucun avertissement | Approuvé |
-| 11 | Reste | Revue `LOW_CONFIDENCE` |
+| 10 | Écart typographique | Revue `TYPOGRAPHY_DEVIATION` |
+| 11 | Bande haute, aucune erreur, aucun avertissement | Approuvé |
+| 12 | Reste | Revue `LOW_CONFIDENCE` |
 
 Règles qui accompagnent cette chaîne :
 

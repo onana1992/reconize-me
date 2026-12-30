@@ -395,9 +395,9 @@ class DocumentIaLabTest {
                 .andExpect(jsonPath("$.decision.reasons", hasSize(0)));
     }
 
-    /** Observation seule : un écart fort est rapporté sans changer la décision. */
+    /** Un écart typographique envoie le dossier en revue. */
     @Test
-    void typographyIsReportedWithoutChangingTheDecision() throws Exception {
+    void typographyDeviationSendsTheDocumentToReview() throws Exception {
         mockMvc.perform(post("/v1/document-ia/fixtures/quebec-typography")
                         .param("until", "decide")
                         .header("Authorization", "Bearer " + TEST))
@@ -406,8 +406,9 @@ class DocumentIaLabTest {
                 .andExpect(jsonPath("$.parsed.typography.valuesScore").value(0.0))
                 .andExpect(jsonPath("$.parsed.typography.values[?(@.field == 'lastName')].word").value(hasItem(2)))
                 .andExpect(jsonPath("$.indicators", hasSize(0)))
-                .andExpect(jsonPath("$.decision.issue").value("PASS"))
-                .andExpect(jsonPath("$.decision.verificationDecision").value("APPROVED"));
+                .andExpect(jsonPath("$.decision.issue").value("REVIEW"))
+                .andExpect(jsonPath("$.decision.verificationDecision").value("REVIEW"))
+                .andExpect(jsonPath("$.decision.reasons[0]").value("TYPOGRAPHY_DEVIATION"));
     }
 
     @Test

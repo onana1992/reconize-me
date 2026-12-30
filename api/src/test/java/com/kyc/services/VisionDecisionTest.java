@@ -70,6 +70,17 @@ class VisionDecisionTest {
     }
 
     @Test
+    void typographyDeviationIsReviewNotReject() {
+        var facts = new VisionFacts(
+                true, null, false, false, false, false, false, false, false, false, "HIGH_CONFIDENCE", false, false, Map.of(), null, true);
+        var verdict = engine.decideVision(null, facts);
+
+        assertEquals("REVIEW", verdict.issue());
+        assertEquals(VerificationDecision.REVIEW, verdict.result().decision());
+        assertEquals("TYPOGRAPHY_DEVIATION", verdict.result().reasons().get(0));
+    }
+
+    @Test
     void unreadableImageIsRecapture() {
         var verdict = engine.decideVision(null, facts(false, "TOO_SMALL", true, false, false, false, false, false, "REVIEW", true, false));
 
