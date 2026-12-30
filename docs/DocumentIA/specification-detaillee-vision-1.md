@@ -82,6 +82,7 @@ Le banc (`until=decide`) appelle `decideVision` avec le profil plateforme et `ou
 | `mrzFailed` | Statut MRZ `FAILED`, `MISMATCH` ou `UNAVAILABLE`. |
 | `lowOcr` | Un champ requis a une confiance strictement inférieure à `ocr_review_at`. |
 | `suspicious` | Une issue de niveau `L6` et de sévérité `WARNING` est présente. |
+| `typographyDeviation` | Un intitulé ou une valeur typographique a le statut `incoherent`. Un bloc absent, `unmeasured` ou `not_applicable` ne pose pas ce fait. |
 | `band` | Bande du score global. |
 | `hasError` | Au moins une issue `ERROR`. |
 | `hasWarning` | Au moins une issue `WARNING`. |
@@ -180,6 +181,14 @@ Tout autre code d’indicateur modèle est ignoré pour L6. `unexpected_document
 
 `suspicious` → `REVIEW` / `SUSPICIOUS_INDICATOR`. Ce n’est pas un refus.
 
+### 3.8.1 Écart typographique
+
+La lecture d’identité ne demande plus la typographie. Un second appel juge le style des intitulés et des valeurs. Java calcule les scores. Un statut `incoherent` sur un intitulé ou une valeur, léger ou fort, pose `typographyDeviation`.
+
+Sur le parcours live, `/document/complete` attend seulement l’identité. La typographie tourne ensuite, pendant le verso ou le visage. La clôture du dossier attend ce second résultat. Le banc attend les deux appels.
+
+`typographyDeviation` → `REVIEW` / `TYPOGRAPHY_DEVIATION`. Ce n’est pas un refus. Un bloc absent, `unmeasured` ou `not_applicable` ne pose pas ce fait. Le rejeu live relit `typography_json`. Un échec du second appel est une revue `provider_unavailable`.
+
 ### 3.9 Bande
 
 ```
@@ -226,8 +235,9 @@ La première condition vraie fixe l’issue. Chaque condition suivante ajoute sa
 | 7 | `mrzFailed` | `REVIEW` | `MRZ_MISMATCH` |
 | 8 | `lowOcr` | `REVIEW` | `LOW_OCR_CONFIDENCE` |
 | 9 | `suspicious` | `REVIEW` | `SUSPICIOUS_INDICATOR` |
-| 10 | Issue encore vide, bande `HIGH_CONFIDENCE`, aucun `ERROR`, aucun `WARNING` | `PASS` | — |
-| 11 | Reste | `REVIEW` | `LOW_CONFIDENCE` |
+| 10 | `typographyDeviation` | `REVIEW` | `TYPOGRAPHY_DEVIATION` |
+| 11 | Issue encore vide, bande `HIGH_CONFIDENCE`, aucun `ERROR`, aucun `WARNING` | `PASS` | — |
+| 12 | Reste | `REVIEW` | `LOW_CONFIDENCE` |
 
 `outsideCorridor` est vrai seulement au rejeu live, quand le code classé est un schéma encore actif, qu’il n’est pas `UNKNOWN`, et qu’il est absent de la liste figée sur la session. Liste absente (banc, profil plateforme) : le corridor ne s’applique pas.
 
@@ -341,6 +351,7 @@ Catalogue actif seedé : `PASSPORT_TD3` (TD3, spécimen `UT`), `CANADA_PERMANENT
 | RG-V1-09 | Une MRZ `NONE` ne crée ni échec ni revue. Une MRZ attendue introuvable ou aux chiffres invalides est une revue `MRZ_MISMATCH`. |
 | RG-V1-10 | La confiance d’un champ requis sous `ocr_review_at` est une revue `LOW_OCR_CONFIDENCE`. Le plancher du seuil est 0,70. |
 | RG-V1-11 | Un indicateur L6 est une revue `SUSPICIOUS_INDICATOR`. |
+| RG-V1-11b | Un écart typographique `incoherent` est une revue `TYPOGRAPHY_DEVIATION`. |
 | RG-V1-12 | `PASS` exige `HIGH_CONFIDENCE`, zéro `ERROR` et zéro `WARNING`. |
 | RG-V1-13 | Tout autre cas est une revue `LOW_CONFIDENCE`. |
 | RG-V1-14 | Le visage et le gabarit ne s’exécutent que sur un document `APPROVED`. Ils ne réécrivent pas les raisons documentaires d’un refus ou d’une revue. |
@@ -352,7 +363,7 @@ Catalogue actif seedé : `PASSPORT_TD3` (TD3, spécimen `UT`), `CANADA_PERMANENT
 
 ## 9. Exemple
 
-Pièce lisible, bon côté, non expirée, classe connue et dans le corridor, champs requis présents, MRZ `VALID` ou `NOT_APPLICABLE`, confiances au-dessus du seuil, aucun indicateur L6, bande `HIGH_CONFIDENCE`, aucune issue.
+Pièce lisible, bon côté, non expirée, classe connue et dans le corridor, champs requis présents, MRZ `VALID` ou `NOT_APPLICABLE`, confiances au-dessus du seuil, aucun indicateur L6, aucun écart typographique, bande `HIGH_CONFIDENCE`, aucune issue.
 
 ```json
 {

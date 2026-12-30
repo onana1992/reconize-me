@@ -1,6 +1,7 @@
 package com.kyc.services.documentia;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -38,13 +39,16 @@ class TypographyReaderTest {
                 new ValueCheck("lastName", "incoherent", "strong", 2, "different_font"), typography.values().get(1));
         assertNull(typography.labels());
         assertNull(typography.labelsScore());
+        assertTrue(typography.deviation());
     }
 
     @Test
     void slightOrUnknownSeverityCountsHalf() {
-        assertEquals(0.5, read("""
+        Typography slight = read("""
                 { "values": [ { "field": "lastName", "status": "incoherent", "severity": "slight" } ] }
-                """).valuesScore());
+                """);
+        assertEquals(0.5, slight.valuesScore());
+        assertTrue(slight.deviation());
         assertEquals(0.5, read("""
                 { "values": [ { "field": "lastName", "status": "incoherent", "severity": "certain" } ] }
                 """).valuesScore());
@@ -60,6 +64,7 @@ class TypographyReaderTest {
         assertNull(typography.labelsScore());
         assertNull(typography.valuesScore());
         assertEquals("unmeasured", typography.values().get(0).status());
+        assertFalse(typography.deviation());
     }
 
     @Test
@@ -70,6 +75,7 @@ class TypographyReaderTest {
 
         assertEquals("not_applicable", typography.values().get(0).status());
         assertNull(typography.valuesScore());
+        assertFalse(typography.deviation());
     }
 
     @Test
@@ -101,6 +107,7 @@ class TypographyReaderTest {
         assertEquals(0.8125, typography.labelsScore());
         assertEquals("incoherent", typography.labels().status());
         assertTrue(typography.values().isEmpty());
+        assertTrue(typography.deviation());
     }
 
     @Test

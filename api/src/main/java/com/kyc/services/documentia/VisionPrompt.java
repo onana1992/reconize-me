@@ -15,7 +15,7 @@ public final class VisionPrompt {
     public static String fromCatalog(List<Schema> schemas, String captureSide) {
         StringBuilder prompt = new StringBuilder();
         prompt.append(
-                "Return one JSON document matching the response schema. First decide whether the image is one of the documents below. Each entry is one side of one document. Assign its code only when the printed title and issuer are those of that entry. Do not choose the nearest entry. A name, a date, or a plastic card is not enough. A hospital card, a university card, a health card, or any other card is not a catalog document: set classification.code to UNKNOWN, classification.confidence to 0, and fields to an empty array. classification.side is FRONT or BACK for a catalog document, and UNKNOWN otherwise. classification.version is only the version token, such as 2024. Do not copy country, document type, side, or jurisdiction into version. For lastName and firstName, copy every printed word of that field, including a repeated word. Field names must be copied from the list of the chosen side:\n");
+                "Return one JSON document matching the response schema. First decide whether the image is one of the documents below. Each entry is one side of one document. Assign its code only when the printed title and issuer are those of that entry. Do not choose the nearest entry. A name, a date, or a plastic card is not enough. A hospital card, a university card, a health card, or any other card is not a catalog document: set classification.code to UNKNOWN, classification.confidence to 0, and fields to an empty array. classification.side is FRONT or BACK for a catalog document, and UNKNOWN otherwise. classification.version is only the version token, such as 2024. Do not copy country, document type, side, or jurisdiction into version. For lastName and firstName, read the printed zone and copy every printed word of that field, in order, including a repeated word. Do not drop a word, and do not shorten the printed name to match the MRZ. Field names must be copied from the list of the chosen side:\n");
         if (schemas != null) {
             for (Schema schema : schemas) {
                 if (!otherSide(captureSide, schema)) {
@@ -27,6 +27,26 @@ public final class VisionPrompt {
             prompt.append("\nCapture side: ").append(captureSide.trim()).append('\n');
             prompt.append(
                     "The applicant was asked for this side. Set classification.side to the side you actually see, even when it differs. If it is not this side, report that side and return an empty fields array.\n");
+        }
+        return prompt.toString();
+    }
+
+    /** Champs déjà lus. Le modèle juge le style, sans recopier les valeurs. */
+    public static String typography(List<String> fields, String captureSide) {
+        StringBuilder prompt = new StringBuilder();
+        prompt.append(
+                "Judge only the typography of this document image. Do not read or return field values. Reply with one JSON object: {\"typography\":{\"labels\":{\"status\":\"coherent\",\"measured\":0,\"deviations\":[]},\"values\":[]}}.\n");
+        if (captureSide != null && !captureSide.isBlank()) {
+            prompt.append("Capture side: ").append(captureSide.trim()).append('\n');
+        }
+        prompt.append("Fields to judge:\n");
+        if (fields != null) {
+            for (String field : fields) {
+                if (field == null || field.isBlank() || "mrz".equals(field) || "barcode".equals(field)) {
+                    continue;
+                }
+                prompt.append("- ").append(field.trim()).append('\n');
+            }
         }
         return prompt.toString();
     }

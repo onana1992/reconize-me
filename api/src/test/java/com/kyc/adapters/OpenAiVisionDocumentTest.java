@@ -68,15 +68,28 @@ class OpenAiVisionDocumentTest {
         assertTrue(system.contains("\"fields\":["));
         assertTrue(system.contains("yyyy-MM-dd"));
         assertTrue(system.contains("keep every <"));
-        assertTrue(system.contains("\"typography\":{\"labels\":"));
+        assertFalse(system.contains("typography.labels"));
         String example = system.substring(system.indexOf("Example: ") + "Example: ".length());
-        assertTrue(mapper.readTree(example).get("typography").get("values").isArray());
+        assertTrue(mapper.readTree(example).get("fields").isArray());
         assertEquals(4096, body.get("max_completion_tokens").asInt());
         assertEquals("catalog prompt", body.get("messages").get(1).get("content").get(0).get("text").asText());
         JsonNode image = body.get("messages").get(1).get("content").get(1).get("image_url");
         assertTrue(image.get("url").asText().startsWith("data:image/png;base64,"));
         assertEquals("high", image.get("detail").asText());
         assertFalse(requestBody.get().contains(API_KEY));
+        assertEquals(1, calls.get());
+    }
+
+    @Test
+    void typographyUsesItsOwnPrompt() throws Exception {
+        client(Duration.ofSeconds(5)).completeTypography(IMAGE, "image/png", "typography prompt", "high");
+
+        JsonNode body = mapper.readTree(requestBody.get());
+        String system = body.get("messages").get(0).get("content").asText();
+        assertTrue(system.contains("typography.labels"));
+        assertTrue(system.contains("Do not return field values"));
+        assertEquals(1024, body.get("max_completion_tokens").asInt());
+        assertEquals("typography prompt", body.get("messages").get(1).get("content").get(0).get("text").asText());
         assertEquals(1, calls.get());
     }
 

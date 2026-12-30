@@ -87,7 +87,10 @@ public final class MrzEngine {
                     fields.add(fromMrz(field, mrzKey));
                     continue;
                 }
-                if (visual.equals(mrzKey)) {
+                boolean name = "lastName".equals(field.field()) || "firstName".equals(field.field());
+                String visualKey = name ? nameKey(visual) : visual;
+                String bandKey = name ? nameKey(mrzKey) : mrzKey;
+                if (visualKey.equals(bandKey)) {
                     fields.add(new NormalizedField(
                             field.field(),
                             field.value(),
@@ -96,8 +99,15 @@ public final class MrzEngine {
                             field.confidence(),
                             "MRZ".equals(field.source()) ? "MRZ" : "VISUAL_AND_MRZ",
                             field.validationStatus()));
-                } else if (namePrefix(field.field(), visual, mrzKey)) {
-                    fields.add(fromMrz(field, mrzKey));
+                } else if (name && mrzAbbreviates(visualKey, bandKey)) {
+                    fields.add(new NormalizedField(
+                            field.field(),
+                            field.value(),
+                            field.normalizedValue(),
+                            field.comparisonKey(),
+                            field.confidence(),
+                            "VISUAL_AND_MRZ",
+                            field.validationStatus()));
                 } else if (td3) {
                     mismatch = true;
                     fields.add(fromMrz(field, mrzKey, "MISMATCH"));
@@ -387,27 +397,65 @@ public final class MrzEngine {
     }
 
     /**
-     * Un nom visuel qui reprend seulement le début du nom MRZ est une lecture incomplète.
-     * La bande aux chiffres valides fournit alors le nom entier.
+     * Accents retirés, casse unifiée, tirets ramenés à une espace, apostrophes retirées.
+     * La bande omet l'apostrophe et écrit le tiret comme une séparation : la comparaison
+     * se fait sur cette forme.
      */
-    private static boolean namePrefix(String field, String visual, String mrzKey) {
-        if (!"lastName".equals(field) && !"firstName".equals(field)) {
+    private static String nameKey(String value) {
+        String decomposed = Normalizer.normalize(value, Normalizer.Form.NFD);
+        StringBuilder key = new StringBuilder(decomposed.length());
+        boolean space = true;
+        for (int i = 0; i < decomposed.length(); i++) {
+            char c = decomposed.charAt(i);
+            int type = Character.getType(c);
+            if (type == Character.NON_SPACING_MARK || type == Character.COMBINING_SPACING_MARK) {
+                continue;
+            }
+            if (c == '\'' || c == '\u2019') {
+                continue;
+            }
+            if (c == '-' || Character.isWhitespace(c)) {
+                if (!space) {
+                    key.append(' ');
+                    space = true;
+                }
+                continue;
+            }
+            key.append(Character.toUpperCase(c));
+            space = false;
+        }
+        int end = key.length();
+        if (end > 0 && key.charAt(end - 1) == ' ') {
+            key.setLength(end - 1);
+        }
+        return key.toString();
+    }
+
+    /**
+     * La bande peut être une forme abrégée du nom imprimé : mots omis en fin de nom,
+     * ou dernier mot coupé. Elle ne peut pas dire un autre nom, ni un nom plus long
+     * que celui que le modèle a lu dans la zone imprimée.
+     */
+    private static boolean mrzAbbreviates(String visual, String mrzKey) {
+        if (visual == null || mrzKey == null || visual.isBlank() || mrzKey.isBlank()) {
             return false;
         }
-        if (visual == null || mrzKey == null) {
+        String[] printed = visual.split(" ");
+        String[] band = mrzKey.split(" ");
+        if (band.length == 0 || band.length > printed.length) {
             return false;
         }
-        String[] seen = visual.trim().split("\\s+");
-        String[] expected = mrzKey.trim().split("\\s+");
-        if (seen.length == 0 || seen.length >= expected.length || seen[0].isBlank()) {
-            return false;
-        }
-        for (int i = 0; i < seen.length; i++) {
-            if (!seen[i].equals(expected[i])) {
+        for (int i = 0; i < band.length - 1; i++) {
+            if (!band[i].equals(printed[i])) {
                 return false;
             }
         }
-        return true;
+        String lastBand = band[band.length - 1];
+        String printedWord = printed[band.length - 1];
+        if (!printedWord.startsWith(lastBand) || lastBand.isEmpty()) {
+            return false;
+        }
+        return band.length < printed.length || lastBand.length() < printedWord.length();
     }
 
     private static List<String> block(String text, int width, int count) {

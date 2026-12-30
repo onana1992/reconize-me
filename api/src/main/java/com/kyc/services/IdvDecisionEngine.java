@@ -287,6 +287,10 @@ public class IdvDecisionEngine {
             issue = issue == null ? "REVIEW" : issue;
             reasons.add("SUSPICIOUS_INDICATOR");
         }
+        if (facts.typographyDeviation()) {
+            issue = issue == null ? "REVIEW" : issue;
+            reasons.add("TYPOGRAPHY_DEVIATION");
+        }
         if (issue == null && "HIGH_CONFIDENCE".equals(facts.band()) && !facts.hasError() && !facts.hasWarning()) {
             issue = "PASS";
         }
@@ -324,7 +328,8 @@ public class IdvDecisionEngine {
             boolean hasError,
             boolean hasWarning,
             Map<String, Object> extractedIdentity,
-            String mrzStatus) {
+            String mrzStatus,
+            boolean typographyDeviation) {
 
         public VisionFacts(
                 boolean readable,
@@ -356,7 +361,43 @@ public class IdvDecisionEngine {
                     hasError,
                     hasWarning,
                     extractedIdentity,
-                    null);
+                    null,
+                    false);
+        }
+
+        public VisionFacts(
+                boolean readable,
+                String captureReason,
+                boolean expired,
+                boolean unknown,
+                boolean wrongSide,
+                boolean missingRequired,
+                boolean mrzFailed,
+                boolean mrzRefusal,
+                boolean lowOcr,
+                boolean suspicious,
+                String band,
+                boolean hasError,
+                boolean hasWarning,
+                Map<String, Object> extractedIdentity,
+                String mrzStatus) {
+            this(
+                    readable,
+                    captureReason,
+                    expired,
+                    unknown,
+                    wrongSide,
+                    missingRequired,
+                    mrzFailed,
+                    mrzRefusal,
+                    lowOcr,
+                    suspicious,
+                    band,
+                    hasError,
+                    hasWarning,
+                    extractedIdentity,
+                    mrzStatus,
+                    false);
         }
     }
 

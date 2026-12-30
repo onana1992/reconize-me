@@ -19,6 +19,7 @@ import com.kyc.services.documentia.DocumentLiveView;
 import com.kyc.services.documentia.DocumentValidator;
 import com.kyc.services.documentia.SchemaEdition;
 import com.kyc.services.documentia.SchemaRegistry;
+import com.kyc.services.documentia.TypographyNeed;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,6 +31,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Insère le dossier une fois par face. Une désactivation de schéma ne réécrit pas la ligne. */
 @Service
@@ -47,6 +49,33 @@ public class DocumentAnalysisStore {
 
     public Optional<VerificationDocumentAnalysis> find(UUID verificationId, String side) {
         return analyses.findByVerificationIdAndSide(verificationId, side);
+    }
+
+    @Transactional
+    public void replaceTypography(UUID verificationId, String side, Typography typography, String status) {
+        find(verificationId, side).ifPresent(row -> {
+            if (!"PENDING".equals(row.getTypographyStatus())) {
+                return;
+            }
+            row.replaceTypography(json(typography), status);
+            analyses.save(row);
+        });
+    }
+
+    public boolean typographyPending(UUID verificationId, String side) {
+        return find(verificationId, side)
+                .map(row -> "PENDING".equals(row.getTypographyStatus()))
+                .orElse(false);
+    }
+
+    public boolean typographyFailed(UUID verificationId) {
+        return failed(verificationId, "FRONT") || failed(verificationId, "BACK");
+    }
+
+    private boolean failed(UUID verificationId, String side) {
+        return find(verificationId, side)
+                .map(row -> "FAILED".equals(row.getTypographyStatus()))
+                .orElse(false);
     }
 
     public void delete(UUID verificationId, String side) {
@@ -68,6 +97,9 @@ public class DocumentAnalysisStore {
         detection.put("documentDetected", parsed.documentDetected());
         detection.put("detection", parsed.detection());
         detection.put("quality", parsed.quality());
+        String typographyStatus = parsed.typography() != null
+                ? "DONE"
+                : TypographyNeed.measure(parsed) ? "PENDING" : "SKIPPED";
         analyses.save(new VerificationDocumentAnalysis(
                 verificationId,
                 side,
@@ -82,6 +114,7 @@ public class DocumentAnalysisStore {
                 json(view.response().indicators()),
                 json(view.response().scores()),
                 json(parsed.typography()),
+                typographyStatus,
                 now));
         Typography typography = parsed.typography();
         log.info(
@@ -121,7 +154,8 @@ public class DocumentAnalysisStore {
                     List.of(),
                     List.of(),
                     indicators,
-                    identity);
+                    identity,
+                    typography(row));
             DecisionProfile bounds = profile == null ? DecisionProfile.platform() : profile;
             DocumentValidator.Prepared prepared = DocumentValidator.prepare(
                     edition,
@@ -152,7 +186,8 @@ public class DocumentAnalysisStore {
                             facts.hasError(),
                             facts.hasWarning(),
                             facts.extractedIdentity(),
-                            facts.mrzStatus()),
+                            facts.mrzStatus(),
+                            facts.typographyDeviation()),
                     prepared.signals());
             boolean outside = outsideCorridor(classification, acceptedCodes, registry);
             IdvDecisionEngine.Result result =
@@ -208,6 +243,14 @@ public class DocumentAnalysisStore {
     private Classification readClassification(VerificationDocumentAnalysis row) {
         try {
             return read(row.getClassificationJson(), Classification.class);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private Typography typography(VerificationDocumentAnalysis row) {
+        try {
+            return read(row.getTypographyJson(), Typography.class);
         } catch (RuntimeException e) {
             return null;
         }

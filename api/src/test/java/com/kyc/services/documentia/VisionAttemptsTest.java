@@ -62,7 +62,7 @@ class VisionAttemptsTest {
                         List.of())));
         assertTrue(prompt.contains("UNKNOWN"));
         assertTrue(prompt.contains("Do not choose the nearest entry."));
-        assertTrue(prompt.contains("For lastName and firstName, copy every printed word of that field, including a repeated word."));
+        assertTrue(prompt.contains("For lastName and firstName, read the printed zone and copy every printed word of that field, in order, including a repeated word. Do not drop a word, and do not shorten the printed name to match the MRZ."));
         assertTrue(prompt.contains("QUEBEC_DRIVER_LICENSE"));
         assertTrue(prompt.contains("CAMEROON_NATIONAL_ID"));
         assertTrue(prompt.contains("2016"));

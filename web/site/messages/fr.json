@@ -1922,6 +1922,22 @@
     ],
     "note": "Une pièce hors liste est refusée avec son motif, jamais devinée. Vous avez besoin d’une autre pièce ? Écrivez-nous."
   },
+  "blog": {
+    "metaTitle": "Blog",
+    "metaDescription": "Vérification d’identité, présence réelle, lecture des pièces et criblage : des articles de fond pour les équipes produit, conformité et fraude.",
+    "eyebrow": "Blog",
+    "title": "L’identité numérique, expliquée simplement",
+    "lead": "Des articles de fond sur la vérification d’identité, la biométrie et le criblage. Écrits pour les équipes produit, conformité et fraude qui doivent décider, puis expliquer leurs décisions.",
+    "featured": "À la une",
+    "allTitle": "Tous les articles",
+    "read": "Lire l’article",
+    "minutes": "{minutes} min de lecture",
+    "toc": "Dans cet article",
+    "takeaways": "À retenir",
+    "back": "Tous les articles",
+    "moreTitle": "Continuer la lecture",
+    "productLabel": "Le produit dont parle cet article"
+  },
   "notFound": {
     "metaTitle": "Page introuvable",
     "title": "Cette page n’existe pas",

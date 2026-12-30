@@ -141,14 +141,15 @@ L’ordre ne se réordonne pas dans l’interface.
 | 7 | MRZ en échec | Revue `MRZ_MISMATCH` | Non |
 | 8 | Confiance d’un champ requis sous le seuil OCR | Revue `LOW_OCR_CONFIDENCE` | Seuil, au-dessus du plancher |
 | 9 | Indicateur suspect | Revue `SUSPICIOUS_INDICATOR` | Non. Jamais un refus automatique, jamais un approuvé |
-| 10 | Bande haute, aucun erreur, aucun avertissement | Approuvé | Non |
-| 11 | Reste du document | Revue `LOW_CONFIDENCE` | Non |
-| 12 | Liveness sous le seuil | Refus `liveness_fail` | Seuil, au-dessus du plancher |
-| 13 | Similarité sous le seuil de refus | Refus `face_match_fail` | Seuil, au-dessus du plancher |
-| 14 | Similarité sous le seuil d’approbation | Revue `face_match_borderline` | Seuil, au-dessus du plancher |
-| 15 | Liveness et similarité au-dessus | Approuvé | Non |
-| 16 | Plafond d’essais photo | Voir §7.2 | Issue seulement |
-| 17 | Fournisseur indisponible | Revue `provider_unavailable` | Non |
+| 10 | Écart typographique | Revue `TYPOGRAPHY_DEVIATION` | Non. Jamais un refus automatique, jamais un approuvé |
+| 11 | Bande haute, aucun erreur, aucun avertissement | Approuvé | Non |
+| 12 | Reste du document | Revue `LOW_CONFIDENCE` | Non |
+| 13 | Liveness sous le seuil | Refus `liveness_fail` | Seuil, au-dessus du plancher |
+| 14 | Similarité sous le seuil de refus | Refus `face_match_fail` | Seuil, au-dessus du plancher |
+| 15 | Similarité sous le seuil d’approbation | Revue `face_match_borderline` | Seuil, au-dessus du plancher |
+| 16 | Liveness et similarité au-dessus | Approuvé | Non |
+| 17 | Plafond d’essais photo | Voir §7.2 | Issue seulement |
+| 18 | Fournisseur indisponible | Revue `provider_unavailable` | Non |
 
 Le consentement refusé reste un refus `consent_declined`, hors de ce profil.
 

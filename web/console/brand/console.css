@@ -1171,12 +1171,60 @@ a.rm-back:hover {
 }
 
 @media (max-width: 40rem) {
+  .rm-auth {
+    padding-inline: var(--rm-space-4);
+  }
+
+  /* Le logo centré laisse une colonne trop étroite : le sélecteur de langue
+     déborde et se fait rogner. Sur petit écran, la marque passe à gauche. */
+  .rm-auth-brand {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--rm-space-3);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rm-auth-brand-slot {
+    display: none;
+  }
+
+  .rm-auth-brand .rm-app-brand {
+    min-width: 0;
+  }
+
+  .rm-auth .rm-lang-menu {
+    flex-shrink: 0;
+  }
+
   .rm-auth-split {
     grid-template-columns: 1fr;
   }
 
   .rm-auth-help span {
     display: none;
+  }
+}
+
+@media (max-width: 22.5rem) {
+  .rm-auth .rm-lang-label,
+  .rm-auth .rm-lang-trigger svg:last-of-type {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .rm-auth .rm-lang-trigger {
+    position: relative;
+    width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0;
   }
 }
 
