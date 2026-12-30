@@ -144,7 +144,7 @@ public class IdvStoreConfig {
             DocumentAnalysisBuffer buffer,
             SchemaRegistry registry,
             @Value("${kyc.document-ia.provider:fake}") String provider,
-            @Value("${kyc.document-ia.openai-model:gpt-4.1-mini}") String model) {
+            @Value("${kyc.document-ia.openai-model:gpt-6-luna}") String model) {
         String modelId = "openai".equals(provider) ? model : provider;
         return new VisionDocumentAi(lab, buffer, registry, modelId);
     }

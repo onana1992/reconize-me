@@ -60,7 +60,8 @@ class OpenAiVisionDocumentTest {
         assertEquals("{\"detection\":\"DOCUMENT_PRESENT\"}", raw);
         assertEquals("Bearer " + API_KEY, authorization.get());
         JsonNode body = mapper.readTree(requestBody.get());
-        assertEquals("gpt-4.1-mini", body.get("model").asText());
+        assertEquals("gpt-6-luna", body.get("model").asText());
+        assertEquals("none", body.get("reasoning_effort").asText());
         assertEquals("json_object", body.get("response_format").get("type").asText());
         String system = body.get("messages").get(0).get("content").asText();
         assertTrue(system.contains("\"detection\":\"DOCUMENT_PRESENT\""));
@@ -158,11 +159,22 @@ class OpenAiVisionDocumentTest {
     void missingKeyFailsBeforeAnyCall() {
         assertThrows(
                 IllegalStateException.class,
-                () -> new OpenAiVisionDocument("  ", "gpt-4.1-mini", mapper));
+                () -> new OpenAiVisionDocument("  ", "gpt-6-luna", mapper));
+    }
+
+    @Test
+    void olderMiniKeepsThePreviousRequestShape() throws Exception {
+        String endpoint = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1/chat/completions";
+        new OpenAiVisionDocument(API_KEY, "gpt-4.1-mini", endpoint, Duration.ofSeconds(5), mapper)
+                .complete(IMAGE, "image/jpeg", "catalog prompt");
+
+        JsonNode body = mapper.readTree(requestBody.get());
+        assertEquals("gpt-4.1-mini", body.get("model").asText());
+        assertFalse(body.has("reasoning_effort"));
     }
 
     private OpenAiVisionDocument client(Duration timeout) {
         String endpoint = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1/chat/completions";
-        return new OpenAiVisionDocument(API_KEY, "gpt-4.1-mini", endpoint, timeout, mapper);
+        return new OpenAiVisionDocument(API_KEY, "gpt-6-luna", endpoint, timeout, mapper);
     }
 }

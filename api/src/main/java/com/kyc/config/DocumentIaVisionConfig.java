@@ -29,7 +29,7 @@ public class DocumentIaVisionConfig {
     @ConditionalOnProperty(prefix = "kyc.document-ia", name = "provider", havingValue = "openai")
     public VisionDocumentPort openAiVisionDocument(
             @Value("${kyc.document-ia.openai-api-key:}") String apiKey,
-            @Value("${kyc.document-ia.openai-model:gpt-4.1-mini}") String model,
+            @Value("${kyc.document-ia.openai-model:gpt-6-luna}") String model,
             ObjectMapper objectMapper) {
         return new OpenAiVisionDocument(apiKey, model, objectMapper);
     }
