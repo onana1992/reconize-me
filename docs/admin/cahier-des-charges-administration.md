@@ -70,7 +70,7 @@ L’analyste du client continue de trancher ses dossiers. L’administration ne 
 | Publier un nouveau plancher identité, authentification ou AML | Les nombres se lisent. Les changer reste une livraison versionnée, hors formulaire. |
 | Activer ou retirer une définition de document | Le catalogue se lit. L’écriture reste le registre déjà servi par l’API. |
 | Déposer un spécimen | Le guide d’ajout d’une pièce reste le chemin. L’écran montre l’identifiant, la version et la présence de la somme. |
-| Changer le prix unitaire ou les packs | 0,90 $ USD et les packs 50 / 100 / 250 / 500 $ restent ceux du contrat MVP. L’écran les affiche. |
+| Changer le prix unitaire ou les packs | Les prix viennent de `kyc.billing` : 0,80 $ la vérification seule, 1,30 $ avec criblage, 0,10 $ l’authentification, 0,50 $ le criblage. Les packs restent 50 / 100 / 250 / 500 $ USD. L’écran les affiche. |
 | Second facteur TOTP | L’entrée de cette livraison est le mot de passe. Le TOTP viendra devant les mêmes routes, sans les redessiner. |
 
 ### 3.3 Hors produit
@@ -218,7 +218,7 @@ Une organisation suspendue n’a pas de bouton Relancer.
 
 ### 7.5 Facturation
 
-Lecture : solde, devise USD, prix unitaire affiché (0,90 $ la vérification d’identité live), packs autorisés, ledger, consommation par produit. Le ledger interne reste la source de vérité du solde. Stripe reste la source de vérité des paiements carte. Cet écran n’ouvre pas un Checkout et ne stocke pas de carte.
+Lecture : solde, devise USD, prix affichés (0,80 $ la vérification seule, 1,30 $ avec criblage, 0,10 $ l’authentification, 0,50 $ le criblage), packs autorisés, ledger, consommation par produit. Le ledger interne reste la source de vérité du solde. Stripe reste la source de vérité des paiements carte. Cet écran n’ouvre pas un Checkout et ne stocke pas de carte.
 
 **Avoir.** L’administrateur ajoute une écriture :
 

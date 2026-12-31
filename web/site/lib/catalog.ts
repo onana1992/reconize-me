@@ -1,13 +1,9 @@
 /*
  * La gamme, et surtout ce qui est vendable dedans.
  *
- * Un seul endroit décide de la disponibilité d'un produit. Le CDC §6 l'interdit
- * ailleurs : un produit sur la feuille de route n'a ni bouton d'essai ni bouton
- * d'achat. Le kill de la roadmap est explicite là-dessus — une vitrine
- * qui vend l'authentification biométrique ou le criblage AML bloque le go-live.
- *
- * Les trois produits sont disponibles. Le badge du menu et les cartes
- * lisent ce tableau : une ligne à false les repasse en feuille de route.
+ * Un seul endroit décide de la disponibilité d'un produit. Les trois produits
+ * sont vendus. Le badge du menu et les cartes lisent ce tableau : une ligne
+ * à false les repasse en feuille de route.
  */
 
 import type { RouteKey } from "./routes";

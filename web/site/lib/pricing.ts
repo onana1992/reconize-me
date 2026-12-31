@@ -1,6 +1,7 @@
 /*
- * Organization credit is debited per live resource. Sandbox is always free.
- * Frozen M3: USD, $0.90 per live verification, packs $50 / $100 / $250 / $500.
+ * Organization credit is debited when a live result is delivered. Sandbox is free.
+ * Identity $0.80 alone, identity with screening $1.30, authentication $0.10,
+ * AML screening $0.50. Packs $50 / $100 / $250 / $500.
  */
 
 import type { Locale } from "./locales";
@@ -11,8 +12,15 @@ const CURRENCY = "USD";
 
 export const PRICING = {
   identity: {
-    /** Prix unitaire d'une vérification live. Le sandbox est à 0. */
-    liveUnit: 0.9,
+    /** Prix d'une vérification live seule. Le sandbox est à 0. */
+    liveUnit: 0.8,
+    withScreening: 1.3,
+  },
+  authentication: {
+    liveUnit: 0.1,
+  },
+  aml: {
+    liveUnit: 0.5,
   },
 } as const;
 

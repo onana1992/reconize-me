@@ -152,7 +152,7 @@ Le flow et la console **ne changent pas** : PUT/GET restent `/v1/objects?key=…
 
 ## 8. Vérifier que le live parle vraiment à AWS
 
-1. Console Recogniz-Me : org avec **solde ≥ 0,90 $**, intégration **`live`**, clé `ky_live_`.
+1. Console Recogniz-Me : org avec **solde ≥ 0,80 $**, intégration **`live`**, clé `ky_live_`.
 2. Crée une vérification, ouvre le flow, consentement, **recto permis QC**, selfie de la **même** personne.
 3. Logs API : `CompareFaces completed` (durée, **pas** de nom ni numéro de permis).
 4. Fiche console : extraits réels, `rules_version` = `vision-1`.

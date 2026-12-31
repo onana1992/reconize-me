@@ -1,10 +1,10 @@
 # Politique de conservation des données — Recogniz-Me
 
 **Version :** 0.1 · **Date :** 21 décembre 2026  
-**Statut :** projet à valider avant publication  
+**Statut :** brouillon en cours de relecture. Les services ne sont pas encore lancés. Ce texte ne fait pas foi.  
 **Éditeur :** `[DÉNOMINATION SOCIALE]` · **Contact :** [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com)
 
-Cette politique complète la [politique de confidentialité de Recogniz-Me](./politique-confidentialite-recogniz-me.md). Elle décrit combien de temps les données sont conservées sur la plateforme, à partir de quelle date et comment demander leur suppression. L’accord de traitement des données encadre les instructions du Client et le sort des données en fin de contrat.
+Cette politique complète la [politique de confidentialité de Recogniz-Me](./politique-confidentialite-recogniz-me.md). Elle décrit combien de temps les données sont conservées sur la plateforme, à partir de quelle date et comment demander leur suppression. L’[accord de traitement des données](./accord-traitement-donnees-recogniz-me.md) encadre les instructions du Client et le sort des données en fin de contrat.
 
 ## 1. Qui fixe les durées ?
 
@@ -15,8 +15,8 @@ Le réglage par défaut est une configuration du produit, pas une durée imposé
 ## 2. Durées appliquées sur la plateforme
 
 - **Dossier de vérification d’identité : 36 mois par défaut, réglables de 1 à 60 mois.** Une échéance est calculée à la création, puis recalculée à partir de la première décision enregistrée. Une révision ultérieure de la décision ne relance pas le délai. La règle couvre le dossier, notamment les champs extraits, les analyses, les signaux, le consentement, les contrôles d’appareil et les captures de document ou de visage encore présentes dans le dossier.
-- **Session d’authentification biométrique, si cette fonction est activée : 36 mois par défaut, réglables de 1 à 60 mois, à partir de la création de la session** pour les nouvelles sessions. Cela couvre la décision, les contrôles et les captures de la session encore présentes. La référence faciale enrôlée suit une règle distincte (§ 3).
-- **Dossier de criblage AML, si cette fonction est activée : 36 mois par défaut, réglables de 1 à 60 mois, à partir de la création.** Cela couvre les données soumises, le résultat et les correspondances enregistrées. Un criblage lié à une vérification dispose de sa propre échéance : supprimer la vérification ne suffit pas à supprimer le criblage.
+- **Session d’authentification biométrique : 36 mois par défaut, réglables de 1 à 60 mois, à partir de la création de la session** pour les nouvelles sessions. Cela couvre la décision, les contrôles et les captures de la session encore présentes. La référence faciale enrôlée suit une règle distincte (§ 3).
+- **Dossier de criblage AML : 36 mois par défaut, réglables de 1 à 60 mois, à partir de la création.** Cela couvre les données soumises, le résultat et les correspondances enregistrées. Un criblage lié à une vérification dispose de sa propre échéance : supprimer la vérification ne suffit pas à supprimer le criblage.
 - **Événements du journal d’audit : 12 mois par défaut, à partir de leur enregistrement.** Ils sont purgés séparément. La suppression d’un dossier peut laisser une trace d’audit de l’action, sans conserver pour autant le dossier lui-même. Cette durée ne s’applique pas automatiquement aux journaux techniques de l’hébergeur.
 - **Liens hébergés : 1 heure par défaut.** Pour une vérification d’identité, la durée de validité est configurable de 15 minutes à 72 heures. L’expiration du lien bloque l’accès au parcours ; elle ne supprime pas le dossier ni les données déjà recueillies.
 

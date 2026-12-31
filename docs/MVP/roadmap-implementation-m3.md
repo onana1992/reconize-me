@@ -16,6 +16,8 @@
 
 Ce document dit **quand** et **dans quel ordre** on construit M3. Un palier n’est pas vert sans son **livrable démontrable**. Le *quoi* reste dans le CDC §10.
 
+**Configuration actuelle, postérieure à ce cycle :** vérification seule **0,80 $**, vérification avec criblage **1,30 $**, authentification **0,10 $**, criblage **0,50 $**. Le solde est contrôlé à la création ; le débit intervient lors d’un résultat facturable. Les montants et le débit à la création ci-dessous décrivent le gel M3 du 17 septembre 2026.
+
 ---
 
 ## 1. Cible

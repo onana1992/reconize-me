@@ -1114,7 +1114,7 @@ Notation : `RG-<THÈME>-<n>`. Chaque règle est testable.
 |---|---|
 | RG-SBX-01 | `ky_test_` : zéro appel vision, y compris sur le banc (`403 sandbox_no_vision`) ; test automatisé obligatoire. |
 | RG-SBX-02 | Scénarios sandbox : `approved` (défaut), `expired`, `unsupported`, `liveness_fail`, `mismatch`, `review` (voir UC-07). `sandbox_scenario` est **ignoré** en live (posé à `null` à la création). |
-| RG-SBX-03 | Débit : une vérification **live** est débitée à la création (hors module) ; le banc et les fixtures ne débitent jamais. |
+| RG-SBX-03 | Débit : le solde d’une vérification **live** est contrôlé à la création ; le crédit est débité lorsqu’un résultat facturable est enregistré (hors module) ; le banc et les fixtures ne débitent jamais. |
 
 ### 8.14 Sécurité et confidentialité — `RG-SEC`
 

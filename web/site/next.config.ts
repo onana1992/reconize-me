@@ -6,9 +6,6 @@ const RETIRED_PATHS = [
   "/company",
   "/security",
   "/contact",
-  "/legal/terms",
-  "/legal/privacy",
-  "/legal/dpa",
 ];
 
 const nextConfig: NextConfig = {

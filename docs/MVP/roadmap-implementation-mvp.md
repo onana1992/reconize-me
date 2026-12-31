@@ -395,8 +395,8 @@ Ne bloquent **pas** M0–M2.
 | Décision | Choix | Bloque |
 |---|---|---|
 | Devise Stripe | **USD** (figé 17 sept. 2026 ; vitrine encore EUR jusqu’à B1) | M3 |
-| Prix unitaire IDV live | **0,90 $** | M3 |
-| Comptage | À la **création** live | M3 |
+| Prix unitaire IDV live | **0,90 $** au gel M3 ; configuration actuelle **0,80 $** seule | M3 |
+| Comptage | À la **création** live au gel M3 ; débit actuel lors d’un résultat facturable | M3 |
 | Packs de recharge | **50 / 100 / 250 / 500 $** | M3 |
 | Canal MVP | **Carte** seule (Checkout) | M3 |
 | Plafond de dépense / recharge auto | Hors MVP | — |
