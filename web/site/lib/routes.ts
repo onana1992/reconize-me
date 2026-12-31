@@ -27,6 +27,7 @@ export const ROUTES = {
   terms: "/legal/terms",
   privacy: "/legal/privacy",
   dpa: "/legal/dpa",
+  retention: "/legal/retention",
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;
@@ -62,7 +63,7 @@ export const FOOTER_NAV: { heading: "products" | "resources" | "legal"; items: R
     items: ["identityVerification", "biometricAuthentication", "amlScreening"],
   },
   { heading: "resources", items: ["docs", "supportedDocuments", "blog", "pricing"] },
-  { heading: "legal", items: ["terms", "privacy", "dpa"] },
+  { heading: "legal", items: ["terms", "privacy", "dpa", "retention"] },
 ];
 
 /** Priorités de sitemap : l'accueil et le produit vendable passent devant le légal. */
@@ -82,4 +83,5 @@ export const SITEMAP_PRIORITY: Record<RouteKey, number> = {
   terms: 0.3,
   privacy: 0.3,
   dpa: 0.3,
+  retention: 0.3,
 };

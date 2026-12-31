@@ -289,7 +289,7 @@ Livré. Le détail est [`specification-detaillee-ad5.md`](./specification-detail
 - Listes et fiches identité, authentification (sessions et enrôlements), AML : identifiants, statuts, décisions, raisons, versions, scores, catégories, source nommée. Le sérialiseur de ce palier n’a pas les champs d’identité.
 - Intégrations transverses : préfixe seulement.
 - Webhooks : livraisons, filtre `failed` par défaut. Lecture de `delivered`. Pas de bouton Relancer.
-- Facturation en lecture : solde, prix 0,90 $, packs, ledger, consommation. Pas d’écriture.
+- Facturation en lecture : solde, prix configurés (0,80 $ identité seule, 1,30 $ avec criblage, 0,10 $ authentification, 0,50 $ criblage), packs, ledger, consommation. Pas d’écriture.
 - **Référentiels.** Lecture du catalogue documentaire, des gabarits d’authenticité, des planchers de politique. Les trois rôles. Aucune route d’écriture : un `POST` sur ces chemins n’existe pas.
   - Catalogue : une ligne par définition (code, pays, type, côté, version active). Commun, sans organisation.
   - Gabarits : identifiant, version de moteur, somme présente ou absente. Pas de téléversement.
@@ -413,7 +413,7 @@ Le drapeau ne suffit pas. Les chemins du client le consultent.
 
 - Avoir de 50 $ : le solde admin et le ledger client augmentent de 5 000 cents. Le nom de l’administrateur est absent de la réponse console.
 - Débit supérieur au solde : refus, solde identique avant et après.
-- Le prix affiché reste 0,90 $ et n’a pas de formulaire.
+- Les prix affichés restent ceux de `kyc.billing` et n’ont pas de formulaire.
 - L’accueil d’une plateforme sans dossier ne contient aucun champ d’identité.
 
 **Hors palier.** Checkout Stripe. Changement de pack ou de prix.

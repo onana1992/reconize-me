@@ -14,7 +14,7 @@
 - [`roadmap-implementation-mvp.md`](./roadmap-implementation-mvp.md) — calendrier M0–M6 ; corridor live = permis QC
 - [`specification-m4-capture-idv-stub.md`](./specification-m4-capture-idv-stub.md) — flow, statuts, ports stub — **réutilisés**
 - [`roadmap-implementation-m4.md`](./roadmap-implementation-m4.md) — C1–C4 ; M5 après C4
-- [`roadmap-implementation-m3.md`](./roadmap-implementation-m3.md) — débit live à la création ; webhook Stripe ≠ webhook client
+- [`roadmap-implementation-m3.md`](./roadmap-implementation-m3.md) — crédit d’organisation ; webhook Stripe ≠ webhook client
 - [`../cout-unitaire-verification.md`](../cout-unitaire-verification.md) — COGS AnalyzeID / CompareFaces
 
 Ce document dit **quand** et **dans quel ordre** on construit M5. Un palier n’est pas vert sans son **livrable démontrable**. Le *quoi* reste dans la [spec M5](./specification-m5-aws-live-webhook.md).
@@ -100,7 +100,7 @@ Ne pas reconstruire D1–D4. Ne pas confondre **code branché** et **AWS allumé
 |---|---|
 | Compte, session, rôles, `API_KEY_*` / `VERIFICATION_*` | **Livré** (M2 + T) |
 | `Integration` (`test` \| `live`), clés, `verifications.integration_id` | **Livré** (V15–V16) |
-| Ledger, `ky_live_` si solde ≥ 900 ¢, débit à la création | **Livré** (M3) |
+| Ledger, `ky_live_` si solde suffisant ; configuration actuelle : 80 ¢ la vérification seule, débit lors d’un résultat facturable | **Livré** (M3, tarifs ensuite mis à jour) |
 | Flow, capture, stub `m4-1`, fiche, revue, isolation médias | **Livré** (M4) |
 | Freeze AnalyzeID QC | **Livré** — [`mapping-analyzeid-qc.md`](./mapping-analyzeid-qc.md) |
 | `HostedFlowService.decide` | Route par `integrations.mode` : stub `m4-1` **ou** `Aws*` + `decideLive` `m5-1` |
@@ -266,7 +266,7 @@ Changer un seuil = `m5-2`.
 - [ ] Compte AWS staging, IAM moindre privilège
 - [ ] `kyc.aws.enabled=true` hors git
 - [ ] Chaîne de credentials SDK visible (`aws sts get-caller-identity`)
-- [ ] Intégration `live` + solde ≥ 0,90 $
+- [ ] Intégration `live` + solde ≥ 0,80 $
 - [ ] Flow : consentement → recto QC → selfie → fiche extraits réels, `rules_version = m5-1`
 - [ ] Même org, intégration `test` : 0 appel AWS (compteur CloudTrail / logs)
 - [ ] Webhook de test reçoit le POST signé

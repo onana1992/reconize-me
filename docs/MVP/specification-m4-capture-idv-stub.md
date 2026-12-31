@@ -32,7 +32,7 @@ Permettre à une organisation **sandbox** de **prouver une identité à distance
 
 **Après M4 :** le happy path CDC §11.1 tourne en `ky_test_` : consentement → pièce → selfie → statut terminal + raisons, 0 Textract / Rekognition.
 
-**As-built octobre 2026 (hors contrat M4, déjà en code) :** chaque session porte un `integration_id` (sprint I, V15) ; une clé Bearer est **scopée à cette intégration** ; `test` → stub `m4-1` ; `live` → `m5-1` (AnalyzeID + CompareFaces) + débit M3 à la création ; `verification.completed` est **audité et**, si un endpoint est configuré, **livré en HTTP signé** (M5). Face Liveness AWS n’est **pas** livré (liveness live = stub qualité, spec M5).
+**As-built octobre 2026 (hors contrat M4, déjà en code) :** chaque session porte un `integration_id` (sprint I, V15) ; une clé Bearer est **scopée à cette intégration** ; `test` → stub `m4-1` ; `live` → `m5-1` (AnalyzeID + CompareFaces) + solde contrôlé à la création et débit lors d’un résultat facturable ; `verification.completed` est **audité et**, si un endpoint est configuré, **livré en HTTP signé** (M5). Face Liveness AWS n’est **pas** livré (liveness live = stub qualité, spec M5).
 
 **Ce que le contrat M4 n’était pas** (livré ensuite, sauf mention)
 
@@ -71,7 +71,7 @@ Permettre à une organisation **sandbox** de **prouver une identité à distance
 |---|---|
 | AWS IA | Textract AnalyzeID + Rekognition CompareFaces — **M5**. Face Liveness AWS **pas** livré |
 | Webhooks client | Un endpoint **par intégration**, HMAC, retry borné — **M5** (V19 / V20) |
-| Live / crédit | `ky_live_`, débit à la création, solde insuffisant — **M3** |
+| Live / crédit | `ky_live_`, solde contrôlé à la création, débit lors d’un résultat facturable, solde insuffisant — **M3** |
 | Intégration | Entité, clés rattachées, plus de `?env=` — **I** (V15–V16) |
 | Vision proprio | SageMaker, dataset, Canny vendu comme moteur — **hors MVP** |
 | Produits | Biométrie auth, AML, enrôlement, KYB — teasers site |

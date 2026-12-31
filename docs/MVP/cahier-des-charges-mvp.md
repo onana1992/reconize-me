@@ -2,7 +2,7 @@
 
 **Produit :** Recogniz-Me  
 **Livrable :** MVP métier — mise sur pied du service SaaS  
-**Version :** 1.5 — pricing figé (USD, 0,90 $, packs 50–500 $)  
+**Version :** 1.5 — pricing d’origine figé le 17 septembre 2026 ; tarifs configurés actuels ci-dessous  
 **Date :** 17 septembre 2026  
 **Statut :** contrat d’implémentation du MVP  
 **Public :** produit, design, ingénierie, go-to-market
@@ -66,7 +66,7 @@ Raisons métier :
 | **O3** | Un client possède un compte et une organisation | Signup, e-mail vérifié, login, une org, rôle propriétaire |
 | **O4** | Le client recharge du crédit et lance du live | Clé `ky_live_` si solde ≥ une unité ; sandbox toujours gratuit |
 | **O5** | Le client fait vérifier une identité | Création → lien → consentement → pièce + selfie → décision relisible |
-| **O6** | La gamme est lisible sans sur-promettre | IDV = produit live ; biométrie auth et AML = « bientôt » |
+| **O6** | La gamme est lisible sans sur-promettre | Au MVP : IDV live, biométrie et AML « bientôt ». Aujourd’hui les trois produits sont vendus. |
 
 Hors objectifs MVP : FAR/FRR propriétaires, MLOps, dataset annoté, liveness passif, KYB.
 
@@ -386,18 +386,23 @@ Le client n’achète pas « l’IA ». Il **charge un crédit d’organisation*
 | | Intégration test | Intégration live |
 |---|---|---|
 | Clé | `ky_test_` | `ky_live_` |
-| Crédit | Jamais débité | **0,90 $** / vérif IDV live |
+| Crédit | Jamais débité | **0,80 $** / vérif IDV live seule |
 | Analyse | Stub déterministe | AWS (Textract / Rekognition) |
 | Condition | Compte e-mail vérifié | Solde ≥ une unité live |
 
-Chiffres de catalogue **figés** (17 septembre 2026) :
+Chiffres de catalogue **actuellement configurés** par l’API et la console :
 
-- IDV live : **0,90 $** / vérification
+- IDV live seule : **0,80 $** / vérification
+- IDV live avec criblage rattaché : **1,30 $**
+- Authentification : **0,10 $**
+- Criblage : **0,50 $**
 - Devise Stripe : **USD**
 - Packs de recharge : **50 / 100 / 250 / 500 $**
-- Biométrie et AML : **pas de débit** tant qu’ils ne sont pas vendus
+- Le solde est contrôlé à la création ; le débit intervient lors d’un résultat facturable
 
-Le ledger interne est la **source de vérité du solde**. Stripe n’encaise que les **recharges carte**. IDV est le seul service qui débite au MVP. Solde insuffisant → intégrations / ressources live refusées ; le test reste.
+Le gel du 17 septembre 2026 fixait **0,90 $** et le débit à la création. Ces chiffres ne sont plus ceux de la configuration.
+
+Le ledger interne est la **source de vérité du solde**. Stripe n’encaisse que les **recharges carte**. Solde insuffisant → ressources live refusées ; le test reste.
 
 **Canal MVP :** carte bancaire (Stripe Checkout). Hors MVP : virement, avoir ops, rechargement auto, bon de commande.
 
@@ -435,7 +440,7 @@ Essai gratuit live : optionnel. Si absent au MVP, le sandbox suffit à tester.
 - Console : `/settings/billing` = solde, recharge, ledger, consommation. Les pages produit n’encaissent pas.
 - API : `GET /v1/usage` et solde (à livrer au MVP / M3)
 
-Une vérification **créée** en live débite dès la création (évite le spam de liens). Alternative acceptable : débiter à la **décision**. **À figer** avant implémentation (recommandation : à la création live).
+Une vérification live contrôle le solde à la création. Le crédit est débité lorsque le service enregistre un résultat facturable, y compris un refus ou une revue qui clôture le parcours. Un parcours sans résultat facturable n’est pas débité.
 
 ---
 
@@ -561,7 +566,7 @@ InContext et le package JS SDK se livrent **après M4** (le hosted flow existe).
 ## 13. Cas d’utilisation
 
 **UC-MKT-01 — Découvrir l’offre**  
-Le visiteur parcourt accueil, IDV, tarifs, teasers. Il distingue disponible / bientôt.
+Le visiteur parcourt l’accueil et les pages produit. Aujourd’hui les trois produits sont vendus.
 
 **UC-ACC-01 — Créer un compte**  
 Inscription → e-mail → org + intégration test gratuite → clé `ky_test_` une fois. Alternative : e-mail déjà pris ; mot de passe trop faible.
@@ -709,13 +714,13 @@ L’ordre détaillé (dépendances, In/Out, démos, freeze) est dans [`roadmap-i
 |---|---|
 | Nom du livrable | MVP SaaS (marque, vitrine, compte, crédit d’organisation, IDV) |
 | Produit live | Identity & Document Verification uniquement |
-| Biométrie auth / AML | Marketing seulement |
+| Biométrie auth / AML | Au MVP : marketing seulement. Aujourd’hui les deux produits sont vendus. |
 | IA documentaire MVP | Textract live + stub sandbox ; pas de SageMaker |
 | Biométrie d’onboarding MVP | Rekognition live + stub sandbox |
 | Juge | Règles + scores, pas un LLM |
 | Auth console | E-mail / mot de passe ; 2FA plus tard |
 | Auth API | Clés `ky_test_` / `ky_live_` **d’une intégration** (pas de clé dans le navigateur) |
-| Facturation | Crédit d’organisation ; recharge carte (MVP) ; intégration test gratuite ; **USD** ; **0,90 $** / IDV live ; packs **50 / 100 / 250 / 500 $** |
+| Facturation | Crédit d’organisation ; recharge carte ; intégration test gratuite ; **USD** ; **0,80 $** / IDV live seule ; **1,30 $** avec criblage ; **0,10 $** authentification ; **0,50 $** criblage ; débit lors d’un résultat facturable ; packs **50 / 100 / 250 / 500 $** |
 | Revue | Analyste du **client**, pas un service opéré par Recogniz-Me |
 | Compte | Une org par utilisateur fondateur ; invitations membres |
 | Console service | Pas de sélecteur Sandbox / Live ; liste d’intégrations `test` \| `live` |
@@ -723,7 +728,7 @@ L’ordre détaillé (dépendances, In/Out, démos, freeze) est dans [`roadmap-i
 | Régénération auto du lien KYC | Non (spec IDV) |
 | Discours IA propriétaire | Interdit sur le MVP |
 
-**À figer avant M3 (ne bloque pas M0–M2) :** comptage à la création vs à la décision (recommandation : création — déjà dans la [roadmap M3](./roadmap-implementation-m3.md)), liste corridor pays × types. Devise, prix unitaire et packs sont **figés** (§10.1).
+**Facturation actuelle :** le solde est contrôlé à la création ; le débit intervient lors d’un résultat facturable. Les prix configurés sont ceux du §10.1. Le corridor pays × types reste décrit dans la spécification d’identité.
 
 ---
 

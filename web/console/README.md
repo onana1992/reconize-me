@@ -39,8 +39,8 @@ Cookie `rm_session` (posé par l’API au login / signup). Le middleware redirig
 | Route | Contenu |
 |---|---|
 | `/` | Accueil org : usage sandbox / live, crédit, catalogue produits |
-| `/identity` | IDV (seul produit live) : overview, configuration, intégrations, vérifications |
-| `/authentication` · `/aml` | Authentification biométrique (live only) · AML |
+| `/identity` | Vérification d’identité : overview, configuration, intégrations, vérifications |
+| `/authentication` · `/aml` | Authentification biométrique (live seulement) · criblage AML |
 | `/settings/account` | Profil, mot de passe |
 | `/settings/team` | Membres, invites, rôles |
 | `/settings/keys` | Clés `ky_test_` / `ky_live_` |

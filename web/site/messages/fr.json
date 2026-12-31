@@ -44,7 +44,8 @@
     "contact": "Contact",
     "terms": "Conditions générales",
     "privacy": "Confidentialité",
-    "dpa": "Accord de traitement"
+    "dpa": "Accord de traitement",
+    "retention": "Conservation des données"
   },
   "badges": {
     "available": "Disponible",
@@ -72,7 +73,7 @@
     "idv": {
       "name": "Vérification d’identité",
       "tagline": "Une pièce, un visage, une décision motivée.",
-      "summary": "Le produit disponible aujourd’hui. Votre client photographie sa pièce d’identité et son visage ; vous recevez une décision et ses raisons."
+      "summary": "Votre client photographie sa pièce d’identité et son visage ; vous recevez une décision et ses raisons."
     },
     "biometric": {
       "name": "Authentification biométrique",
@@ -103,11 +104,26 @@
       "title": "Nos traitements sous-traités, nommés",
       "note": "D’autres mettent ici les logos de leurs clients. Nous mettons la liste de ce que nous ne faisons pas nous-mêmes, c’est plus utile, et c’est vérifiable dans notre accord de traitement.",
       "items": [
-        { "role": "Lecture du document", "service": "OpenAI, vision documentaire" },
-        { "role": "Présence réelle", "service": "AWS Rekognition Face Liveness" },
-        { "role": "Comparaison au visage", "service": "AWS Rekognition CompareFaces" },
-        { "role": "Stockage des images", "service": "AWS S3, Virginie (us-east-1)" },
-        { "role": "Hébergement de l’application", "service": "Render, Ohio (États-Unis)" }
+        {
+          "role": "Lecture du document",
+          "service": "OpenAI, vision documentaire"
+        },
+        {
+          "role": "Présence réelle",
+          "service": "AWS Rekognition Face Liveness"
+        },
+        {
+          "role": "Comparaison au visage",
+          "service": "AWS Rekognition CompareFaces"
+        },
+        {
+          "role": "Stockage des images",
+          "service": "AWS S3, Virginie (us-east-1)"
+        },
+        {
+          "role": "Hébergement de l’application",
+          "service": "Render, Ohio (États-Unis)"
+        }
       ]
     },
     "numerals": {
@@ -452,20 +468,47 @@
     "coverageTitle": "Les documents pris en charge, dans le monde",
     "coverageLead": "Des milliers de pièces, dans plus de 200 pays. Le même parcours, quel que soit le marché.",
     "coverageMetrics": [
-      { "value": "200+", "label": "pays" },
-      { "value": "12 000+", "label": "documents" },
-      { "value": "40+", "label": "langues" }
+      {
+        "value": "200+",
+        "label": "pays"
+      },
+      {
+        "value": "12 000+",
+        "label": "documents"
+      },
+      {
+        "value": "40+",
+        "label": "langues"
+      }
     ],
     "coverageSearchLabel": "Rechercher un pays ou un document",
     "coverageSearchPlaceholder": "Pays ou type de document",
     "coverageFiltersLabel": "Filtrer par région",
     "coverageFilters": [
-      { "key": "all", "label": "Tous" },
-      { "key": "americas", "label": "Amériques" },
-      { "key": "europe", "label": "Europe" },
-      { "key": "africa", "label": "Afrique" },
-      { "key": "mena", "label": "Moyen-Orient" },
-      { "key": "apac", "label": "Asie-Pacifique" }
+      {
+        "key": "all",
+        "label": "Tous"
+      },
+      {
+        "key": "americas",
+        "label": "Amériques"
+      },
+      {
+        "key": "europe",
+        "label": "Europe"
+      },
+      {
+        "key": "africa",
+        "label": "Afrique"
+      },
+      {
+        "key": "mena",
+        "label": "Moyen-Orient"
+      },
+      {
+        "key": "apac",
+        "label": "Asie-Pacifique"
+      }
     ],
     "coverageColumns": {
       "country": "Pays",
@@ -752,9 +795,9 @@
       }
     ],
     "catalogEyebrow": "La gamme",
-    "catalogTitle": "Un produit à vendre, deux à annoncer",
-    "catalogLead": "Nous préférons le dire que le laisser croire : seule la vérification d’identité est vendue aujourd’hui.",
-    "catalogNote": "L’authentification biométrique et le criblage AML ne sont ni activables, ni tarifés, ni exposés en API. Aucune date d’ouverture n’est annoncée.",
+    "catalogTitle": "Trois produits vendus",
+    "catalogLead": "La vérification d’identité, l’authentification biométrique et le criblage AML sont vendus.",
+    "catalogNote": "Chaque produit a sa propre intégration, sa propre clé et son propre tarif. L’activation d’un produit n’active pas les autres.",
     "closingEyebrow": "Essayer",
     "closingTitle": "Votre première vérification, sans carte et sans engagement.",
     "closingBody": "Créez un compte, récupérez la clé sandbox et lancez le parcours complet. Aucun appel facturé, aucune carte demandée.",
@@ -785,10 +828,22 @@
       "summary": "Les contrôles concordent. Les motifs sont conservés avec le dossier.",
       "signalsLabel": "Signaux du dossier",
       "signals": [
-        { "name": "Pièce reconnue et lisible", "state": "pass" },
-        { "name": "Pièce en cours de validité", "state": "pass" },
-        { "name": "Personne réellement présente", "state": "pass" },
-        { "name": "Visage conforme au portrait", "state": "pass" }
+        {
+          "name": "Pièce reconnue et lisible",
+          "state": "pass"
+        },
+        {
+          "name": "Pièce en cours de validité",
+          "state": "pass"
+        },
+        {
+          "name": "Personne réellement présente",
+          "state": "pass"
+        },
+        {
+          "name": "Visage conforme au portrait",
+          "state": "pass"
+        }
       ]
     },
     "steps": {
@@ -935,10 +990,22 @@
       "summary": "La présence est confirmée et le visage correspond à la référence de ce client.",
       "signalsLabel": "Signaux de la session",
       "signals": [
-        { "name": "Consentement recueilli", "state": "pass" },
-        { "name": "Référence active", "state": "pass" },
-        { "name": "Personne réellement présente", "state": "pass" },
-        { "name": "Visage conforme à la référence", "state": "pass" }
+        {
+          "name": "Consentement recueilli",
+          "state": "pass"
+        },
+        {
+          "name": "Référence active",
+          "state": "pass"
+        },
+        {
+          "name": "Personne réellement présente",
+          "state": "pass"
+        },
+        {
+          "name": "Visage conforme à la référence",
+          "state": "pass"
+        }
       ]
     },
     "steps": {
@@ -1065,10 +1132,22 @@
       "summary": "Le nom et l’année de naissance concordent. La nationalité diffère.",
       "signalsLabel": "Résultat par catégorie",
       "signals": [
-        { "name": "Sanctions", "state": "pass" },
-        { "name": "Personnes politiquement exposées", "state": "watch" },
-        { "name": "Proches et associés", "state": "pass" },
-        { "name": "Exclusions et infractions", "state": "pass" }
+        {
+          "name": "Sanctions",
+          "state": "pass"
+        },
+        {
+          "name": "Personnes politiquement exposées",
+          "state": "watch"
+        },
+        {
+          "name": "Proches et associés",
+          "state": "pass"
+        },
+        {
+          "name": "Exclusions et infractions",
+          "state": "pass"
+        }
       ]
     },
     "specimen": {
@@ -1252,11 +1331,11 @@
     "metaDescription": "Sandbox gratuit pour intégrer et tester. La vérification d’identité live débite le crédit d’organisation. Recharge par carte. Tarifs Recogniz-Me.",
     "eyebrow": "Tarifs",
     "title": "Intégrez gratuitement, payez quand vous vérifiez pour de vrai",
-    "lead": "Un seul service débite le crédit aujourd’hui : la vérification d’identité. Le sandbox ne débite jamais. Recharge par carte. Pas de plan mensuel.",
+    "lead": "Le sandbox ne débite jamais. En production, le crédit est débité lorsqu’un résultat facturable est enregistré. Recharge par carte. Pas de plan mensuel.",
     "provisionalTitle": "Tarifs",
-    "provisionalBody": "Vérification d’identité live : 0,90 $ l’unité. Packs de recharge 50 / 100 / 250 / 500 $. Devise USD. Le sandbox reste gratuit.",
+    "provisionalBody": "Vérification d’identité live seule : 0,80 $ l’unité. Avec criblage rattaché : 1,30 $. Authentification : 0,10 $. Criblage : 0,50 $. Le débit intervient lors d’un résultat facturable. Packs de recharge 50 / 100 / 250 / 500 $. Devise USD. Le sandbox reste gratuit.",
     "plansTitle": "Comment vous payez",
-    "plansNote": "L’authentification biométrique et le criblage AML n’ont pas de ligne tarifaire : ils ne sont pas disponibles, donc ils ne sont pas vendus.",
+    "plansNote": "L’authentification est à 0,10 $ et le criblage à 0,50 $. Les trois produits sont vendus.",
     "perMonth": "par vérification live",
     "free": "Gratuit",
     "includedLabel": "sandbox",
@@ -1289,7 +1368,7 @@
     },
     "countedEyebrow": "Comptage",
     "tableTitle": "Ce qui est compté, et ce qui ne l’est pas",
-    "tableLead": "Une vérification est comptée à sa création, une seule fois, quel que soit son résultat. Une reprise de photo dans le même parcours ne compte pas deux fois.",
+    "tableLead": "Une vérification live est débitée lorsque le service enregistre un résultat facturable, une seule fois. Une reprise de photo dans le même parcours ne débite pas une seconde fois.",
     "tableColumns": {
       "item": "Élément",
       "sandbox": "Sandbox",
@@ -1299,7 +1378,7 @@
       {
         "item": "Prix unitaire",
         "sandbox": "Gratuit",
-        "production": "0,90 $"
+        "production": "0,80 $"
       },
       {
         "item": "Débite le crédit",
@@ -1322,11 +1401,11 @@
     "faq": [
       {
         "term": "Qu’est-ce qu’une vérification comptée ?",
-        "detail": "Une vérification est comptée à sa création, une seule fois, quel que soit son résultat. Une reprise de photo dans le même parcours ne compte pas deux fois."
+        "detail": "Une vérification live est débitée lorsque le service enregistre un résultat facturable, y compris un refus ou une revue qui clôture le parcours. Une reprise de photo dans le même parcours ne débite pas une seconde fois."
       },
       {
         "term": "Et si mon client ne va pas au bout ?",
-        "detail": "La vérification reste comptée : le lien a été émis et le parcours mis à disposition. C’est aussi ce qui rend le débit du solde prévisible."
+        "detail": "Tant qu’aucun résultat facturable n’est enregistré, le crédit n’est pas débité. Un consentement refusé ou un lien expiré sans décision ne débite pas."
       },
       {
         "term": "Le sandbox est-il facturé ?",
@@ -1334,7 +1413,7 @@
       },
       {
         "term": "Et les deux autres produits ?",
-        "detail": "L’authentification biométrique et le criblage AML ne sont pas disponibles, donc pas tarifés. Aucun débit de crédit ne les concernera."
+        "detail": "L’authentification live est configurée à 0,10 $, débitée à la fin d’une session exécutée. Le criblage live est configuré à 0,50 $, débité lorsqu’un dossier est conclu. Un dossier de criblage en échec n’est pas débité. Une vérification avec criblage rattaché est configurée à 1,30 $."
       },
       {
         "term": "Comment recharge-t-on le crédit ?",
@@ -1511,29 +1590,80 @@
       "responseLabel": "Réponse : le lien à envoyer",
       "endpointsLead": "Les médias se lisent par une URL signée de courte durée. Votre client n’envoie jamais ses captures avec votre clé.",
       "endpoints": [
-        { "call": "POST /v1/verifications", "role": "Créer une vérification et obtenir le lien du parcours" },
-        { "call": "GET /v1/verifications", "role": "Lister les vérifications de l’intégration" },
-        { "call": "GET /v1/verifications/{id}", "role": "Lire une vérification, son statut et sa décision" },
-        { "call": "POST /v1/verifications/{id}/cancel", "role": "Annuler une vérification encore ouverte" },
-        { "call": "POST /v1/verifications/{id}/review", "role": "Approuver ou refuser un dossier en revue" },
-        { "call": "GET /v1/verifications/{id}/media/{kind}", "role": "Obtenir une URL temporaire vers une capture acceptée" },
-        { "call": "POST /v1/verifications/export", "role": "Exporter jusqu’à 10 dossiers encore conservés, JSON et captures" }
+        {
+          "call": "POST /v1/verifications",
+          "role": "Créer une vérification et obtenir le lien du parcours"
+        },
+        {
+          "call": "GET /v1/verifications",
+          "role": "Lister les vérifications de l’intégration"
+        },
+        {
+          "call": "GET /v1/verifications/{id}",
+          "role": "Lire une vérification, son statut et sa décision"
+        },
+        {
+          "call": "POST /v1/verifications/{id}/cancel",
+          "role": "Annuler une vérification encore ouverte"
+        },
+        {
+          "call": "POST /v1/verifications/{id}/review",
+          "role": "Approuver ou refuser un dossier en revue"
+        },
+        {
+          "call": "GET /v1/verifications/{id}/media/{kind}",
+          "role": "Obtenir une URL temporaire vers une capture acceptée"
+        },
+        {
+          "call": "POST /v1/verifications/export",
+          "role": "Exporter jusqu’à 10 dossiers encore conservés, JSON et captures"
+        }
       ],
       "fieldsLead": "Le corps de création est facultatif. Ces champs aident à retrouver le dossier et à préremplir le parcours.",
       "fields": [
-        { "field": "external_id", "detail": "Votre référence interne. Conservée sur la fiche, et obligatoire plus tard pour l’enrôlement biométrique." },
-        { "field": "applicant.first_name", "detail": "Prénom déclaré, s’il est déjà connu." },
-        { "field": "applicant.last_name", "detail": "Nom déclaré, s’il est déjà connu." },
-        { "field": "applicant.email", "detail": "Adresse e-mail du client, si vous la transmettez." },
-        { "field": "metadata", "detail": "Objet libre, renvoyé tel quel sur la fiche." }
+        {
+          "field": "external_id",
+          "detail": "Votre référence interne. Conservée sur la fiche, et obligatoire plus tard pour l’enrôlement biométrique."
+        },
+        {
+          "field": "applicant.first_name",
+          "detail": "Prénom déclaré, s’il est déjà connu."
+        },
+        {
+          "field": "applicant.last_name",
+          "detail": "Nom déclaré, s’il est déjà connu."
+        },
+        {
+          "field": "applicant.email",
+          "detail": "Adresse e-mail du client, si vous la transmettez."
+        },
+        {
+          "field": "metadata",
+          "detail": "Objet libre, renvoyé tel quel sur la fiche."
+        }
       ],
       "decisionLead": "Une fois le parcours terminé, la fiche porte la décision et ce qui la motive.",
       "decisionFields": [
-        { "field": "status", "detail": "État du parcours. approved, declined, expired et cancelled sont terminaux." },
-        { "field": "decision", "detail": "approved ou declined, lorsque la décision est rendue." },
-        { "field": "decision_reasons", "detail": "Raisons stables de la décision, à conserver avec le dossier." },
-        { "field": "extracted_identity", "detail": "Champs lus sur la pièce, lorsque l’analyse a abouti." },
-        { "field": "hosted_url", "detail": "Lien à envoyer au client. Il expire au bout d’une heure." }
+        {
+          "field": "status",
+          "detail": "État du parcours. approved, declined, expired et cancelled sont terminaux."
+        },
+        {
+          "field": "decision",
+          "detail": "approved ou declined, lorsque la décision est rendue."
+        },
+        {
+          "field": "decision_reasons",
+          "detail": "Raisons stables de la décision, à conserver avec le dossier."
+        },
+        {
+          "field": "extracted_identity",
+          "detail": "Champs lus sur la pièce, lorsque l’analyse a abouti."
+        },
+        {
+          "field": "hosted_url",
+          "detail": "Lien à envoyer au client. Il expire au bout d’une heure."
+        }
       ],
       "reviewLead": "Si le statut vaut review, votre équipe tranche. Le corps porte decision, approved ou declined.",
       "reviewLabel": "Trancher un dossier en revue",
@@ -1542,18 +1672,54 @@
       "exportLead": "L’export prend ids, jusqu’à 10 identifiants. scope, s’il est présent, vaut partial. La réponse est une archive ZIP.",
       "statusesLead": "Un statut terminal ne change plus. Les autres décrivent l’avancement du parcours.",
       "statuses": [
-        { "status": "created", "meaning": "Le lien est émis, votre client ne l’a pas encore ouvert" },
-        { "status": "pending_consent", "meaning": "Le parcours est ouvert, le consentement n’est pas encore donné" },
-        { "status": "pending_applicant", "meaning": "Consentement donné, captures en cours" },
-        { "status": "document", "meaning": "Capture de la pièce en cours" },
-        { "status": "recapture_requested", "meaning": "Une capture doit être reprise" },
-        { "status": "selfie", "meaning": "Capture du visage en cours" },
-        { "status": "processing", "meaning": "Analyse en cours" },
-        { "status": "review", "meaning": "En attente d’un arbitrage de votre équipe" },
-        { "status": "approved", "meaning": "Décision favorable, statut terminal" },
-        { "status": "declined", "meaning": "Décision défavorable, raisons fournies, statut terminal" },
-        { "status": "expired", "meaning": "Le lien n’a pas été utilisé à temps, statut terminal" },
-        { "status": "cancelled", "meaning": "Vérification annulée, statut terminal" }
+        {
+          "status": "created",
+          "meaning": "Le lien est émis, votre client ne l’a pas encore ouvert"
+        },
+        {
+          "status": "pending_consent",
+          "meaning": "Le parcours est ouvert, le consentement n’est pas encore donné"
+        },
+        {
+          "status": "pending_applicant",
+          "meaning": "Consentement donné, captures en cours"
+        },
+        {
+          "status": "document",
+          "meaning": "Capture de la pièce en cours"
+        },
+        {
+          "status": "recapture_requested",
+          "meaning": "Une capture doit être reprise"
+        },
+        {
+          "status": "selfie",
+          "meaning": "Capture du visage en cours"
+        },
+        {
+          "status": "processing",
+          "meaning": "Analyse en cours"
+        },
+        {
+          "status": "review",
+          "meaning": "En attente d’un arbitrage de votre équipe"
+        },
+        {
+          "status": "approved",
+          "meaning": "Décision favorable, statut terminal"
+        },
+        {
+          "status": "declined",
+          "meaning": "Décision défavorable, raisons fournies, statut terminal"
+        },
+        {
+          "status": "expired",
+          "meaning": "Le lien n’a pas été utilisé à temps, statut terminal"
+        },
+        {
+          "status": "cancelled",
+          "meaning": "Vérification annulée, statut terminal"
+        }
       ],
       "documentsLead": "Les pièces actuellement acceptées sont listées à part.",
       "documentsLink": "Voir les pays et pièces supportées"
@@ -1571,29 +1737,89 @@
       "mediaLead": "kind vaut selfie pour la capture de session, ou reference pour le visage de la vérification d’origine. La réponse porte une URL et expires_at.",
       "requestLabel": "Créer une session",
       "endpoints": [
-        { "call": "POST /v1/authentications", "role": "Créer une session et obtenir le lien hébergé" },
-        { "call": "GET /v1/authentications", "role": "Lister les sessions de l’intégration" },
-        { "call": "GET /v1/authentications/{id}", "role": "Lire une session et son issue" },
-        { "call": "POST /v1/authentications/{id}/cancel", "role": "Annuler une session encore ouverte" },
-        { "call": "POST /v1/authentications/{id}/review", "role": "Trancher une session en revue" },
-        { "call": "GET /v1/authentications/{id}/media/{kind}", "role": "Obtenir une URL temporaire vers le selfie de session ou la référence" },
-        { "call": "GET /v1/enrollments?external_id=", "role": "Retrouver l’enrôlement d’un client" },
-        { "call": "GET /v1/enrollments/{id}", "role": "Lire un enrôlement" },
-        { "call": "POST /v1/enrollments/{id}/revoke", "role": "Révoquer une référence encore active" }
+        {
+          "call": "POST /v1/authentications",
+          "role": "Créer une session et obtenir le lien hébergé"
+        },
+        {
+          "call": "GET /v1/authentications",
+          "role": "Lister les sessions de l’intégration"
+        },
+        {
+          "call": "GET /v1/authentications/{id}",
+          "role": "Lire une session et son issue"
+        },
+        {
+          "call": "POST /v1/authentications/{id}/cancel",
+          "role": "Annuler une session encore ouverte"
+        },
+        {
+          "call": "POST /v1/authentications/{id}/review",
+          "role": "Trancher une session en revue"
+        },
+        {
+          "call": "GET /v1/authentications/{id}/media/{kind}",
+          "role": "Obtenir une URL temporaire vers le selfie de session ou la référence"
+        },
+        {
+          "call": "GET /v1/enrollments?external_id=",
+          "role": "Retrouver l’enrôlement d’un client"
+        },
+        {
+          "call": "GET /v1/enrollments/{id}",
+          "role": "Lire un enrôlement"
+        },
+        {
+          "call": "POST /v1/enrollments/{id}/revoke",
+          "role": "Révoquer une référence encore active"
+        }
       ],
       "statusesLead": "La fiche porte aussi reasons lorsque la session se clôt.",
       "statuses": [
-        { "status": "created", "meaning": "Le lien est émis" },
-        { "status": "pending_consent", "meaning": "Le parcours est ouvert, le consentement n’est pas encore donné" },
-        { "status": "selfie", "meaning": "Capture du visage en cours" },
-        { "status": "recapture_requested", "meaning": "La capture du visage doit être reprise" },
-        { "status": "processing", "meaning": "Comparaison en cours" },
-        { "status": "review", "meaning": "En attente d’un arbitrage de votre équipe" },
-        { "status": "approved", "meaning": "La personne est reconnue, statut terminal" },
-        { "status": "declined", "meaning": "La session est refusée, raisons fournies, statut terminal" },
-        { "status": "failed", "meaning": "La session n’a pas pu aboutir, statut terminal" },
-        { "status": "expired", "meaning": "Le lien n’a pas été utilisé à temps, statut terminal" },
-        { "status": "cancelled", "meaning": "Session annulée, statut terminal" }
+        {
+          "status": "created",
+          "meaning": "Le lien est émis"
+        },
+        {
+          "status": "pending_consent",
+          "meaning": "Le parcours est ouvert, le consentement n’est pas encore donné"
+        },
+        {
+          "status": "selfie",
+          "meaning": "Capture du visage en cours"
+        },
+        {
+          "status": "recapture_requested",
+          "meaning": "La capture du visage doit être reprise"
+        },
+        {
+          "status": "processing",
+          "meaning": "Comparaison en cours"
+        },
+        {
+          "status": "review",
+          "meaning": "En attente d’un arbitrage de votre équipe"
+        },
+        {
+          "status": "approved",
+          "meaning": "La personne est reconnue, statut terminal"
+        },
+        {
+          "status": "declined",
+          "meaning": "La session est refusée, raisons fournies, statut terminal"
+        },
+        {
+          "status": "failed",
+          "meaning": "La session n’a pas pu aboutir, statut terminal"
+        },
+        {
+          "status": "expired",
+          "meaning": "Le lien n’a pas été utilisé à temps, statut terminal"
+        },
+        {
+          "status": "cancelled",
+          "meaning": "Session annulée, statut terminal"
+        }
       ]
     },
     "aml": {
@@ -1606,58 +1832,160 @@
       "responseLabel": "Réponse : une correspondance confirmée",
       "casesLead": "Ces personnes fictives servent à rejouer les trois issues en sandbox.",
       "cases": [
-        { "field": "Ivan Sanctionexample, 1971-04-12", "detail": "confirmed_match, sanction confirmée par le nom et la date" },
-        { "field": "Ivan Sanctionexample, sans date", "detail": "potential_match, le nom seul ne confirme pas" },
-        { "field": "Ivan Sanctionexample, 1999-01-01", "detail": "clear, l’année de naissance diverge" },
-        { "field": "Nora Potentialexample", "detail": "potential_match, personne politiquement exposée" },
-        { "field": "Leo Potentialexample, 2005-01-20", "detail": "potential_match, proche d’une personne exposée" },
-        { "field": "Mina Debarexample, 1990-06-01", "detail": "potential_match, exclusion d’un marché public" },
-        { "field": "Ada Clear, 1990-01-01", "detail": "clear" }
+        {
+          "field": "Ivan Sanctionexample, 1971-04-12",
+          "detail": "confirmed_match, sanction confirmée par le nom et la date"
+        },
+        {
+          "field": "Ivan Sanctionexample, sans date",
+          "detail": "potential_match, le nom seul ne confirme pas"
+        },
+        {
+          "field": "Ivan Sanctionexample, 1999-01-01",
+          "detail": "clear, l’année de naissance diverge"
+        },
+        {
+          "field": "Nora Potentialexample",
+          "detail": "potential_match, personne politiquement exposée"
+        },
+        {
+          "field": "Leo Potentialexample, 2005-01-20",
+          "detail": "potential_match, proche d’une personne exposée"
+        },
+        {
+          "field": "Mina Debarexample, 1990-06-01",
+          "detail": "potential_match, exclusion d’un marché public"
+        },
+        {
+          "field": "Ada Clear, 1990-01-01",
+          "detail": "clear"
+        }
       ],
       "hitLead": "Chaque correspondance porte le score, les traits comparés, les listes d’origine et la qualification.",
       "hitFields": [
-        { "field": "category, categories", "detail": "sanction, pep, rca, debarment ou crime, selon les catégories de votre politique." },
-        { "field": "score", "detail": "Score de correspondance, entre 0 et 1." },
-        { "field": "listed_name, matched_name, aliases", "detail": "Nom listé, nom rapproché et alias." },
-        { "field": "datasets", "detail": "Listes d’où vient la fiche. C’est la source à citer." },
-        { "field": "features", "detail": "Traits qui concordent ou divergent : nom, date, nationalité, numéro." },
-        { "field": "disposition", "detail": "unreviewed, true_positive ou false_positive." },
-        { "field": "prior_disposition", "detail": "Qualification déjà posée sur la même personne, lors d’un criblage antérieur." }
+        {
+          "field": "category, categories",
+          "detail": "sanction, pep, rca, debarment ou crime, selon les catégories de votre politique."
+        },
+        {
+          "field": "score",
+          "detail": "Score de correspondance, entre 0 et 1."
+        },
+        {
+          "field": "listed_name, matched_name, aliases",
+          "detail": "Nom listé, nom rapproché et alias."
+        },
+        {
+          "field": "datasets",
+          "detail": "Listes d’où vient la fiche. C’est la source à citer."
+        },
+        {
+          "field": "features",
+          "detail": "Traits qui concordent ou divergent : nom, date, nationalité, numéro."
+        },
+        {
+          "field": "disposition",
+          "detail": "unreviewed, true_positive ou false_positive."
+        },
+        {
+          "field": "prior_disposition",
+          "detail": "Qualification déjà posée sur la même personne, lors d’un criblage antérieur."
+        }
       ],
       "dispositionLead": "Votre analyste confirme ou écarte chaque correspondance. reason est obligatoire. note est facultative, 500 caractères au plus. L’issue du dossier est recalculée.",
       "dispositions": [
-        { "field": "true_positive", "detail": "Motifs : same_person, listed_alias." },
-        { "field": "false_positive", "detail": "Motifs : different_person, date_of_birth_conflict, nationality_conflict, name_only." }
+        {
+          "field": "true_positive",
+          "detail": "Motifs : same_person, listed_alias."
+        },
+        {
+          "field": "false_positive",
+          "detail": "Motifs : different_person, date_of_birth_conflict, nationality_conflict, name_only."
+        }
       ],
       "dispositionLabel": "Qualifier une correspondance",
       "listLead": "La liste accepte status, outcome, external_id, cursor et limit. limit vaut 20 par défaut, 100 au plus. La réponse porte data et next_cursor.",
       "statusesLead": "Le criblage est synchrone. completed porte une issue. failed signifie que la source n’a pas pu être lue : ce n’est jamais un clear.",
       "statuses": [
-        { "status": "completed", "meaning": "Le criblage a abouti, l’issue est lisible" },
-        { "status": "failed", "meaning": "La consultation a échoué, aucune issue n’est inventée" }
+        {
+          "status": "completed",
+          "meaning": "Le criblage a abouti, l’issue est lisible"
+        },
+        {
+          "status": "failed",
+          "meaning": "La consultation a échoué, aucune issue n’est inventée"
+        }
       ],
       "endpoints": [
-        { "call": "POST /v1/screenings", "role": "Créer un criblage et recevoir le résultat" },
-        { "call": "GET /v1/screenings", "role": "Lister les criblages de l’intégration" },
-        { "call": "GET /v1/screenings/{id}", "role": "Lire un criblage et ses correspondances" },
-        { "call": "POST /v1/screenings/{id}/hits/{hitId}/disposition", "role": "Confirmer ou écarter une correspondance, avec un motif" }
+        {
+          "call": "POST /v1/screenings",
+          "role": "Créer un criblage et recevoir le résultat"
+        },
+        {
+          "call": "GET /v1/screenings",
+          "role": "Lister les criblages de l’intégration"
+        },
+        {
+          "call": "GET /v1/screenings/{id}",
+          "role": "Lire un criblage et ses correspondances"
+        },
+        {
+          "call": "POST /v1/screenings/{id}/hits/{hitId}/disposition",
+          "role": "Confirmer ou écarter une correspondance, avec un motif"
+        }
       ],
       "outcomes": [
-        { "outcome": "clear", "meaning": "Aucune correspondance retenue, ou toutes écartées" },
-        { "outcome": "potential_match", "meaning": "Une fiche ressemble au nom soumis : un analyste doit regarder" },
-        { "outcome": "confirmed_match", "meaning": "Une sanction est confirmée par le nom et un second trait fort" }
+        {
+          "outcome": "clear",
+          "meaning": "Aucune correspondance retenue, ou toutes écartées"
+        },
+        {
+          "outcome": "potential_match",
+          "meaning": "Une fiche ressemble au nom soumis : un analyste doit regarder"
+        },
+        {
+          "outcome": "confirmed_match",
+          "meaning": "Une sanction est confirmée par le nom et un second trait fort"
+        }
       ],
       "fieldsLead": "first_name et last_name sont obligatoires. Plus l’identité est complète, plus le résultat est précis.",
       "fields": [
-        { "field": "first_name, last_name", "detail": "Prénom et nom de la personne. Les deux sont requis." },
-        { "field": "middle_name", "detail": "Deuxième prénom, s’il est connu." },
-        { "field": "date_of_birth", "detail": "Date de naissance, au format AAAA-MM-JJ." },
-        { "field": "nationality", "detail": "Nationalité, pour comparer les traits." },
-        { "field": "country_of_residence", "detail": "Pays de résidence, conservé au dossier." },
-        { "field": "id_number", "detail": "Numéro de pièce, s’il est connu." },
-        { "field": "id_type", "detail": "passport, national_id ou other." },
-        { "field": "external_id", "detail": "Votre référence interne." },
-        { "field": "type", "detail": "person. Seules les personnes physiques sont acceptées." }
+        {
+          "field": "first_name, last_name",
+          "detail": "Prénom et nom de la personne. Les deux sont requis."
+        },
+        {
+          "field": "middle_name",
+          "detail": "Deuxième prénom, s’il est connu."
+        },
+        {
+          "field": "date_of_birth",
+          "detail": "Date de naissance, au format AAAA-MM-JJ."
+        },
+        {
+          "field": "nationality",
+          "detail": "Nationalité, pour comparer les traits."
+        },
+        {
+          "field": "country_of_residence",
+          "detail": "Pays de résidence, conservé au dossier."
+        },
+        {
+          "field": "id_number",
+          "detail": "Numéro de pièce, s’il est connu."
+        },
+        {
+          "field": "id_type",
+          "detail": "passport, national_id ou other."
+        },
+        {
+          "field": "external_id",
+          "detail": "Votre référence interne."
+        },
+        {
+          "field": "type",
+          "detail": "person. Seules les personnes physiques sont acceptées."
+        }
       ]
     },
     "webhooks": {
@@ -1682,11 +2010,26 @@
         "Comparez le résultat à v1. S’ils diffèrent, refusez la livraison."
       ],
       "endpoints": [
-        { "call": "PUT /v1/webhooks", "role": "Créer ou mettre à jour l’URL de notification" },
-        { "call": "GET /v1/webhooks", "role": "Lire l’URL et le préfixe du secret" },
-        { "call": "DELETE /v1/webhooks", "role": "Supprimer l’URL de notification" },
-        { "call": "POST /v1/webhooks/rotate", "role": "Régénérer le secret, affiché une seule fois" },
-        { "call": "POST /v1/webhooks/deliveries/{eventId}/retry", "role": "Relancer une livraison" }
+        {
+          "call": "PUT /v1/webhooks",
+          "role": "Créer ou mettre à jour l’URL de notification"
+        },
+        {
+          "call": "GET /v1/webhooks",
+          "role": "Lire l’URL et le préfixe du secret"
+        },
+        {
+          "call": "DELETE /v1/webhooks",
+          "role": "Supprimer l’URL de notification"
+        },
+        {
+          "call": "POST /v1/webhooks/rotate",
+          "role": "Régénérer le secret, affiché une seule fois"
+        },
+        {
+          "call": "POST /v1/webhooks/deliveries/{eventId}/retry",
+          "role": "Relancer une livraison"
+        }
       ]
     },
     "errors": {
@@ -1701,12 +2044,30 @@
       ],
       "codesLead": "Quelques codes utiles à traiter dans votre intégration.",
       "codes": [
-        { "field": "validation_error", "detail": "Corps, paramètre ou en-tête invalide. HTTP 400." },
-        { "field": "idempotency_key_conflict", "detail": "Même Idempotency-Key, corps différent." },
-        { "field": "no_enrollment", "detail": "Aucune référence active pour cet external_id." },
-        { "field": "engine_unavailable", "detail": "Le criblage live n’est pas en service." },
-        { "field": "insufficient_credit", "detail": "Le solde ne couvre pas l’appel live." },
-        { "field": "ssrf_denied", "detail": "L’URL de notification n’est pas autorisée." }
+        {
+          "field": "validation_error",
+          "detail": "Corps, paramètre ou en-tête invalide. HTTP 400."
+        },
+        {
+          "field": "idempotency_key_conflict",
+          "detail": "Même Idempotency-Key, corps différent."
+        },
+        {
+          "field": "no_enrollment",
+          "detail": "Aucune référence active pour cet external_id."
+        },
+        {
+          "field": "engine_unavailable",
+          "detail": "Le criblage live n’est pas en service."
+        },
+        {
+          "field": "insufficient_credit",
+          "detail": "Le solde ne couvre pas l’appel live."
+        },
+        {
+          "field": "ssrf_denied",
+          "detail": "L’URL de notification n’est pas autorisée."
+        }
       ],
       "requestLabel": "Forme d’une erreur"
     },
@@ -1761,152 +2122,38 @@
     ]
   },
   "legal": {
-    "draftTitle": "Document en cours de relecture juridique",
-    "draftBody": "Cette page est un brouillon de travail publié pour transparence. Elle n’a pas encore été validée par un conseil juridique et ne fait pas foi. La version applicable vous sera présentée à la création du compte.",
+    "draftTitle": "Brouillon en cours de relecture",
+    "draftBody": "Le site est en ligne, mais les services Recogniz-Me ne sont pas encore lancés. Ce document est un brouillon en cours de relecture juridique. Il ne fait pas foi et ne constitue pas encore la version applicable.",
     "lastUpdatedLabel": "Dernière mise à jour",
-    "lastUpdated": "2 septembre 2026",
+    "reader": {
+      "toolbar": "Lecteur de document",
+      "previous": "Page précédente",
+      "next": "Page suivante",
+      "page": "Page",
+      "of": "sur",
+      "zoomIn": "Agrandir",
+      "zoomOut": "Réduire",
+      "fitWidth": "Pleine largeur",
+      "fitPage": "Page entière",
+      "search": "Rechercher dans le document",
+      "searchPlaceholder": "Rechercher",
+      "noMatch": "Aucun résultat dans ce document."
+    },
     "terms": {
       "metaTitle": "Conditions générales",
-      "metaDescription": "Conditions générales d’utilisation du service de vérification d’identité Recogniz-Me. Brouillon en cours de relecture juridique.",
-      "eyebrow": "Légal",
-      "sections": [
-        {
-          "heading": "Objet",
-          "body": "Recogniz-Me fournit un service de vérification d’identité accessible par interface de programmation et par une console web. Les présentes conditions régissent l’usage de ce service par une organisation cliente et par les personnes qu’elle autorise."
-        },
-        {
-          "heading": "Compte et organisation",
-          "body": "L’accès suppose un compte nominatif rattaché à une organisation. Le client est responsable des accès qu’il accorde, de la confidentialité des clés d’API émises pour son organisation, et des usages faits sous ces clés."
-        },
-        {
-          "heading": "Usage attendu",
-          "body": "Le service s’utilise pour vérifier l’identité de personnes qui en ont été informées et qui y ont consenti. Il ne s’utilise pas pour surveiller une personne à son insu, ni pour constituer une base biométrique détachée d’une finalité de vérification."
-        },
-        {
-          "heading": "Environnements",
-          "body": "Le sandbox rend des résultats simulés et ne doit pas recevoir de données personnelles réelles. L’environnement live exige un solde de crédit suffisant ; une clé live est refusée sinon."
-        },
-        {
-          "heading": "Nature de la décision",
-          "body": "Le service rend une décision motivée sur la base des éléments fournis. Cette décision est un élément d’appréciation : la responsabilité d’entrer ou non en relation avec une personne appartient au client. Aucun résultat n’est garanti exact dans tous les cas."
-        },
-        {
-          "heading": "Disponibilité",
-          "body": "Le service est fourni sans engagement de niveau de service contractuel à ce stade. Les interruptions planifiées sont annoncées quand elles sont prévisibles."
-        },
-        {
-          "heading": "Facturation",
-          "body": "Les vérifications live sont comptées à leur création et débitées du crédit d’organisation. Le sandbox ne débite jamais. La recharge MVP se fait par carte. Sans solde suffisant, les clés live sont refusées."
-        },
-        {
-          "heading": "Données personnelles",
-          "body": "Le client est responsable du traitement, Recogniz-Me agit comme sous-traitant. Les rôles, engagements et sous-traitants ultérieurs sont décrits dans l’accord de traitement des données."
-        },
-        {
-          "heading": "Résiliation pour manquement",
-          "body": "Un usage contraire à ces conditions, notamment un usage sans consentement des personnes concernées, peut entraîner la suspension immédiate de l’accès."
-        },
-        {
-          "heading": "Évolution des conditions",
-          "body": "Toute modification substantielle est notifiée avant son entrée en vigueur, avec un délai raisonnable pour résilier sans frais."
-        }
-      ]
+      "metaDescription": "Conditions générales d’utilisation de Recogniz-Me. Brouillon en cours de relecture. Les services ne sont pas encore lancés."
     },
     "privacy": {
       "metaTitle": "Politique de confidentialité",
-      "metaDescription": "Données traitées par Recogniz-Me, finalités, durées de conservation et droits des personnes. Brouillon en cours de relecture juridique.",
-      "eyebrow": "Légal",
-      "sections": [
-        {
-          "heading": "Deux situations à distinguer",
-          "body": "Cette politique couvre deux traitements distincts. D’une part les données des visiteurs de ce site et des utilisateurs de notre console, pour lesquelles Recogniz-Me est responsable. D’autre part les données des personnes vérifiées, que nous traitons pour le compte de nos clients, en qualité de sous-traitant : la finalité et la base légale sont alors définies par le client qui a demandé la vérification."
-        },
-        {
-          "heading": "Ce site",
-          "body": "Ce site est statique et ne dépose pas de cookie de mesure d’audience ni de publicité. Aucun traceur tiers n’est chargé, et les fontes sont servies depuis notre domaine. Le choix de langue est déduit des préférences envoyées par votre navigateur."
-        },
-        {
-          "heading": "Formulaire de contact",
-          "body": "Les informations que vous saisissez servent à répondre à votre message. Elles ne sont pas revendues, ni utilisées pour de la prospection sans rapport avec votre demande."
-        },
-        {
-          "heading": "Utilisateurs de la console",
-          "body": "Nous traitons une adresse e-mail, un nom, un mot de passe sous forme de condensat, et une trace des actions sensibles. Ces éléments servent à ouvrir l’accès, à sécuriser le compte et à répondre à une réclamation."
-        },
-        {
-          "heading": "Personnes vérifiées",
-          "body": "Pour une vérification, nous traitons les images de la pièce d’identité et du visage, les champs d’identité lus sur le document, les signaux techniques du contrôle, ainsi que la trace du consentement. Ces éléments servent exclusivement à rendre la décision demandée par notre client."
-        },
-        {
-          "heading": "Données biométriques",
-          "body": "La comparaison du visage à la photo du document constitue un traitement de données biométriques. Il repose sur le consentement explicite recueilli au début du parcours, dont la date et la version du texte sont conservées."
-        },
-        {
-          "heading": "Ce que nous ne conservons pas",
-          "body": "Nos journaux techniques ne contiennent aucune donnée personnelle : ni nom, ni numéro de pièce, ni image. Nous ne stockons aucun numéro de carte bancaire ; le paiement est traité par notre prestataire de paiement."
-        },
-        {
-          "heading": "Durées de conservation",
-          "body": "Les liens de parcours expirent en une heure. Les images sont supprimées sur demande du client responsable ; à défaut, elles sont conservées le temps de pouvoir justifier la décision. La décision, ses raisons et la trace d’audit sont conservées pour les besoins de conformité du client."
-        },
-        {
-          "heading": "Sous-traitants",
-          "body": "Nous recourons à des fournisseurs d’hébergement, de stockage, d’analyse documentaire et de comparaison faciale, ainsi qu’à un prestataire de paiement. La liste nominative et les localisations figurent dans l’accord de traitement des données."
-        },
-        {
-          "heading": "Vos droits",
-          "body": "Vous pouvez demander l’accès, la rectification, l’effacement ou la limitation du traitement vous concernant. Si votre vérification a été demandée par une entreprise, adressez-vous d’abord à elle : c’est elle qui décide de la finalité. Nous relayons et exécutons sa décision, et nous vous répondons directement si elle ne le fait pas."
-        }
-      ]
+      "metaDescription": "Politique de confidentialité de Recogniz-Me. Brouillon en cours de relecture. Les services ne sont pas encore lancés."
     },
     "dpa": {
       "metaTitle": "Accord de traitement des données",
-      "metaDescription": "Trame de l’accord de traitement des données entre Recogniz-Me et ses clients. Brouillon en cours de relecture juridique ; version signée disponible sur demande.",
-      "eyebrow": "Légal",
-      "sections": [
-        {
-          "heading": "Rôles",
-          "body": "Le client est responsable du traitement : il détermine les personnes à vérifier et la finalité. Recogniz-Me est sous-traitant et n’agit que sur instruction du client, dans les limites du service souscrit."
-        },
-        {
-          "heading": "Objet et durée",
-          "body": "Le traitement a pour objet la vérification d’identité des personnes désignées par le client. Il dure le temps de la relation contractuelle, augmenté des durées de conservation nécessaires à la justification des décisions rendues."
-        },
-        {
-          "heading": "Catégories de données et de personnes",
-          "body": "Sont traitées les données d’identité et les données biométriques des personnes que le client soumet à vérification, ainsi que les données de compte des utilisateurs de la console du client."
-        },
-        {
-          "heading": "Instructions et limites",
-          "body": "Recogniz-Me n’utilise pas les données du client à d’autres fins que la fourniture du service. Elles ne sont ni revendues, ni exploitées pour entraîner un modèle sans un accord écrit distinct et spécifique."
-        },
-        {
-          "heading": "Mesures de sécurité",
-          "body": "Cloisonnement par organisation, chiffrement en transit et au repos, accès aux médias par lien signé de courte durée, journaux exempts de données personnelles, moindre privilège sur les accès internes. Le détail figure sur la page sécurité."
-        },
-        {
-          "heading": "Sous-traitants ultérieurs",
-          "body": "Le recours à des sous-traitants ultérieurs est autorisé sous réserve d’engagements équivalents. La liste nominative est communiquée, et toute addition est notifiée avec un délai permettant l’objection."
-        },
-        {
-          "heading": "Transferts",
-          "body": "Les localisations de traitement sont documentées. Tout transfert hors de l’Espace économique européen s’appuie sur un mécanisme de transfert reconnu."
-        },
-        {
-          "heading": "Assistance au responsable",
-          "body": "Recogniz-Me assiste le client pour répondre aux demandes d’exercice de droits, pour ses analyses d’impact, et notifie sans délai injustifié toute violation de données dont il a connaissance."
-        },
-        {
-          "heading": "Sort des données",
-          "body": "À la fin du contrat, les données sont supprimées ou restituées au choix du client, sous réserve des obligations légales de conservation qui pèseraient sur l’une des parties."
-        },
-        {
-          "heading": "Audit",
-          "body": "Le client peut demander les éléments documentaires attestant du respect de ces engagements. Un audit sur site s’organise à frais partagés et sans perturber le service des autres clients."
-        }
-      ],
-      "requestTitle": "Obtenir la version signable",
-      "requestBody": "Cette trame sert à préparer votre revue interne. Demandez-nous la version à signer, adaptée à votre périmètre."
+      "metaDescription": "Accord de traitement des données de Recogniz-Me. Brouillon en cours de relecture. Les services ne sont pas encore lancés."
+    },
+    "retention": {
+      "metaTitle": "Politique de conservation des données",
+      "metaDescription": "Politique de conservation des données de Recogniz-Me. Brouillon en cours de relecture. Les services ne sont pas encore lancés."
     }
   },
   "supportedDocuments": {
@@ -1914,11 +2161,27 @@
     "metaDescription": "Les pièces d’identité actuellement prises en charge par Recogniz-Me pour la vérification à distance.",
     "title": "Pays et pièces supportées",
     "lead": "Voici les pièces actuellement acceptées dans le parcours de vérification d’identité.",
-    "columns": { "country": "Pays", "document": "Pièce", "sides": "Faces" },
+    "columns": {
+      "country": "Pays",
+      "document": "Pièce",
+      "sides": "Faces"
+    },
     "rows": [
-      { "country": "Canada", "document": "Permis de conduire du Québec", "sides": "Recto et verso" },
-      { "country": "Canada", "document": "Carte de résident permanent", "sides": "Recto et verso" },
-      { "country": "Cameroun", "document": "Passeport", "sides": "Page d’identité" }
+      {
+        "country": "Canada",
+        "document": "Permis de conduire du Québec",
+        "sides": "Recto et verso"
+      },
+      {
+        "country": "Canada",
+        "document": "Carte de résident permanent",
+        "sides": "Recto et verso"
+      },
+      {
+        "country": "Cameroun",
+        "document": "Passeport",
+        "sides": "Page d’identité"
+      }
     ],
     "note": "Une pièce hors liste est refusée avec son motif, jamais devinée. Vous avez besoin d’une autre pièce ? Écrivez-nous."
   },

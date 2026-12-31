@@ -44,7 +44,8 @@
     "contact": "Contact",
     "terms": "Terms of service",
     "privacy": "Privacy",
-    "dpa": "Data processing agreement"
+    "dpa": "Data processing agreement",
+    "retention": "Data retention"
   },
   "badges": {
     "available": "Available",
@@ -72,7 +73,7 @@
     "idv": {
       "name": "Identity verification",
       "tagline": "A document, a face, a reasoned decision.",
-      "summary": "The product available today. Your customer photographs their identity document and their face; you receive a decision and the reasons behind it."
+      "summary": "Your customer photographs their identity document and their face; you receive a decision and the reasons behind it."
     },
     "biometric": {
       "name": "Biometric authentication",
@@ -103,11 +104,26 @@
       "title": "The processing we subcontract, named",
       "note": "Others put their customer logos here. We put the list of what we do not do ourselves. It is more useful, and you can check it against our data processing agreement.",
       "items": [
-        { "role": "Document reading", "service": "OpenAI, document vision" },
-        { "role": "Real presence", "service": "AWS Rekognition Face Liveness" },
-        { "role": "Face comparison", "service": "AWS Rekognition CompareFaces" },
-        { "role": "Image storage", "service": "AWS S3, N. Virginia (us-east-1)" },
-        { "role": "Application hosting", "service": "Render, Ohio (United States)" }
+        {
+          "role": "Document reading",
+          "service": "OpenAI, document vision"
+        },
+        {
+          "role": "Real presence",
+          "service": "AWS Rekognition Face Liveness"
+        },
+        {
+          "role": "Face comparison",
+          "service": "AWS Rekognition CompareFaces"
+        },
+        {
+          "role": "Image storage",
+          "service": "AWS S3, N. Virginia (us-east-1)"
+        },
+        {
+          "role": "Application hosting",
+          "service": "Render, Ohio (United States)"
+        }
       ]
     },
     "numerals": {
@@ -452,20 +468,47 @@
     "coverageTitle": "Documents supported worldwide",
     "coverageLead": "Thousands of ID types across 200+ countries. The same journey, whichever market you enter.",
     "coverageMetrics": [
-      { "value": "200+", "label": "countries" },
-      { "value": "12,000+", "label": "documents" },
-      { "value": "40+", "label": "languages" }
+      {
+        "value": "200+",
+        "label": "countries"
+      },
+      {
+        "value": "12,000+",
+        "label": "documents"
+      },
+      {
+        "value": "40+",
+        "label": "languages"
+      }
     ],
     "coverageSearchLabel": "Search a country or document",
     "coverageSearchPlaceholder": "Country or document type",
     "coverageFiltersLabel": "Filter by region",
     "coverageFilters": [
-      { "key": "all", "label": "All" },
-      { "key": "americas", "label": "Americas" },
-      { "key": "europe", "label": "Europe" },
-      { "key": "africa", "label": "Africa" },
-      { "key": "mena", "label": "Middle East" },
-      { "key": "apac", "label": "Asia-Pacific" }
+      {
+        "key": "all",
+        "label": "All"
+      },
+      {
+        "key": "americas",
+        "label": "Americas"
+      },
+      {
+        "key": "europe",
+        "label": "Europe"
+      },
+      {
+        "key": "africa",
+        "label": "Africa"
+      },
+      {
+        "key": "mena",
+        "label": "Middle East"
+      },
+      {
+        "key": "apac",
+        "label": "Asia-Pacific"
+      }
     ],
     "coverageColumns": {
       "country": "Country",
@@ -752,9 +795,9 @@
       }
     ],
     "catalogEyebrow": "The range",
-    "catalogTitle": "One product to sell, two to announce",
-    "catalogLead": "We would rather say it than let you assume it: identity verification is the only product billed today.",
-    "catalogNote": "Biometric authentication and AML screening cannot be enabled, are not priced, and are not exposed through the API. No launch date is announced.",
+    "catalogTitle": "Three products on sale",
+    "catalogLead": "Identity verification, biometric authentication and AML screening are sold.",
+    "catalogNote": "Each product has its own integration, its own key and its own price. Enabling one product does not enable the others.",
     "closingEyebrow": "Try it",
     "closingTitle": "Your first verification, with no card and no commitment.",
     "closingBody": "Create an account, collect the sandbox key and run the whole flow. Nothing billed, no card requested.",
@@ -785,10 +828,22 @@
       "summary": "The checks agree. The reasons are kept with the file.",
       "signalsLabel": "File signals",
       "signals": [
-        { "name": "Document recognised and readable", "state": "pass" },
-        { "name": "Document still valid", "state": "pass" },
-        { "name": "Person really present", "state": "pass" },
-        { "name": "Face matches the portrait", "state": "pass" }
+        {
+          "name": "Document recognised and readable",
+          "state": "pass"
+        },
+        {
+          "name": "Document still valid",
+          "state": "pass"
+        },
+        {
+          "name": "Person really present",
+          "state": "pass"
+        },
+        {
+          "name": "Face matches the portrait",
+          "state": "pass"
+        }
       ]
     },
     "steps": {
@@ -935,10 +990,22 @@
       "summary": "Presence is confirmed and the face matches this customer’s reference.",
       "signalsLabel": "Session signals",
       "signals": [
-        { "name": "Consent collected", "state": "pass" },
-        { "name": "Active reference", "state": "pass" },
-        { "name": "Person really present", "state": "pass" },
-        { "name": "Face matches the reference", "state": "pass" }
+        {
+          "name": "Consent collected",
+          "state": "pass"
+        },
+        {
+          "name": "Active reference",
+          "state": "pass"
+        },
+        {
+          "name": "Person really present",
+          "state": "pass"
+        },
+        {
+          "name": "Face matches the reference",
+          "state": "pass"
+        }
       ]
     },
     "steps": {
@@ -1065,10 +1132,22 @@
       "summary": "The name and year of birth agree. The nationality differs.",
       "signalsLabel": "Result by category",
       "signals": [
-        { "name": "Sanctions", "state": "pass" },
-        { "name": "Politically exposed persons", "state": "watch" },
-        { "name": "Relatives and associates", "state": "pass" },
-        { "name": "Debarments and crime", "state": "pass" }
+        {
+          "name": "Sanctions",
+          "state": "pass"
+        },
+        {
+          "name": "Politically exposed persons",
+          "state": "watch"
+        },
+        {
+          "name": "Relatives and associates",
+          "state": "pass"
+        },
+        {
+          "name": "Debarments and crime",
+          "state": "pass"
+        }
       ]
     },
     "specimen": {
@@ -1252,11 +1331,11 @@
     "metaDescription": "A free sandbox to integrate and test. Live identity verification draws organization credit. Top up by card. Recogniz-Me pricing.",
     "eyebrow": "Pricing",
     "title": "Integrate for free, pay when you verify for real",
-    "lead": "Only one service draws credit today: identity verification. Sandbox never debits. Top up by card. No monthly plan.",
+    "lead": "Sandbox never debits. In production, credit is drawn when a billable result is recorded. Top up by card. No monthly plan.",
     "provisionalTitle": "Pricing",
-    "provisionalBody": "Live identity verification: $0.90 each. Top-up packs $50 / $100 / $250 / $500. Currency USD. Sandbox stays free.",
+    "provisionalBody": "Live identity verification alone: $0.80 each. With attached screening: $1.30. Authentication: $0.10. Screening: $0.50. The debit happens on a billable result. Top-up packs $50 / $100 / $250 / $500. Currency USD. Sandbox stays free.",
     "plansTitle": "How you pay",
-    "plansNote": "Biometric authentication and AML screening have no price line: they are not available, so they are not sold.",
+    "plansNote": "Authentication is $0.10 and screening is $0.50. All three products are sold.",
     "perMonth": "per live verification",
     "free": "Free",
     "includedLabel": "sandbox",
@@ -1289,7 +1368,7 @@
     },
     "countedEyebrow": "Counting",
     "tableTitle": "What is counted, and what is not",
-    "tableLead": "A verification is counted when it is created, once, whatever its outcome. Retaking a photo within the same flow does not count twice.",
+    "tableLead": "A live verification is debited when the service records a billable result, once. Retaking a photo within the same flow does not debit a second time.",
     "tableColumns": {
       "item": "Item",
       "sandbox": "Sandbox",
@@ -1299,7 +1378,7 @@
       {
         "item": "Unit price",
         "sandbox": "Free",
-        "production": "$0.90"
+        "production": "$0.80"
       },
       {
         "item": "Debits credit",
@@ -1322,11 +1401,11 @@
     "faq": [
       {
         "term": "What counts as a verification?",
-        "detail": "A verification is counted when it is created, once, whatever its outcome. Retaking a photo within the same flow does not count twice."
+        "detail": "A live verification is debited when the service records a billable result, including a decline or a review that closes the flow. Retaking a photo within the same flow does not debit a second time."
       },
       {
         "term": "What if my customer does not finish?",
-        "detail": "The verification is still counted: the link was issued and the flow was made available. That is also what makes the debit from the balance predictable."
+        "detail": "Credit is not drawn until a billable result is recorded. A refused consent, or an expired link with no decision, does not debit."
       },
       {
         "term": "Is the sandbox billed?",
@@ -1334,7 +1413,7 @@
       },
       {
         "term": "What about the other two products?",
-        "detail": "Biometric authentication and AML screening are not available, so they are not priced. No credit debit will ever mention them."
+        "detail": "Live authentication is configured at $0.10, debited at the end of an executed session. Live screening is configured at $0.50, debited when a dossier is completed. A failed screening is not debited. A verification with attached screening is configured at $1.30."
       },
       {
         "term": "How do you top up credit?",
@@ -1511,29 +1590,80 @@
       "responseLabel": "Response: the link to send",
       "endpointsLead": "Media is read through a short-lived signed URL. Your customer never uploads captures with your key.",
       "endpoints": [
-        { "call": "POST /v1/verifications", "role": "Create a verification and get the flow link" },
-        { "call": "GET /v1/verifications", "role": "List the integration’s verifications" },
-        { "call": "GET /v1/verifications/{id}", "role": "Read a verification, its status and its decision" },
-        { "call": "POST /v1/verifications/{id}/cancel", "role": "Cancel a verification that is still open" },
-        { "call": "POST /v1/verifications/{id}/review", "role": "Approve or decline a record in review" },
-        { "call": "GET /v1/verifications/{id}/media/{kind}", "role": "Get a temporary URL to an accepted capture" },
-        { "call": "POST /v1/verifications/export", "role": "Export up to 10 dossiers still retained, JSON and captures" }
+        {
+          "call": "POST /v1/verifications",
+          "role": "Create a verification and get the flow link"
+        },
+        {
+          "call": "GET /v1/verifications",
+          "role": "List the integration’s verifications"
+        },
+        {
+          "call": "GET /v1/verifications/{id}",
+          "role": "Read a verification, its status and its decision"
+        },
+        {
+          "call": "POST /v1/verifications/{id}/cancel",
+          "role": "Cancel a verification that is still open"
+        },
+        {
+          "call": "POST /v1/verifications/{id}/review",
+          "role": "Approve or decline a record in review"
+        },
+        {
+          "call": "GET /v1/verifications/{id}/media/{kind}",
+          "role": "Get a temporary URL to an accepted capture"
+        },
+        {
+          "call": "POST /v1/verifications/export",
+          "role": "Export up to 10 dossiers still retained, JSON and captures"
+        }
       ],
       "fieldsLead": "The create body is optional. These fields help you find the record and prefill the flow.",
       "fields": [
-        { "field": "external_id", "detail": "Your internal reference. Kept on the record, and required later for biometric enrollment." },
-        { "field": "applicant.first_name", "detail": "Declared first name, if already known." },
-        { "field": "applicant.last_name", "detail": "Declared last name, if already known." },
-        { "field": "applicant.email", "detail": "The customer’s email address, if you send it." },
-        { "field": "metadata", "detail": "A free-form object, returned as-is on the record." }
+        {
+          "field": "external_id",
+          "detail": "Your internal reference. Kept on the record, and required later for biometric enrollment."
+        },
+        {
+          "field": "applicant.first_name",
+          "detail": "Declared first name, if already known."
+        },
+        {
+          "field": "applicant.last_name",
+          "detail": "Declared last name, if already known."
+        },
+        {
+          "field": "applicant.email",
+          "detail": "The customer’s email address, if you send it."
+        },
+        {
+          "field": "metadata",
+          "detail": "A free-form object, returned as-is on the record."
+        }
       ],
       "decisionLead": "Once the flow is finished, the record carries the decision and what motivates it.",
       "decisionFields": [
-        { "field": "status", "detail": "State of the flow. approved, declined, expired and cancelled are terminal." },
-        { "field": "decision", "detail": "approved or declined, once the decision is issued." },
-        { "field": "decision_reasons", "detail": "Stable reasons for the decision, to keep with the record." },
-        { "field": "extracted_identity", "detail": "Fields read from the document, when analysis succeeded." },
-        { "field": "hosted_url", "detail": "Link to send to the customer. It expires after one hour." }
+        {
+          "field": "status",
+          "detail": "State of the flow. approved, declined, expired and cancelled are terminal."
+        },
+        {
+          "field": "decision",
+          "detail": "approved or declined, once the decision is issued."
+        },
+        {
+          "field": "decision_reasons",
+          "detail": "Stable reasons for the decision, to keep with the record."
+        },
+        {
+          "field": "extracted_identity",
+          "detail": "Fields read from the document, when analysis succeeded."
+        },
+        {
+          "field": "hosted_url",
+          "detail": "Link to send to the customer. It expires after one hour."
+        }
       ],
       "reviewLead": "If the status is review, your team decides. The body carries decision, approved or declined.",
       "reviewLabel": "Decide a record in review",
@@ -1542,18 +1672,54 @@
       "exportLead": "The export takes ids, up to 10 identifiers. scope, if present, is partial. The response is a ZIP archive.",
       "statusesLead": "A terminal status never changes again. The others describe progress through the flow.",
       "statuses": [
-        { "status": "created", "meaning": "The link is issued, your customer has not opened it yet" },
-        { "status": "pending_consent", "meaning": "The flow is open, consent has not been given yet" },
-        { "status": "pending_applicant", "meaning": "Consent given, captures under way" },
-        { "status": "document", "meaning": "Document capture under way" },
-        { "status": "recapture_requested", "meaning": "A capture must be taken again" },
-        { "status": "selfie", "meaning": "Face capture under way" },
-        { "status": "processing", "meaning": "Analysis under way" },
-        { "status": "review", "meaning": "Waiting for your team to decide" },
-        { "status": "approved", "meaning": "Favourable decision, terminal status" },
-        { "status": "declined", "meaning": "Unfavourable decision, reasons provided, terminal status" },
-        { "status": "expired", "meaning": "The link was not used in time, terminal status" },
-        { "status": "cancelled", "meaning": "Verification cancelled, terminal status" }
+        {
+          "status": "created",
+          "meaning": "The link is issued, your customer has not opened it yet"
+        },
+        {
+          "status": "pending_consent",
+          "meaning": "The flow is open, consent has not been given yet"
+        },
+        {
+          "status": "pending_applicant",
+          "meaning": "Consent given, captures under way"
+        },
+        {
+          "status": "document",
+          "meaning": "Document capture under way"
+        },
+        {
+          "status": "recapture_requested",
+          "meaning": "A capture must be taken again"
+        },
+        {
+          "status": "selfie",
+          "meaning": "Face capture under way"
+        },
+        {
+          "status": "processing",
+          "meaning": "Analysis under way"
+        },
+        {
+          "status": "review",
+          "meaning": "Waiting for your team to decide"
+        },
+        {
+          "status": "approved",
+          "meaning": "Favourable decision, terminal status"
+        },
+        {
+          "status": "declined",
+          "meaning": "Unfavourable decision, reasons provided, terminal status"
+        },
+        {
+          "status": "expired",
+          "meaning": "The link was not used in time, terminal status"
+        },
+        {
+          "status": "cancelled",
+          "meaning": "Verification cancelled, terminal status"
+        }
       ],
       "documentsLead": "The documents currently accepted are listed separately.",
       "documentsLink": "See supported countries and documents"
@@ -1571,29 +1737,89 @@
       "mediaLead": "kind is selfie for the session capture, or reference for the face from the original verification. The response carries a URL and expires_at.",
       "requestLabel": "Create a session",
       "endpoints": [
-        { "call": "POST /v1/authentications", "role": "Create a session and get the hosted link" },
-        { "call": "GET /v1/authentications", "role": "List the integration’s sessions" },
-        { "call": "GET /v1/authentications/{id}", "role": "Read a session and its outcome" },
-        { "call": "POST /v1/authentications/{id}/cancel", "role": "Cancel a session that is still open" },
-        { "call": "POST /v1/authentications/{id}/review", "role": "Decide a session in review" },
-        { "call": "GET /v1/authentications/{id}/media/{kind}", "role": "Get a temporary URL to the session selfie or the reference" },
-        { "call": "GET /v1/enrollments?external_id=", "role": "Find a customer’s enrollment" },
-        { "call": "GET /v1/enrollments/{id}", "role": "Read an enrollment" },
-        { "call": "POST /v1/enrollments/{id}/revoke", "role": "Revoke a reference that is still active" }
+        {
+          "call": "POST /v1/authentications",
+          "role": "Create a session and get the hosted link"
+        },
+        {
+          "call": "GET /v1/authentications",
+          "role": "List the integration’s sessions"
+        },
+        {
+          "call": "GET /v1/authentications/{id}",
+          "role": "Read a session and its outcome"
+        },
+        {
+          "call": "POST /v1/authentications/{id}/cancel",
+          "role": "Cancel a session that is still open"
+        },
+        {
+          "call": "POST /v1/authentications/{id}/review",
+          "role": "Decide a session in review"
+        },
+        {
+          "call": "GET /v1/authentications/{id}/media/{kind}",
+          "role": "Get a temporary URL to the session selfie or the reference"
+        },
+        {
+          "call": "GET /v1/enrollments?external_id=",
+          "role": "Find a customer’s enrollment"
+        },
+        {
+          "call": "GET /v1/enrollments/{id}",
+          "role": "Read an enrollment"
+        },
+        {
+          "call": "POST /v1/enrollments/{id}/revoke",
+          "role": "Revoke a reference that is still active"
+        }
       ],
       "statusesLead": "The record also carries reasons when the session closes.",
       "statuses": [
-        { "status": "created", "meaning": "The link is issued" },
-        { "status": "pending_consent", "meaning": "The flow is open, consent has not been given yet" },
-        { "status": "selfie", "meaning": "Face capture under way" },
-        { "status": "recapture_requested", "meaning": "The face capture must be taken again" },
-        { "status": "processing", "meaning": "Comparison under way" },
-        { "status": "review", "meaning": "Waiting for your team to decide" },
-        { "status": "approved", "meaning": "The person is recognised, terminal status" },
-        { "status": "declined", "meaning": "The session is declined, reasons provided, terminal status" },
-        { "status": "failed", "meaning": "The session could not complete, terminal status" },
-        { "status": "expired", "meaning": "The link was not used in time, terminal status" },
-        { "status": "cancelled", "meaning": "Session cancelled, terminal status" }
+        {
+          "status": "created",
+          "meaning": "The link is issued"
+        },
+        {
+          "status": "pending_consent",
+          "meaning": "The flow is open, consent has not been given yet"
+        },
+        {
+          "status": "selfie",
+          "meaning": "Face capture under way"
+        },
+        {
+          "status": "recapture_requested",
+          "meaning": "The face capture must be taken again"
+        },
+        {
+          "status": "processing",
+          "meaning": "Comparison under way"
+        },
+        {
+          "status": "review",
+          "meaning": "Waiting for your team to decide"
+        },
+        {
+          "status": "approved",
+          "meaning": "The person is recognised, terminal status"
+        },
+        {
+          "status": "declined",
+          "meaning": "The session is declined, reasons provided, terminal status"
+        },
+        {
+          "status": "failed",
+          "meaning": "The session could not complete, terminal status"
+        },
+        {
+          "status": "expired",
+          "meaning": "The link was not used in time, terminal status"
+        },
+        {
+          "status": "cancelled",
+          "meaning": "Session cancelled, terminal status"
+        }
       ]
     },
     "aml": {
@@ -1606,58 +1832,160 @@
       "responseLabel": "Response: a confirmed match",
       "casesLead": "These fictitious people let you replay the three outcomes in the sandbox.",
       "cases": [
-        { "field": "Ivan Sanctionexample, 1971-04-12", "detail": "confirmed_match, sanction confirmed by the name and the date" },
-        { "field": "Ivan Sanctionexample, no date", "detail": "potential_match, the name alone does not confirm" },
-        { "field": "Ivan Sanctionexample, 1999-01-01", "detail": "clear, the year of birth diverges" },
-        { "field": "Nora Potentialexample", "detail": "potential_match, politically exposed person" },
-        { "field": "Leo Potentialexample, 2005-01-20", "detail": "potential_match, relative of an exposed person" },
-        { "field": "Mina Debarexample, 1990-06-01", "detail": "potential_match, public-procurement exclusion" },
-        { "field": "Ada Clear, 1990-01-01", "detail": "clear" }
+        {
+          "field": "Ivan Sanctionexample, 1971-04-12",
+          "detail": "confirmed_match, sanction confirmed by the name and the date"
+        },
+        {
+          "field": "Ivan Sanctionexample, no date",
+          "detail": "potential_match, the name alone does not confirm"
+        },
+        {
+          "field": "Ivan Sanctionexample, 1999-01-01",
+          "detail": "clear, the year of birth diverges"
+        },
+        {
+          "field": "Nora Potentialexample",
+          "detail": "potential_match, politically exposed person"
+        },
+        {
+          "field": "Leo Potentialexample, 2005-01-20",
+          "detail": "potential_match, relative of an exposed person"
+        },
+        {
+          "field": "Mina Debarexample, 1990-06-01",
+          "detail": "potential_match, public-procurement exclusion"
+        },
+        {
+          "field": "Ada Clear, 1990-01-01",
+          "detail": "clear"
+        }
       ],
       "hitLead": "Each match carries the score, the compared traits, the source lists and the qualification.",
       "hitFields": [
-        { "field": "category, categories", "detail": "sanction, pep, rca, debarment or crime, according to your policy categories." },
-        { "field": "score", "detail": "Match score, between 0 and 1." },
-        { "field": "listed_name, matched_name, aliases", "detail": "Listed name, matched name and aliases." },
-        { "field": "datasets", "detail": "Lists the record comes from. That is the source to cite." },
-        { "field": "features", "detail": "Traits that agree or diverge: name, date, nationality, number." },
-        { "field": "disposition", "detail": "unreviewed, true_positive or false_positive." },
-        { "field": "prior_disposition", "detail": "Qualification already set on the same person, in an earlier screening." }
+        {
+          "field": "category, categories",
+          "detail": "sanction, pep, rca, debarment or crime, according to your policy categories."
+        },
+        {
+          "field": "score",
+          "detail": "Match score, between 0 and 1."
+        },
+        {
+          "field": "listed_name, matched_name, aliases",
+          "detail": "Listed name, matched name and aliases."
+        },
+        {
+          "field": "datasets",
+          "detail": "Lists the record comes from. That is the source to cite."
+        },
+        {
+          "field": "features",
+          "detail": "Traits that agree or diverge: name, date, nationality, number."
+        },
+        {
+          "field": "disposition",
+          "detail": "unreviewed, true_positive or false_positive."
+        },
+        {
+          "field": "prior_disposition",
+          "detail": "Qualification already set on the same person, in an earlier screening."
+        }
       ],
       "dispositionLead": "Your analyst confirms or dismisses each match. reason is required. note is optional, 500 characters at most. The record outcome is recomputed.",
       "dispositions": [
-        { "field": "true_positive", "detail": "Reasons: same_person, listed_alias." },
-        { "field": "false_positive", "detail": "Reasons: different_person, date_of_birth_conflict, nationality_conflict, name_only." }
+        {
+          "field": "true_positive",
+          "detail": "Reasons: same_person, listed_alias."
+        },
+        {
+          "field": "false_positive",
+          "detail": "Reasons: different_person, date_of_birth_conflict, nationality_conflict, name_only."
+        }
       ],
       "dispositionLabel": "Qualify a match",
       "listLead": "The list accepts status, outcome, external_id, cursor and limit. limit defaults to 20, and is 100 at most. The response carries data and next_cursor.",
       "statusesLead": "Screening is synchronous. completed carries an outcome. failed means the source could not be read: it is never a clear.",
       "statuses": [
-        { "status": "completed", "meaning": "Screening succeeded, the outcome is readable" },
-        { "status": "failed", "meaning": "The lookup failed, no outcome is invented" }
+        {
+          "status": "completed",
+          "meaning": "Screening succeeded, the outcome is readable"
+        },
+        {
+          "status": "failed",
+          "meaning": "The lookup failed, no outcome is invented"
+        }
       ],
       "endpoints": [
-        { "call": "POST /v1/screenings", "role": "Create a screening and receive the result" },
-        { "call": "GET /v1/screenings", "role": "List the integration’s screenings" },
-        { "call": "GET /v1/screenings/{id}", "role": "Read a screening and its matches" },
-        { "call": "POST /v1/screenings/{id}/hits/{hitId}/disposition", "role": "Confirm or dismiss a match, with a reason" }
+        {
+          "call": "POST /v1/screenings",
+          "role": "Create a screening and receive the result"
+        },
+        {
+          "call": "GET /v1/screenings",
+          "role": "List the integration’s screenings"
+        },
+        {
+          "call": "GET /v1/screenings/{id}",
+          "role": "Read a screening and its matches"
+        },
+        {
+          "call": "POST /v1/screenings/{id}/hits/{hitId}/disposition",
+          "role": "Confirm or dismiss a match, with a reason"
+        }
       ],
       "outcomes": [
-        { "outcome": "clear", "meaning": "No match kept, or every match dismissed" },
-        { "outcome": "potential_match", "meaning": "A record resembles the submitted name: an analyst must look" },
-        { "outcome": "confirmed_match", "meaning": "A sanction is confirmed by the name and a second strong trait" }
+        {
+          "outcome": "clear",
+          "meaning": "No match kept, or every match dismissed"
+        },
+        {
+          "outcome": "potential_match",
+          "meaning": "A record resembles the submitted name: an analyst must look"
+        },
+        {
+          "outcome": "confirmed_match",
+          "meaning": "A sanction is confirmed by the name and a second strong trait"
+        }
       ],
       "fieldsLead": "first_name and last_name are required. The more complete the identity, the more precise the result.",
       "fields": [
-        { "field": "first_name, last_name", "detail": "The person’s first name and last name. Both are required." },
-        { "field": "middle_name", "detail": "Middle name, if known." },
-        { "field": "date_of_birth", "detail": "Date of birth, in YYYY-MM-DD form." },
-        { "field": "nationality", "detail": "Nationality, used to compare traits." },
-        { "field": "country_of_residence", "detail": "Country of residence, kept on the record." },
-        { "field": "id_number", "detail": "Document number, if known." },
-        { "field": "id_type", "detail": "passport, national_id or other." },
-        { "field": "external_id", "detail": "Your internal reference." },
-        { "field": "type", "detail": "person. Only natural persons are accepted." }
+        {
+          "field": "first_name, last_name",
+          "detail": "The person’s first name and last name. Both are required."
+        },
+        {
+          "field": "middle_name",
+          "detail": "Middle name, if known."
+        },
+        {
+          "field": "date_of_birth",
+          "detail": "Date of birth, in YYYY-MM-DD form."
+        },
+        {
+          "field": "nationality",
+          "detail": "Nationality, used to compare traits."
+        },
+        {
+          "field": "country_of_residence",
+          "detail": "Country of residence, kept on the record."
+        },
+        {
+          "field": "id_number",
+          "detail": "Document number, if known."
+        },
+        {
+          "field": "id_type",
+          "detail": "passport, national_id or other."
+        },
+        {
+          "field": "external_id",
+          "detail": "Your internal reference."
+        },
+        {
+          "field": "type",
+          "detail": "person. Only natural persons are accepted."
+        }
       ]
     },
     "webhooks": {
@@ -1682,11 +2010,26 @@
         "Compare the result with v1. If they differ, refuse the delivery."
       ],
       "endpoints": [
-        { "call": "PUT /v1/webhooks", "role": "Create or update the notification URL" },
-        { "call": "GET /v1/webhooks", "role": "Read the URL and the secret prefix" },
-        { "call": "DELETE /v1/webhooks", "role": "Delete the notification URL" },
-        { "call": "POST /v1/webhooks/rotate", "role": "Regenerate the secret, shown only once" },
-        { "call": "POST /v1/webhooks/deliveries/{eventId}/retry", "role": "Retry a delivery" }
+        {
+          "call": "PUT /v1/webhooks",
+          "role": "Create or update the notification URL"
+        },
+        {
+          "call": "GET /v1/webhooks",
+          "role": "Read the URL and the secret prefix"
+        },
+        {
+          "call": "DELETE /v1/webhooks",
+          "role": "Delete the notification URL"
+        },
+        {
+          "call": "POST /v1/webhooks/rotate",
+          "role": "Regenerate the secret, shown only once"
+        },
+        {
+          "call": "POST /v1/webhooks/deliveries/{eventId}/retry",
+          "role": "Retry a delivery"
+        }
       ]
     },
     "errors": {
@@ -1701,12 +2044,30 @@
       ],
       "codesLead": "A few codes worth handling in your integration.",
       "codes": [
-        { "field": "validation_error", "detail": "Invalid body, parameter or header. HTTP 400." },
-        { "field": "idempotency_key_conflict", "detail": "Same Idempotency-Key, different body." },
-        { "field": "no_enrollment", "detail": "No active reference for this external_id." },
-        { "field": "engine_unavailable", "detail": "Live screening is not in service." },
-        { "field": "insufficient_credit", "detail": "The balance does not cover the live call." },
-        { "field": "ssrf_denied", "detail": "The notification URL is not allowed." }
+        {
+          "field": "validation_error",
+          "detail": "Invalid body, parameter or header. HTTP 400."
+        },
+        {
+          "field": "idempotency_key_conflict",
+          "detail": "Same Idempotency-Key, different body."
+        },
+        {
+          "field": "no_enrollment",
+          "detail": "No active reference for this external_id."
+        },
+        {
+          "field": "engine_unavailable",
+          "detail": "Live screening is not in service."
+        },
+        {
+          "field": "insufficient_credit",
+          "detail": "The balance does not cover the live call."
+        },
+        {
+          "field": "ssrf_denied",
+          "detail": "The notification URL is not allowed."
+        }
       ],
       "requestLabel": "Shape of an error"
     },
@@ -1761,152 +2122,38 @@
     ]
   },
   "legal": {
-    "draftTitle": "Document under legal review",
-    "draftBody": "This page is a working draft published for transparency. It has not yet been approved by legal counsel and is not authoritative. The applicable version will be presented to you when you create an account.",
+    "draftTitle": "Draft under review",
+    "draftBody": "The website is online, but Recogniz-Me services have not launched yet. This document is a draft under legal review. It is not authoritative and is not yet the applicable version.",
     "lastUpdatedLabel": "Last updated",
-    "lastUpdated": "2 September 2026",
+    "reader": {
+      "toolbar": "Document reader",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page",
+      "of": "of",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fitWidth": "Fit width",
+      "fitPage": "Whole page",
+      "search": "Search in the document",
+      "searchPlaceholder": "Search",
+      "noMatch": "No result in this document."
+    },
     "terms": {
       "metaTitle": "Terms of service",
-      "metaDescription": "Terms of service for the Recogniz-Me identity verification service. A draft under legal review.",
-      "eyebrow": "Legal",
-      "sections": [
-        {
-          "heading": "Purpose",
-          "body": "Recogniz-Me provides an identity verification service accessible through a programming interface and through a web console. These terms govern the use of that service by a customer organisation and by the people it authorises."
-        },
-        {
-          "heading": "Account and organisation",
-          "body": "Access requires a named account attached to an organisation. The customer is responsible for the access it grants, for the confidentiality of the API keys issued to its organisation, and for the use made under those keys."
-        },
-        {
-          "heading": "Expected use",
-          "body": "The service is used to verify the identity of people who have been informed of it and have consented to it. It is not used to monitor a person without their knowledge, nor to build a biometric database detached from a verification purpose."
-        },
-        {
-          "heading": "Environments",
-          "body": "The sandbox returns simulated results and must not receive real personal data. The live environment requires a sufficient credit balance; a live key is refused otherwise."
-        },
-        {
-          "heading": "Nature of the decision",
-          "body": "The service returns a reasoned decision based on the elements provided. That decision is one input among others: the responsibility for onboarding a person, or not, belongs to the customer. No result is guaranteed to be correct in every case."
-        },
-        {
-          "heading": "Availability",
-          "body": "The service is provided without a contractual service level commitment at this stage. Planned interruptions are announced where they can be foreseen."
-        },
-        {
-          "heading": "Billing",
-          "body": "Live verifications are counted when they are created and debited from organisation credit. Sandbox never debits. MVP top-up is by card. Without a sufficient balance, live keys are refused."
-        },
-        {
-          "heading": "Personal data",
-          "body": "The customer is the controller, Recogniz-Me acts as processor. Roles, commitments and further subprocessors are described in the data processing agreement."
-        },
-        {
-          "heading": "Termination for breach",
-          "body": "Use that runs counter to these terms, in particular use without the consent of the people concerned, may lead to immediate suspension of access."
-        },
-        {
-          "heading": "Changes to these terms",
-          "body": "Any substantial change is notified before it takes effect, with a reasonable period in which to cancel free of charge."
-        }
-      ]
+      "metaDescription": "Recogniz-Me terms of service. Draft under review. Services have not launched yet."
     },
     "privacy": {
       "metaTitle": "Privacy policy",
-      "metaDescription": "Data processed by Recogniz-Me, purposes, retention periods and the rights of individuals. A draft under legal review.",
-      "eyebrow": "Legal",
-      "sections": [
-        {
-          "heading": "Two situations to keep apart",
-          "body": "This policy covers two distinct kinds of processing. First, the data of this site’s visitors and of our console’s users, for which Recogniz-Me is the controller. Second, the data of verified individuals, which we process on behalf of our customers as a processor: in that case the purpose and the legal basis are set by the customer who asked for the verification."
-        },
-        {
-          "heading": "This site",
-          "body": "This site is static and sets no analytics or advertising cookie. No third-party tracker is loaded, and the fonts are served from our own domain. The language is inferred from the preferences your browser sends."
-        },
-        {
-          "heading": "Contact form",
-          "body": "The information you enter is used to answer your message. It is not resold, nor used for outreach unrelated to your request."
-        },
-        {
-          "heading": "Console users",
-          "body": "We process an email address, a name, a password as a digest, and a record of sensitive actions. These serve to open access, to secure the account and to answer a complaint."
-        },
-        {
-          "heading": "Verified individuals",
-          "body": "For a verification, we process the images of the identity document and of the face, the identity fields read from the document, the technical signals of the check, and the record of consent. These serve solely to return the decision our customer asked for."
-        },
-        {
-          "heading": "Biometric data",
-          "body": "Comparing the face with the photo on the document is processing of biometric data. It rests on the explicit consent collected at the start of the flow, whose date and text version are kept."
-        },
-        {
-          "heading": "What we do not keep",
-          "body": "Our technical logs contain no personal data: no name, no document number, no image. We store no card number; payment is handled by our payment provider."
-        },
-        {
-          "heading": "Retention periods",
-          "body": "Flow links expire within an hour. Images are deleted at the request of the responsible customer; failing that, they are kept as long as the decision has to be justifiable. The decision, its reasons and the audit trail are kept for the customer’s compliance needs."
-        },
-        {
-          "heading": "Subprocessors",
-          "body": "We rely on hosting, storage, document analysis and face comparison providers, as well as a payment provider. The named list and the locations appear in the data processing agreement."
-        },
-        {
-          "heading": "Your rights",
-          "body": "You may ask for access to, correction of, erasure of or restriction of the processing concerning you. If your verification was requested by a company, approach that company first: it decides the purpose. We relay and carry out its decision, and we answer you directly if it does not."
-        }
-      ]
+      "metaDescription": "Recogniz-Me privacy policy. Draft under review. Services have not launched yet."
     },
     "dpa": {
       "metaTitle": "Data processing agreement",
-      "metaDescription": "Outline of the data processing agreement between Recogniz-Me and its customers. A draft under legal review; a signed version is available on request.",
-      "eyebrow": "Legal",
-      "sections": [
-        {
-          "heading": "Roles",
-          "body": "The customer is the controller: it determines who is to be verified and for what purpose. Recogniz-Me is the processor and acts only on the customer’s instructions, within the limits of the subscribed service."
-        },
-        {
-          "heading": "Subject matter and duration",
-          "body": "The purpose of the processing is the identity verification of the people designated by the customer. It lasts for the duration of the contractual relationship, extended by the retention periods needed to justify the decisions returned."
-        },
-        {
-          "heading": "Categories of data and of people",
-          "body": "The identity data and biometric data of the people the customer submits for verification are processed, as well as the account data of the users of the customer’s console."
-        },
-        {
-          "heading": "Instructions and limits",
-          "body": "Recogniz-Me does not use the customer’s data for purposes other than providing the service. It is neither resold nor used to train a model without a separate and specific written agreement."
-        },
-        {
-          "heading": "Security measures",
-          "body": "Isolation per organisation, encryption in transit and at rest, media access through short-lived signed links, logs free of personal data, least privilege on internal access. The detail is on the security page."
-        },
-        {
-          "heading": "Further subprocessors",
-          "body": "Using further subprocessors is permitted subject to equivalent commitments. The named list is communicated, and any addition is notified with a period allowing objection."
-        },
-        {
-          "heading": "Transfers",
-          "body": "Processing locations are documented. Any transfer outside the European Economic Area relies on a recognised transfer mechanism."
-        },
-        {
-          "heading": "Assistance to the controller",
-          "body": "Recogniz-Me assists the customer in answering requests to exercise rights and in its impact assessments, and notifies any data breach it becomes aware of without undue delay."
-        },
-        {
-          "heading": "Fate of the data",
-          "body": "At the end of the contract, data is deleted or returned at the customer’s choice, subject to any legal retention obligations that would bind either party."
-        },
-        {
-          "heading": "Audit",
-          "body": "The customer may request the documentary evidence attesting to compliance with these commitments. An on-site audit is arranged at shared cost and without disrupting service for other customers."
-        }
-      ],
-      "requestTitle": "Get the signable version",
-      "requestBody": "This outline is there to prepare your internal review. Ask us for the version to sign, adapted to your scope."
+      "metaDescription": "Recogniz-Me data processing agreement. Draft under review. Services have not launched yet."
+    },
+    "retention": {
+      "metaTitle": "Data retention policy",
+      "metaDescription": "Recogniz-Me data retention policy. Draft under review. Services have not launched yet."
     }
   },
   "supportedDocuments": {
@@ -1914,11 +2161,27 @@
     "metaDescription": "The identity documents currently supported by Recogniz-Me for remote verification.",
     "title": "Supported countries and documents",
     "lead": "These are the documents currently accepted in the identity verification journey.",
-    "columns": { "country": "Country", "document": "Document", "sides": "Sides" },
+    "columns": {
+      "country": "Country",
+      "document": "Document",
+      "sides": "Sides"
+    },
     "rows": [
-      { "country": "Canada", "document": "Quebec driver’s licence", "sides": "Front and back" },
-      { "country": "Canada", "document": "Permanent resident card", "sides": "Front and back" },
-      { "country": "Cameroon", "document": "Passport", "sides": "Identity page" }
+      {
+        "country": "Canada",
+        "document": "Quebec driver’s licence",
+        "sides": "Front and back"
+      },
+      {
+        "country": "Canada",
+        "document": "Permanent resident card",
+        "sides": "Front and back"
+      },
+      {
+        "country": "Cameroon",
+        "document": "Passport",
+        "sides": "Identity page"
+      }
     ],
     "note": "A document outside the list is rejected with its reason, never guessed. Need another document? Write to us."
   },

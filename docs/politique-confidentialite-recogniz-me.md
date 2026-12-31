@@ -3,7 +3,7 @@
 **Produit :** Recogniz-Me — vérification d’identité, authentification biométrique et criblage AML  
 **Version :** 1.0  
 **Date :** 20 décembre 2026  
-**Statut :** brouillon de travail, en attente de relecture juridique. Ce texte ne fait pas foi tant qu’un conseil ne l’a pas validé et que le bandeau « brouillon » n’a pas été retiré.  
+**Statut :** brouillon en cours de relecture. Les services ne sont pas encore lancés. Ce texte ne fait pas foi.  
 **Contact données personnelles :** [privacy@recogniz-me.com](mailto:privacy@recogniz-me.com)  
 **Contact général :** [contact@recogniz-me.com](mailto:contact@recogniz-me.com)  
 **Site :** [https://recogniz-me.com](https://recogniz-me.com)
@@ -11,14 +11,14 @@
 Documents liés :
 
 - Conditions générales d’utilisation
-- Accord de traitement des données (DPA)
+- [Accord de traitement des données (DPA)](./accord-traitement-donnees-recogniz-me.md)
 - Page Sécurité et données
 
 ---
 
 ## 1. Cette politique en bref
 
-Recogniz-Me fournit aux entreprises un service de vérification d’identité à distance : pièce d’identité, présence réelle, comparaison du visage, puis une décision motivée. Deux autres services existent dans la plateforme : l’authentification d’une personne déjà vérifiée, et le criblage d’une identité contre des listes de sanctions et de personnes politiquement exposées.
+Recogniz-Me fournit aux entreprises trois services vendus : la vérification d’identité à distance, l’authentification d’une personne déjà vérifiée, et le criblage d’une identité contre des listes de sanctions et de personnes politiquement exposées.
 
 Deux situations se distinguent :
 
@@ -189,7 +189,7 @@ Collectées auprès du Client, de la Personne vérifiée, ou produites par le se
 
 ### 7.4 Personnes vérifiées — authentification biométrique
 
-Lorsque ce service est activé pour un Client :
+Lorsque le Client utilise ce service vendu :
 
 | Catégorie | Exemples |
 |---|---|
@@ -201,7 +201,7 @@ La question posée est : *ce visage est-il celui de la référence annoncée ?* 
 
 ### 7.5 Personnes criblées — criblage AML
 
-Lorsque ce service est activé :
+Lorsque le Client utilise ce service vendu :
 
 | Catégorie | Exemples |
 |---|---|
@@ -571,7 +571,7 @@ Ces éléments manquent encore pour que le texte fasse foi. Ils sont listés pou
 4. Confirmation contractuelle de chaque sous-traitant : OpenAI (non-réutilisation des images, région), AWS Rekognition (rétention des collections), Neon, Render, Stripe, OpenSanctions, prestataire d’e-mail.
 5. Durée de conservation par défaut : le produit tient 36 mois, réglable jusqu’à 60 mois ; le dossier CANAFE vise cinq ans. Trancher ce que la politique promet, et ce que le Client doit exporter.
 6. Sort des dossiers après suppression de l’organisation : purge, ou export préalable au Client.
-7. Activation commerciale réelle de l’authentification biométrique et du criblage AML : tant qu’ils ne sont pas vendus, le dire dans la politique publiée, ou retirer les sections 7.4 et 7.5.
+7. Les trois produits sont vendus. Les sections 7.4 et 7.5 restent dans la politique publiée.
 8. Relecture par un conseil, puis retrait du bandeau « brouillon ».
 9. Traduction anglaise à parité, le site servant déjà le français et l’anglais.
 

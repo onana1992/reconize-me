@@ -1,6 +1,6 @@
 # Tâches avant la phase de lancement
 
-**Produit :** Recogniz-Me, Identity & Document Verification  
+**Produit :** Recogniz-Me — vérification d’identité, authentification biométrique et criblage AML  
 **Version du document :** 1.0  
 **Date :** 6 décembre 2026  
 **Statut :** liste de travaux — la phase de lancement n’est pas ouverte
@@ -18,13 +18,15 @@
 
 ## 1. Périmètre de cette phase
 
-La phase de lancement vend uniquement la vérification d’identité, sur trois pièces déjà branchées :
+Les trois produits sont vendus : la vérification d’identité, l’authentification biométrique et le criblage AML.
+
+La vérification d’identité couvre trois pièces déjà branchées :
 
 - permis de conduire du Québec, édition 2024, recto et verso ;
 - carte de résident permanent du Canada, édition 2015, recto et verso ;
 - passeport du Cameroun, édition 2021, recto.
 
-L’AML et l’authentification biométrique restent annoncés et non vendus. Élargir le catalogue, livrer l’AML live ou sortir du navigateur ne font pas partie de cette liste.
+Élargir le catalogue ou sortir du navigateur ne font pas partie de cette liste.
 
 Le lancement est prêt quand une approbation exige les quatre preuves, que le dossier survit cinq ans, que le texte juridique fait foi, et qu’un client réel a payé une vérification live sur une pièce de ce corridor.
 
@@ -71,8 +73,8 @@ La livraison 3 (root, jailbreak, émulateur, injection de flux) attend une appli
 - Faire relire par un conseil les conditions, la confidentialité et l’accord de traitement, puis retirer le bandeau « brouillon ».
 - Nommer les sous-traitants qui voient les images ou l’identité : AWS, le modèle de vision, Stripe, la base, l’hébergeur.
 - Passer Stripe en paiement réel. Pas de paiement live tant que les textes juridiques ne font pas foi.
-- Vérifier que la page tarifs dit toujours : bac à sable gratuit, 0,90 $ US par vérification live, packs 50 à 500 $, AML et authentification biométrique sans prix.
-- Garder sur le site les mentions déjà présentes : ces deux produits ne sont pas disponibles et ne sont pas vendus.
+- Vérifier que la page tarifs dit : bac à sable gratuit, 0,80 $ US par vérification live seule, 1,30 $ avec criblage rattaché, 0,10 $ par authentification, 0,50 $ par criblage, débit lors d’un résultat facturable, packs 50 à 500 $.
+- Présenter sur le site les trois produits comme vendus.
 
 ---
 
@@ -91,8 +93,6 @@ La livraison 3 (root, jailbreak, émulateur, injection de flux) attend une appli
 
 Ces chantiers existent. Ils ne conditionnent pas ce lancement.
 
-- AML live (appel fournisseur et débit).
-- Console et débit de l’authentification biométrique.
 - Risque appareil hors navigateur.
 - Élargissement du catalogue au-delà des trois pièces déjà branchées.
 - Moteurs propriétaires et revue opérée par Recogniz-Me.

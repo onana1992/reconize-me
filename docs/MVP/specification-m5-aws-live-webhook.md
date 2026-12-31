@@ -16,7 +16,7 @@
 - [`roadmap-implementation-m5.md`](./roadmap-implementation-m5.md) — ordre de build D1–D4
 - [`specification-m4-capture-idv-stub.md`](./specification-m4-capture-idv-stub.md) — flow, statuts, ports, fiche — **réutilisés, pas réécrits**
 - [`specification-m2-compte-client.md`](./specification-m2-compte-client.md) — comptes, cookie, clés, matrice T2, intégrations
-- [`roadmap-implementation-m3.md`](./roadmap-implementation-m3.md) — débit live à la création ; webhook Stripe ≠ webhook client
+- [`roadmap-implementation-m3.md`](./roadmap-implementation-m3.md) — crédit d’organisation ; webhook Stripe ≠ webhook client
 - [`../specs/specification-fonctionnelle-idv.md`](../specs/specification-fonctionnelle-idv.md) — métier IDV
 - [`../cout-unitaire-verification.md`](../cout-unitaire-verification.md) — COGS AnalyzeID / CompareFaces / Liveness
 - [`guide-aws-textract.md`](./guide-aws-textract.md) — palier D1 : mesurer AnalyzeID sur un recto QC (IAM, CLI, go / no-go)
@@ -86,7 +86,7 @@ Permettre à une organisation **crédité** de **prouver une identité en live**
 
 ### 2.3 Invariants à ne pas casser
 
-Isolation 404, envelope `{ error }`, trois plans d’auth disjoints, hash BCrypt des clés, Bearer obligatoire sur `/v1/verifications/**`, pas de PII applicant ni de token brut dans les logs, pas de binaire dans le JSON métier, débit live **à la création** (M3, inchangé), intégration `test` jamais débitée, cookie ≠ Bearer ≠ token URL.
+Isolation 404, envelope `{ error }`, trois plans d’auth disjoints, hash BCrypt des clés, Bearer obligatoire sur `/v1/verifications/**`, pas de PII applicant ni de token brut dans les logs, pas de binaire dans le JSON métier, solde live contrôlé à la création et débit lors d’un résultat facturable, intégration `test` jamais débitée, cookie ≠ Bearer ≠ token URL.
 
 Les organisations, tests compte (M2 / T), ledger (M3) et parcours stub (M4) restent verts.
 
@@ -131,7 +131,7 @@ Recogniz-Me n’est **pas** analyste KYC au MVP (CDC §12).
 | Concept | Définition M5 |
 |---|---|
 | **Intégration** | Unité Veriff : `test` \| `live`. Porte clés, **webhook**, sessions. Le préfixe de clé **est** le mode. |
-| **Session live** | `verifications.integration_id` → `mode = live`. Débitée à la création. Analyse AWS. |
+| **Session live** | `verifications.integration_id` → `mode = live`. Solde contrôlé à la création ; débit lors d’un résultat facturable. Analyse AWS. |
 | **Session test** | `mode = test`. Stub M4. Jamais débitée. 0 AWS. |
 | **Corridor live** | Seule classe acceptée par le mapping AnalyzeID : permis QC recto. Hors mapping → `unsupported_document`. |
 | **Signal** | Code + `outcome` + score optionnel. Produit par le port (AWS ou stub), **pas** une décision. |
@@ -272,7 +272,7 @@ Client                 API                    AWS                 Endpoint clien
   │◄────────────────────│ extraits réels       │                       │
 ```
 
-Si AnalyzeID (ou CompareFaces) lève : **pas** de 500 applicant. Session → `review`, raison `provider_unavailable`, **0** retry AWS silencieux en boucle. Le débit n’est **pas** remboursé (comptage à la création, M3).
+Si AnalyzeID (ou CompareFaces) lève : **pas** de 500 applicant. Session → `review`, raison `provider_unavailable`, **0** retry AWS silencieux en boucle. Si un résultat facturable a déjà été enregistré, le débit n’est **pas** remboursé.
 
 ### 5.7 Qualité avant COGS
 
@@ -301,7 +301,7 @@ Le mapping lit les champs en mémoire, persiste le schéma normalisé `extracted
 
 ### 6.1 Happy path live (démo M5)
 
-**Préconditions :** org avec solde ≥ 0,90 $ ; intégration `live` + `ky_live_` ; endpoint webhook de test joignable ; spécimen = photo nette du **recto** d’un permis QC (génération photographiée en staging — pas une copie d’écran, pas un verso seul).
+**Préconditions :** org avec solde ≥ 0,80 $ ; intégration `live` + `ky_live_` ; endpoint webhook de test joignable ; spécimen = photo nette du **recto** d’un permis QC (génération photographiée en staging — pas une copie d’écran, pas un verso seul).
 
 1. Backend (ou console `VERIFICATION_WRITE`) : `POST /v1/verifications` `{ "integration_id" }` avec Bearer live.
 2. Ledger débité (M3). `hosted_url` émise.
@@ -846,7 +846,7 @@ i18n FR/EN. `StatusBadge` pour le statut de livraison (jamais la couleur seule).
 - **Pas** « passeports ICAO CA/FR/US » tant que non mesurés.
 - Sandbox : reste « testez sans carte / stubs » sans afficher la fixture Marie Dupont comme corridor commercial.
 
-`/pricing` inchangé (0,90 $ live).
+`/pricing` : vérification live seule 0,80 $, débit lors d’un résultat facturable.
 
 ### 13.5 Amendement CDC (avant vert M5)
 

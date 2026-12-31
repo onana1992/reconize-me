@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 
 /*
  * Le sitemap ne porte que les pages servies : l'accueil, les trois produits,
- * la documentation, la liste des pièces et le blog.
+ * la documentation, la liste des pièces, le blog et les documents légaux.
  */
 const SERVED = [
   "home",
@@ -18,6 +18,10 @@ const SERVED = [
   "docs",
   "supportedDocuments",
   "blog",
+  "terms",
+  "privacy",
+  "dpa",
+  "retention",
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {

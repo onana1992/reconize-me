@@ -19,7 +19,7 @@ Le code Checkout / webhook **est déjà là**. Ce guide sert à passer de `kyc.s
 
 ## 1. Ce que Recogniz-Me fait avec Stripe
 
-Achat unique (Checkout `mode=payment`) pour recharger un pack de crédit d’organisation. Devise **USD**. Prix unitaire live : **0,90 $** (`900` cents).
+Achat unique (Checkout `mode=payment`) pour recharger un pack de crédit d’organisation. Devise **USD**. Prix configurés : **0,80 $** la vérification seule, **1,30 $** avec criblage, **0,10 $** l’authentification, **0,50 $** le criblage. Le débit intervient lors d’un résultat facturable.
 
 | Pack affiché | `pack_minor` (cents) |
 |---|---|
@@ -192,7 +192,7 @@ Au boot, tu dois avoir **`StripeCheckoutAdapter`**, pas le warning `kyc.stripe.m
 8. **Recharger** la page billing (le GET success ne met pas à jour le ledger tout seul).
 9. Solde **$50.00**, ledger : une ligne `topup` +5000 cents.
 
-Ensuite (produit, pas Stripe) : solde ≥ 0,90 $ → création d’intégration **live** (`ky_live_`). Une vérif live débite 900 cents ; une vérif **test** ne débite jamais. Détail B3–B4 : [roadmap M3](./roadmap-implementation-m3.md).
+Ensuite (produit, pas Stripe) : solde ≥ 0,80 $ → création d’une vérification **live** (`ky_live_`). Le solde est contrôlé à la création ; une vérif live seule débite 80 cents lorsqu’un résultat facturable est enregistré ; une vérif **test** ne débite jamais.
 
 ---
 
